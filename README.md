@@ -96,7 +96,7 @@ tests/test_env.py   Kiểm tra ràng buộc và kích thước mạng
 docs/ket_qua_mau/   Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
 docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ve_so_do.py, ve_hinh_chung_minh.py)
 docs/tai_lieu/      Tong_hop_toan_bo.docx: giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ
-bao_cao/            Báo cáo đầy đủ bằng LaTeX: lý thuyết, mô hình, chứng minh, mô phỏng (bao_cao.pdf)
+bao_cao/            Báo cáo đầy đủ bằng LaTeX: lý thuyết, mô hình, chứng minh, mô phỏng (bao_cao.pdf, tai_lieu.bib)
 ieee/               Bài tóm tắt 10–12 trang theo chuẩn IEEE (ieee_paper.pdf)
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
@@ -198,12 +198,14 @@ Dùng lại các mô hình trong `runs/nominal/` (không huấn luyện lại), 
 
 ### 4.5. Biên dịch báo cáo LaTeX
 
-Cả hai tài liệu dùng XeLaTeX (hỗ trợ tiếng Việt). Trên Overleaf: Menu → Compiler → XeLaTeX.
+Cả hai tài liệu dùng XeLaTeX (hỗ trợ tiếng Việt) và BibTeX cho tài liệu tham khảo (`tai_lieu.bib`, kiểu `IEEEtran`). Trên Overleaf: Menu → Compiler → XeLaTeX; Overleaf tự chạy BibTeX.
 
 ```bash
-cd bao_cao && xelatex bao_cao.tex && xelatex bao_cao.tex
-cd ../ieee && xelatex ieee_paper.tex && xelatex ieee_paper.tex
+cd bao_cao && xelatex bao_cao.tex && bibtex bao_cao && xelatex bao_cao.tex && xelatex bao_cao.tex
+cd ../ieee && xelatex ieee_paper.tex && bibtex ieee_paper && xelatex ieee_paper.tex && xelatex ieee_paper.tex
 ```
+
+Mỗi mục, hình và bảng đều có trích dẫn; chú thích hình/bảng ghi rõ "Nguồn:" (bài báo gốc, tài liệu nền tảng, hoặc mô phỏng của tác giả).
 
 ## 5. Đầu ra
 

@@ -1,21 +1,21 @@
 \chapter{Chứng minh toán học}
 \label{ch:chungminh}
 
-Bài báo nêu nhiều khẳng định chỉ trong một câu (``kết quả thỏa dung lượng'', ``P2 cho cận trên
+Bài báo~\cite{goc} nêu nhiều khẳng định chỉ trong một câu (``kết quả thỏa dung lượng'', ``P2 cho cận trên
 của P1'', ``số hạng bay tối đa 0,017''\ldots). Chương này chứng minh từng khẳng định một cách
 đầy đủ, rồi bổ sung một số kết quả mới giúp giải thích các con số mô phỏng ở
-Chương~\ref{ch:mophong} và~\ref{ch:mophong_mr}. Mỗi mục kết thúc bằng một nhận xét về ý nghĩa
+Chương~\ref{ch:mophong} và~\ref{ch:mophong_mr}. Công cụ toán học dùng trong chương là các tính chất cơ bản của hàm lồi và bất đẳng thức Jensen~\cite{jensen,boyd}. Mỗi mục kết thúc bằng một nhận xét về ý nghĩa
 thực tế.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{so_do_chung_minh.png}
-\caption[Bản đồ các mệnh đề và kết quả mô phỏng chúng giải thích]{Bản đồ các kết quả trong chương. Ô xanh lá: tính khả thi của bản đồ quyết định, nền tảng cho quan hệ P1--P2 (ô xanh dương) và cận phạt bay. Ô cam: các kết quả mới của báo cáo. Ô vàng (dạng ghi chú): con số mô phỏng mà mỗi kết quả giải thích.}
+\caption[Bản đồ các mệnh đề và kết quả mô phỏng chúng giải thích]{Bản đồ các kết quả trong chương. Ô xanh lá: tính khả thi của bản đồ quyết định, nền tảng cho quan hệ P1--P2 (ô xanh dương) và cận phạt bay. Ô cam: các kết quả mới của báo cáo. Ô vàng (dạng ghi chú): con số mô phỏng mà mỗi kết quả giải thích. Nguồn: tác giả báo cáo.}
 \end{figure}
 
 \section{Tính khả thi của bản đồ quyết định}
 
-\begin{menhde}[Phân bổ (26) đúng dung lượng]
+\begin{menhde}[Phân bổ (26) đúng dung lượng; khẳng định của~\cite{goc}]
 \label{md:capacity}
 Với mọi hành động và mọi trạng thái, phân bổ (26) thỏa $f_{k,n}\ge0$, $b_{k,n}\ge0$ và
 \begin{equation}
@@ -40,7 +40,7 @@ Vai trò của $\varepsilon_z=1$ chu kỳ/s và $\varepsilon_\nu=1$ bit chỉ l�
 nhu cầu thật cỡ $10^8$--$10^9$ nên ảnh hưởng của chúng tới kết quả là không đáng kể.
 \end{nhanxet}
 
-\begin{menhde}[Bản đồ quyết định cho nghiệm khả thi của P1]
+\begin{menhde}[Bản đồ quyết định cho nghiệm khả thi của P1; khẳng định của~\cite{goc}]
 \label{md:feasible}
 Với mọi $\tilde{\mathbf a}\in[-1,1]^{5M}$, đầu ra của bản đồ thỏa (12), (13), (14), (15), (16)
 và (18). Ràng buộc (17) được khôi phục bằng phép sửa lặp; mọi lần sửa đều bị tính vào
@@ -85,7 +85,7 @@ ràng buộc. Đây là điểm thiết kế quan trọng nhất của bài báo
 \section{Quan hệ giữa P1 và P2}
 \begin{menhde}
 \label{md:p2}
-Gọi $J_1^*$ và $J_2^*$ là giá trị tối ưu của P1 và P2. Khi đó $J_2^*\ge J_1^*$.
+Gọi $J_1^*$ và $J_2^*$ là giá trị tối ưu của P1 và P2. Khi đó $J_2^*\ge J_1^*$ (khẳng định của~\cite{goc}).
 \end{menhde}
 \begin{proof}
 Ký hiệu $\Pi_1$ là tập mọi chính sách khả thi của P1 và $\Pi_2$ là tập chính sách dạng
@@ -104,7 +104,7 @@ chi phí tối ưu thật. Khoảng cách $J_2^*-J_1^*$ không được bài bá
 \section{Tính chất của tốc độ truyền}
 \begin{menhde}
 \label{md:shannon}
-Đặt $\Gamma=p\beta_0d^{-\alpha}/N_0>0$ và $R(b)=b\log_2(1+\Gamma/b)$ với $b>0$. Khi đó
+Đặt $\Gamma=p\beta_0d^{-\alpha}/N_0>0$ và $R(b)=b\log_2(1+\Gamma/b)$ với $b>0$ (công thức Shannon~\cite{shannon}, dạng (4) của~\cite{goc}). Khi đó
 (i)~$R$ tăng ngặt; (ii)~$R$ lõm ngặt; (iii)~$\lim_{b\to\infty}R(b)=\Gamma/\ln2$.
 \end{menhde}
 \begin{proof}
@@ -115,7 +115,7 @@ chi phí tối ưu thật. Khoảng cách $J_2^*-J_1^*$ không được bài bá
 Xét $\varphi(x)=\ln(1+x)-\frac{x}{1+x}$: $\varphi(0)=0$ và
 $\varphi'(x)=\frac1{1+x}-\frac1{(1+x)^2}=\frac{x}{(1+x)^2}>0$, nên $\varphi(x)>0$ với $x>0$. Vậy $R'(b)>0$.
 
-(ii) $R''(b)=\frac1{\ln2}\varphi'(x)\frac{\mathrm dx}{\mathrm db}=-\frac{1}{\ln2}\cdot\frac{x^2}{b(1+x)^2}<0.$
+(ii) Theo tiêu chuẩn đạo hàm bậc hai của hàm lõm~\cite{boyd}, $R''(b)=\frac1{\ln2}\varphi'(x)\frac{\mathrm dx}{\mathrm db}=-\frac{1}{\ln2}\cdot\frac{x^2}{b(1+x)^2}<0.$
 
 (iii) $R(b)=\frac{\Gamma}{\ln2}\cdot\frac{\ln(1+x)}{x}$ và $\ln(1+x)/x\to1$ khi $x\to0^+$ (tức $b\to\infty$).
 \end{proof}
@@ -131,11 +131,11 @@ cách UAV 200~m theo phương ngang, chia 3~MHz với 7 thiết bị khác, đư
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{hinh_toc_do_shannon.png}
-\caption[Tốc độ truyền theo băng thông]{Minh họa Mệnh đề~\ref{md:shannon}. (a) Tốc độ theo băng thông cấp cho một thiết bị: đường UAV (xanh) gần như thẳng vì SNR rất cao, đường HAPS (cam) cong rõ; chấm đánh dấu mức chia thực tế (8,4 và 3,3~Mb/s). (b) Thang log cho HAPS: tốc độ tăng chậm dần và bão hòa ở $\Gamma/\ln2\approx180$~Mb/s (vạch xám); băng 8~MHz của HAPS (vạch đỏ) còn rất xa giới hạn.}
+\caption[Tốc độ truyền theo băng thông]{Minh họa Mệnh đề~\ref{md:shannon}. (a) Tốc độ theo băng thông cấp cho một thiết bị: đường UAV (xanh) gần như thẳng vì SNR rất cao, đường HAPS (cam) cong rõ; chấm đánh dấu mức chia thực tế (8,4 và 3,3~Mb/s). (b) Thang log cho HAPS: tốc độ tăng chậm dần và bão hòa ở $\Gamma/\ln2\approx180$~Mb/s (vạch xám); băng 8~MHz của HAPS (vạch đỏ) còn rất xa giới hạn. Nguồn: tác giả báo cáo tính từ tham số Bảng~2 của~\cite{goc}.}
 \end{figure}
 
 \section{Phân chia nhiệm vụ tối ưu}
-Kết quả sau không có trong bài báo nhưng giải thích giá trị $\rho,\eta$ mà chính sách học được.
+Kết quả sau không có trong bài báo~\cite{goc}; nó là dạng cân bằng tải quen thuộc của bài toán minimax trên đơn hình~\cite{boyd}, áp dụng cho offload từng phần~\cite{wangpartial}, và giải thích giá trị $\rho,\eta$ mà chính sách học được.
 
 \begin{menhde}[Cân bằng độ trễ]
 \label{md:split}
@@ -171,13 +171,13 @@ MATD3 đã tự tìm ra nguyên tắc ``chia sao cho ba phần xong cùng lúc''
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{hinh_chia_toi_uu.png}
-\caption[Phân chia tối ưu cân bằng độ trễ]{Minh họa Mệnh đề~\ref{md:split} với nhiệm vụ trung bình. (a) Độ trễ tốt nhất theo tỉ lệ offload $\rho$: cực tiểu tại $\rho^*=0{,}78$ (vạch xanh lá), rất gần giá trị 0,86 MATD3 học được (vạch cam). (b) Chia đều 1/3 (xám) làm phần tại chỗ thành nút thắt 0,40~s; chia tối ưu (xanh lá) làm ba phần cùng xong ở $T^*=0{,}26$~s.}
+\caption[Phân chia tối ưu cân bằng độ trễ]{Minh họa Mệnh đề~\ref{md:split} với nhiệm vụ trung bình. (a) Độ trễ tốt nhất theo tỉ lệ offload $\rho$: cực tiểu tại $\rho^*=0{,}78$ (vạch xanh lá), rất gần giá trị 0,86 MATD3 học được (vạch cam). (b) Chia đều 1/3 (xám) làm phần tại chỗ thành nút thắt 0,40~s; chia tối ưu (xanh lá) làm ba phần cùng xong ở $T^*=0{,}26$~s. Nguồn: tác giả báo cáo.}
 \end{figure}
 
 \section{Vai trò của số mũ ưu tiên}
 \begin{menhde}
 \label{md:exponent}
-Với hai thiết bị $i,j$ cùng được UAV $m$ phục vụ, $f_{i,m}/f_{j,m}=(z_i/z_j)^{g_m^+}$. Do đó:
+Với hai thiết bị $i,j$ cùng được UAV $m$ phục vụ theo (26) của~\cite{goc}, $f_{i,m}/f_{j,m}=(z_i/z_j)^{g_m^+}$. Do đó:
 \begin{enumerate}[label=(\alph*)]
 \item nếu mọi nhu cầu bằng nhau thì $f_{k,m}=F_m/|\mathcal S_m|$ với \emph{mọi} $g_m^+$;
 \item khi $g_m^+=1$, thời gian tính của mọi thiết bị tỉ lệ với hạn chót của nó:
@@ -207,8 +207,7 @@ $z_k<z_{\max}$ và $=1$ với $z_k=z_{\max}$. Khi $g\to0$, mọi $(z_k)^g\to1$ n
 Ở tải khó, mọi nhiệm vụ đều là (1,2~Mb; 1400; 0,6~s) và mọi thiết bị của cùng một UAV nhận
 cùng $\rho,\eta$ từ hành động của UAV đó, nên nhu cầu $z_k$ của chúng bằng nhau. Theo (a), $g_m^+$
 \emph{không có tác dụng}. Đó là lý do biến thể ``cố định số mũ'' trong mô phỏng của báo cáo cho
-kết quả \emph{giống hệt từng chữ số} với MATD3 đầy đủ ở tải khó (Bảng~\ref{tab:ablation}). Bài báo
-lại báo cáo chênh lệch 14,6\%; với phân tích này, chênh lệch đó nhiều khả năng đến từ dao động giữa
+kết quả \emph{giống hệt từng chữ số} với MATD3 đầy đủ ở tải khó (Bảng~\ref{tab:ablation}). Bài báo lại báo cáo chênh lệch 14,6\%~\cite{goc}; với phân tích này, chênh lệch đó nhiều khả năng đến từ dao động giữa
 các lần huấn luyện chứ không phải từ số mũ. Ý (b) cho thấy $g=1$ có một tính chất đẹp: điều kiện kịp
 hạn trở thành một điều kiện tổng duy nhất $\sum z\le F_m$.
 \end{nhanxet}
@@ -216,13 +215,13 @@ hạn trở thành một điều kiện tổng duy nhất $\sum z\le F_m$.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{hinh_so_mu_g.png}
-\caption[Tác dụng của số mũ ưu tiên]{Minh họa Mệnh đề~\ref{md:exponent}: UAV 8~GHz chia cho ba thiết bị. (a) Nhu cầu 1, 2, 4: tăng $g^+$ dồn CPU cho thiết bị gấp nhất (đỏ) và bớt của thiết bị ít gấp (xanh lá); tại $g^+=1$ CPU tỉ lệ đúng với nhu cầu. (b) Nhu cầu bằng nhau như ở tải khó: cả ba đường trùng nhau ở 8/3~GHz với mọi $g^+$, tức số mũ vô tác dụng.}
+\caption[Tác dụng của số mũ ưu tiên]{Minh họa Mệnh đề~\ref{md:exponent}: UAV 8~GHz chia cho ba thiết bị. (a) Nhu cầu 1, 2, 4: tăng $g^+$ dồn CPU cho thiết bị gấp nhất (đỏ) và bớt của thiết bị ít gấp (xanh lá); tại $g^+=1$ CPU tỉ lệ đúng với nhu cầu. (b) Nhu cầu bằng nhau như ở tải khó: cả ba đường trùng nhau ở 8/3~GHz với mọi $g^+$, tức số mũ vô tác dụng. Nguồn: tác giả báo cáo.}
 \end{figure}
 
 \section{Các cận của phần thưởng và năng lượng UAV}
 \begin{menhde}
 \label{md:bounds}
-Với tham số Bảng~2 ($M=3$, $V^{\max}=25$~m/s, $\Delta t=1$~s, $\varrho=8$~J/m, $T=200$,
+Với tham số Bảng~2 của~\cite{goc} ($M=3$, $V^{\max}=25$~m/s, $\Delta t=1$~s, $\varrho=8$~J/m, $T=200$,
 $\lambda_F=2\cdot10^{-5}$), xét phần dịch chuyển do lệnh:
 \begin{enumerate}[label=(\alph*)]
 \item $\lambda_FE^{\mathrm{fly}}(t)\le0{,}017$ mỗi slot, và bằng 0 khi mọi UAV đứng yên;
@@ -251,7 +250,7 @@ khoảng cách có thể làm UAV dời thêm một đoạn nhỏ ngoài lệnh;
 \end{nhanxet}
 
 \section{Độ lệch ước lượng quá cao và clipped double-Q}
-\begin{menhde}
+\begin{menhde}[\cite{thrun,td3}]
 \label{md:overest}
 Cho $\hat Q(a)=Q(a)+\epsilon(a)$ với $\E[\epsilon(a)]=0$ với mọi $a$. Khi đó
 \begin{equation}
@@ -262,14 +261,14 @@ Nếu có hai hành động cùng giá trị $Q$ và nhiễu độc lập $\math
 \begin{proof}
 Với mọi $a_0$ cố định, $\max_a\hat Q(a)\ge\hat Q(a_0)$. Lấy kỳ vọng hai vế:
 $\E[\max_a\hat Q(a)]\ge\E[\hat Q(a_0)]=Q(a_0)$. Bất đẳng thức đúng với mọi $a_0$, nên đúng với
-$a_0=\arg\max_aQ(a)$. (Đây là bất đẳng thức Jensen cho hàm lồi $\max$.)
+$a_0=\arg\max_aQ(a)$. (Đây là bất đẳng thức Jensen~\cite{jensen} cho hàm lồi $\max$.)
 
 Với hai hành động: $\max(\epsilon_1,\epsilon_2)=\frac{\epsilon_1+\epsilon_2}2+\frac{|\epsilon_1-\epsilon_2|}2$.
 Do $\epsilon_1-\epsilon_2\sim\mathcal N(0,2\sigma^2)$ và $\E|X|=s\sqrt{2/\pi}$ với $X\sim\mathcal N(0,s^2)$,
 ta có $\E\max=\frac12\sigma\sqrt2\sqrt{2/\pi}=\sigma/\sqrt\pi$.
 \end{proof}
 
-\begin{menhde}[Tác dụng của min]
+\begin{menhde}[Tác dụng của min~\cite{doubleq,td3}]
 \label{md:clipped}
 Với hai ước lượng $\hat Q_1,\hat Q_2$ không lệch tại một hành động $a$,
 $\E[\min(\hat Q_1(a),\hat Q_2(a))]\le Q(a)$. Nếu sai số độc lập $\mathcal N(0,\sigma^2)$ thì
@@ -289,7 +288,7 @@ phí tải khó tăng từ 1,685 lên 1,852 (Bảng~\ref{tab:ablation}).
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{hinh_uoc_luong_qua_cao.png}
-\caption[Độ lệch của max và min hai ước lượng nhiễu]{Minh họa Mệnh đề~\ref{md:overest} và~\ref{md:clipped} bằng 200\,000 mẫu nhiễu Gauss: phân bố của max hai ước lượng (đỏ) lệch sang phải $+\sigma/\sqrt\pi\approx+0{,}57\sigma$; phân bố của min (xanh) lệch sang trái cùng độ lớn. Vạch đen là giá trị thật.}
+\caption[Độ lệch của max và min hai ước lượng nhiễu]{Minh họa Mệnh đề~\ref{md:overest} và~\ref{md:clipped} bằng 200\,000 mẫu nhiễu Gauss: phân bố của max hai ước lượng (đỏ) lệch sang phải $+\sigma/\sqrt\pi\approx+0{,}57\sigma$; phân bố của min (xanh) lệch sang trái cùng độ lớn. Vạch đen là giá trị thật. Nguồn: tác giả báo cáo (mô phỏng Monte Carlo).}
 \end{figure}
 
 \section{Kích thước mạng và độ phức tạp}
@@ -297,7 +296,7 @@ phí tải khó tăng từ 1,685 lên 1,852 (Bảng~\ref{tab:ablation}).
 \label{md:dims}
 Với $N_o$ thiết bị trong quan sát: (a) quan sát có $5+4N_o$ chiều; (b) đầu vào critic có
 $M(4N_o+10)$ chiều; (c) mỗi slot gửi về trainer $M(4N_o+11)$ giá trị; (d) actor
-$37\to128\to128\to5$ có đúng $22\,021$ tham số.
+$37\to128\to128\to5$ có đúng $22\,021$ tham số (các con số được nêu trong Bảng~6 và Mục~4 của~\cite{goc}).
 \end{menhde}
 \begin{proof}
 (a) Theo (19): 2 (vị trí) + 1 (pin) + 1 (tải UAV) + 1 (tải HAPS) + $N_o\times(2+1+1)$ = $5+4N_o$;
@@ -321,7 +320,7 @@ giữa các UAV khi triển khai.
 
 \section{Cận dưới độ trễ ở tải khó}
 \label{sec:canduoi}
-Bài báo không giải thích vì sao ở tải khó mọi phương pháp đều có chi phí lớn hơn 1,6. Mệnh đề
+Bài báo~\cite{goc} không giải thích vì sao ở tải khó mọi phương pháp đều có chi phí lớn hơn 1,6. Mệnh đề
 sau cho thấy tải khó gần chạm giới hạn vật lý của hệ thống.
 
 \begin{menhde}
@@ -344,7 +343,7 @@ $\sum_n x^n_kW\le T_k\phi_k<W$, mâu thuẫn).
 \emph{Bước 3.} Theo Mệnh đề~\ref{md:capacity}, $\sum_k(f_{k,m_k}+f_{k,h})\le MF_m+F_h$, nên
 $\frac1K\sum_k\phi_k\le f^{\mathrm{loc}}+(MF_m+F_h)/K=0{,}6+59/20=3{,}55$~GHz.
 
-\emph{Bước 4.} Hàm $\phi\mapsto W/\phi$ lồi trên $(0,\infty)$; theo Jensen,
+\emph{Bước 4.} Hàm $\phi\mapsto W/\phi$ lồi trên $(0,\infty)$; theo bất đẳng thức Jensen~\cite{jensen},
 $\frac1K\sum_kW/\phi_k\ge W\big/\big(\frac1K\sum_k\phi_k\big)\ge1{,}68/3{,}55\approx0{,}473$~s.
 
 \emph{Bước 5.} Các số hạng của $J$ không âm nên $J\ge\alpha\bar T/T_0=0{,}473/2\approx0{,}237$.
@@ -362,7 +361,7 @@ nhiệm vụ kịp hạn (Mục~\ref{sec:phanra}). Khoảng cách giữa 1,69 v�
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{hinh_can_duoi.png}
-\caption[Cận dưới độ trễ ở tải khó]{Minh họa Mệnh đề~\ref{md:lowerbound}: độ trễ trung bình ở tải khó của các phương pháp so với cận dưới lý thuyết 0,473~s (cột xanh lá). Vạch đỏ là hạn chót 0,6~s. MATD3 (0,81~s) gần cận dưới nhất nhưng vẫn vượt hạn chót trung bình.}
+\caption[Cận dưới độ trễ ở tải khó]{Minh họa Mệnh đề~\ref{md:lowerbound}: độ trễ trung bình ở tải khó của các phương pháp so với cận dưới lý thuyết 0,473~s (cột xanh lá). Vạch đỏ là hạn chót 0,6~s. MATD3 (0,81~s) gần cận dưới nhất nhưng vẫn vượt hạn chót trung bình. Nguồn: tác giả báo cáo, số liệu mô phỏng ở Bảng~\ref{tab:A2}.}
 \end{figure}
 
 \begin{tomtat}[Tóm tắt chương]

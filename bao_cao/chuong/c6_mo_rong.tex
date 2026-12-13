@@ -1,8 +1,7 @@
 \chapter{Phân tích mở rộng}
 \label{ch:mophong_mr}
 
-Bài báo chỉ quét tham số nhiệm vụ ($D$, $c$), số UAV, số thiết bị và ba biến thể kênh. Chương này
-phân tích thêm bốn khía cạnh bài báo không đề cập, dùng các chính sách đã huấn luyện ở tải danh
+Bài báo~\cite{goc} chỉ quét tham số nhiệm vụ ($D$, $c$), số UAV, số thiết bị và ba biến thể kênh. Chương này phân tích thêm bốn khía cạnh bài báo không đề cập, theo hướng phân tích độ nhạy và phân bố độ trễ thường gặp trong các khảo sát MEC~\cite{mao,kurt}, dùng các chính sách đã huấn luyện ở tải danh
 định (không huấn luyện lại, tức kiểm tra khả năng tổng quát hóa) và mã nguồn trong
 \texttt{run\_analysis.py}.
 
@@ -14,13 +13,13 @@ phân tích thêm bốn khía cạnh bài báo không đề cập, dùng các ch
 hệ thống, từ trái sang phải: CPU mỗi UAV $F_m$, băng thông HAPS $B_h$, CPU thiết bị $f^{\mathrm{loc}}$,
 độ cao HAPS $H_h$ và vận tốc tối đa của thiết bị. Mỗi điểm thay đổi một tham số, giữ các tham số
 khác ở giá trị danh định; chính sách MATD3/MADDPG dùng nguyên mô hình huấn luyện ở cấu hình danh
-định. Thanh lỗi là độ lệch chuẩn qua seed.}
+định. Thanh lỗi là độ lệch chuẩn qua seed. Nguồn: mô phỏng và phân tích của tác giả báo cáo trên mô hình của~\cite{goc}.}
 \label{fig:A1}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Chi phí $J$ của MATD3 và luật tốt nhất theo từng tham số (giá trị danh định in đậm)}
+\caption{Chi phí $J$ của MATD3 và luật tốt nhất theo từng tham số (giá trị danh định in đậm). Nguồn: tác giả báo cáo; giá trị danh định theo Bảng~2 của~\cite{goc}.}
 \label{tab:A1}
 \small
 \begin{tabular}{llccccc}
@@ -54,21 +53,21 @@ Tham số & & \multicolumn{5}{c}{Giá trị}\\
 73\%, còn các luật tăng gấp 3,5 lần (lên trên 1,0) vì chúng gửi cố định một phần việc lên UAV bất
 kể UAV có quá tải hay không. MATD3 thích nghi bằng cách đẩy nhiều việc hơn sang HAPS và xử lý tại
 chỗ, dù chưa từng thấy $F_m=4$~GHz khi huấn luyện. Ngược lại tăng $F_m$ lên 12~GHz chỉ giảm 12\%:
-lợi ích giảm dần, phù hợp với dạng $1/\sum(1/a_i)$ của Mệnh đề~\ref{md:split}.
+lợi ích giảm dần, phù hợp với dạng $1/\sum(1/a_i)$ của Mệnh đề~\ref{md:split} (xem thêm~\cite{wangpartial}).
 \item \textbf{Băng thông HAPS quan trọng với MATD3 nhưng không với các luật.} Các luật gần như phẳng
 vì tỉ lệ gửi HAPS của chúng thấp và cố định. MATD3 dùng HAPS nhiều ($\eta\approx0{,}49$) nên
 hưởng lợi rõ rệt khi $B_h$ tăng, và chịu thiệt khi $B_h$ giảm. Đường cong bão hòa từ khoảng
-12~MHz, đúng dạng lõm của Mệnh đề~\ref{md:shannon}. Đây cũng là lý do biến thể ``HAPS 3~MHz'' ở
+12~MHz, đúng dạng lõm của Mệnh đề~\ref{md:shannon} và công thức dung lượng~\cite{shannon}. Đây cũng là lý do biến thể ``HAPS 3~MHz'' ở
 Bảng~\ref{tab:channel} có tác động lớn nhất.
 \item \textbf{CPU thiết bị yếu gây hại nặng cho luật cố định.} Luật Fixed position giữ lại tại chỗ khoảng
 32\% công việc (gấp hơn hai lần MATD3) nên khi $f^{\mathrm{loc}}=0{,}3$~GHz chi phí tăng gấp 2,4 lần (0,777). MATD3 chỉ tăng
 35\%. Từ 0,6~GHz trở lên, tăng thêm CPU thiết bị gần như không giúp gì cho MATD3 vì phần tại chỗ chỉ
 khoảng 14\%.
 \item \textbf{Độ cao HAPS ảnh hưởng không đáng kể} (0,186--0,193 từ 15 tới 30~km): tăng độ cao gấp
-đôi làm suy hao tăng 4 lần ($\alpha_h=2$), SNR giảm 6~dB, nhưng với SNR khoảng 25~dB thì tốc độ chỉ
+đôi làm suy hao tăng 4 lần ($\alpha_h=2$, mô hình suy hao theo~\cite{goc,hourani}), SNR giảm 6~dB, nhưng với SNR khoảng 25~dB thì tốc độ chỉ
 giảm khoảng 25\% (log tăng chậm), và phần truyền chỉ là một phần của độ trễ.
 \item \textbf{Bền vững với tốc độ di chuyển của thiết bị.} Từ thiết bị đứng yên tới 10~m/s (gấp 6,7
-lần lúc huấn luyện), chi phí chỉ dao động 0,188--0,194. Lý do: mỗi slot chính sách quan sát lại vị trí
+lần lúc huấn luyện), chi phí chỉ dao động 0,188--0,194, cho thấy chính sách phân tán~\cite{matd3} tổng quát hóa tốt. Lý do: mỗi slot chính sách quan sát lại vị trí
 thiết bị, và trong 1~s thiết bị chỉ đi tối đa 10~m, nhỏ so với bán kính phủ 420~m.
 \end{itemize}
 
@@ -79,13 +78,13 @@ thiết bị, và trong 1~s thiết bị chỉ đi tối đa 10~m, nhỏ so vớ
 \includegraphics[width=\linewidth]{figA2_cost_decomposition.png}
 \caption[Phân rã chi phí thành ba thành phần]{Phân rã chi phí $J$ thành ba thành phần của (10):
 độ trễ $\alpha T/T_0$ (xanh), năng lượng $\beta E/E_0$ (vàng, rất mỏng) và phạt trễ hạn $\gamma v$
-(đỏ). (a) Tải danh định; (b) tải khó. Số trên cột là tổng $J$.}
+(đỏ). (a) Tải danh định; (b) tải khó. Số trên cột là tổng $J$. Nguồn: mô phỏng và phân tích của tác giả báo cáo trên mô hình của~\cite{goc}.}
 \label{fig:A2}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Ba thành phần của chi phí $J$}
+\caption{Ba thành phần của chi phí $J$ theo (10) của~\cite{goc}. Nguồn: mô phỏng của tác giả báo cáo.}
 \label{tab:A2}
 \small
 \begin{tabular}{llcccc}
@@ -104,8 +103,8 @@ Tải & Phương pháp & Độ trễ & Năng lượng & Trễ hạn & Tỉ lệ 
 \end{tabular}
 \end{table}
 
-\textbf{Nhận xét.} Ở tải danh định, gần như toàn bộ chi phí là độ trễ: hầu hết nhiệm vụ kịp hạn,
-và năng lượng thiết bị chỉ đóng góp khoảng 1\% (với $\beta=0{,}08$ và năng lượng trung bình
+\textbf{Nhận xét.} Ở tải danh định, gần như toàn bộ chi phí (10)~\cite{goc} là độ trễ: hầu hết nhiệm vụ kịp hạn,
+và năng lượng thiết bị (mô hình $\kappa f^2$ theo~\cite{burd,mao}) chỉ đóng góp khoảng 1\% (với $\beta=0{,}08$ và năng lượng trung bình
 0,027~J). Như vậy hàm mục tiêu thực chất là ``giảm độ trễ trung bình''. Ở tải khó, bức tranh đảo
 ngược: phạt trễ hạn chiếm 76\% chi phí của MATD3 và 79\% của các luật. MATD3 thắng chủ yếu vì cho
 nhiều nhiệm vụ kịp hạn hơn (36\% so với 5\% của luật tốt nhất), chứ không phải vì độ trễ trung bình
@@ -124,7 +123,7 @@ làm với mã nguồn (tham số \texttt{beta} trong \texttt{config/params.py})
 \caption[Hàm phân phối tích lũy của độ trễ nhiệm vụ]{Hàm phân phối tích lũy (CDF) của độ trễ từng
 nhiệm vụ: trục hoành là độ trễ, trục tung là tỉ lệ nhiệm vụ có độ trễ không vượt giá trị đó. Đường
 càng lệch trái càng tốt. (a) Tải danh định; (b) tải khó, vạch đứt là hạn chót 0,6~s, giao điểm của
-mỗi đường với vạch này chính là tỉ lệ nhiệm vụ kịp hạn.}
+mỗi đường với vạch này chính là tỉ lệ nhiệm vụ kịp hạn. Nguồn: mô phỏng và phân tích của tác giả báo cáo trên mô hình của~\cite{goc}.}
 \label{fig:A3}
 \end{figure}
 
@@ -136,7 +135,7 @@ cắt mạnh phần đuôi.
 \emph{dài hơn} các luật: một số nhiệm vụ trễ tới 2~s, trong khi các luật không vượt quá khoảng
 1,5~s. Nguyên nhân nằm ở hàm chi phí: phạt trễ hạn $\gamma v_k$ là hằng số 2 bất kể trễ bao nhiêu,
 nên một khi nhiệm vụ đã chắc chắn trễ hạn, chính sách không có động lực lớn để cứu nó; tài nguyên
-được dồn cho những nhiệm vụ còn kịp. Đây là kiểu ``hy sinh có chọn lọc'' do hàm chỉ báo sinh ra.
+được dồn cho những nhiệm vụ còn kịp. Đây là kiểu ``hy sinh có chọn lọc'' do hàm chỉ báo sinh ra, hệ quả quen thuộc của việc tối đa hóa phần thưởng kỳ vọng~\cite{sutton}.
 Nếu ứng dụng cần đảm bảo độ trễ tối đa, nên dùng phạt tăng theo mức trễ, ví dụ
 $\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$.
 
@@ -147,13 +146,13 @@ $\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$.
 \includegraphics[width=\linewidth]{figA4_policy_behaviour.png}
 \caption[Hành vi của chính sách MATD3 theo thời gian]{Ba quyết định của MATD3 theo thời gian trong
 một episode (trung bình các UAV, trung bình các episode kiểm tra): tỉ lệ offload $\rho$ (trái), tỉ lệ
-gửi HAPS $\eta$ (giữa) và số mũ ưu tiên $g^+$ (phải). Xanh: tải danh định; đỏ: tải khó.}
+gửi HAPS $\eta$ (giữa) và số mũ ưu tiên $g^+$ (phải). Xanh: tải danh định; đỏ: tải khó. Nguồn: tác giả báo cáo; các biến $\rho,\eta,g^+$ định nghĩa ở (21)--(26) của~\cite{goc}.}
 \label{fig:A4}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Thống kê hành vi trung bình (MATD3 so với ba luật)}
+\caption{Thống kê hành vi trung bình (MATD3 so với ba luật của~\cite{goc}). Nguồn: mô phỏng của tác giả báo cáo.}
 \label{tab:A4}
 \small
 \begin{tabular}{llcccccc}
@@ -173,22 +172,21 @@ Tải & Phương pháp & $\rho$ & $\eta$ & $g^+$ & Vùng phủ & Độ trễ p95
 
 \textbf{Nhận xét.}
 \begin{itemize}[leftmargin=*]
-\item \textbf{MATD3 dùng HAPS nhiều hơn mọi luật} ($\eta=0{,}49$ so với 0,15--0,39), và $\eta$ tăng dần
+\item \textbf{MATD3 dùng HAPS nhiều hơn mọi luật}~\cite{goc} ($\eta=0{,}49$ so với 0,15--0,39), và $\eta$ tăng dần
 trong episode (từ 0,33 lên 0,57 ở tải danh định) khi UAV di chuyển ra xa nhau và tải ở UAV tăng. Tỉ lệ
 $\rho=0{,}86$, $\eta=0{,}49$ rất gần điểm cân bằng $\rho^*=0{,}78$, $\eta^*=0{,}53$ tính tay ở
 Mệnh đề~\ref{md:split}.
 \item \textbf{Số mũ ưu tiên thay đổi theo tải.} Ở tải danh định, $g^+\approx0{,}83<1$: CPU chia
 ``phẳng hơn tỉ lệ nhu cầu'', ưu tiên công bằng vì hầu hết nhiệm vụ đều kịp hạn. Ở tải khó,
 $g^+\approx1{,}58>1$. Tuy nhiên theo Mệnh đề~\ref{md:exponent}(a), ở tải khó giá trị này không có tác
-dụng: hành động $g$ không ảnh hưởng tới phần thưởng, nên gradient mà critic truyền cho $g$ chỉ là nhiễu và giá trị của nó ``trôi'' tự do. Đây là
+dụng: hành động $g$ không ảnh hưởng tới phần thưởng, nên gradient mà critic truyền cho $g$ theo định lý gradient chính sách tất định~\cite{dpg} chỉ là nhiễu và giá trị của nó ``trôi'' tự do. Đây là
 một ví dụ cho thấy cần thận trọng khi diễn giải hành động của mạng nơ-ron.
 \item \textbf{Vùng phủ chỉ 59--66\%.} Các luật giữ UAV ở vị trí ban đầu gần tâm nên phủ 95--98\%
 thiết bị; MATD3 đưa UAV ra xa (Hình~\ref{fig:fig5}), để HAPS phục vụ trực tiếp 34--41\% thiết bị
 còn lại với $\rho_{\mathrm{out}}=0{,}85$, $\eta=1$. Dù vậy chi phí vẫn thấp nhất, chứng tỏ việc giảm
-số thiết bị trên mỗi UAV (mỗi thiết bị được nhiều CPU hơn) có lợi hơn việc phủ hết. Đây là một đánh
-đổi mà bài báo không thảo luận.
+số thiết bị trên mỗi UAV (mỗi thiết bị được nhiều CPU hơn) có lợi hơn việc phủ hết. Đây là một đánh đổi mà bài báo~\cite{goc} không thảo luận, dù vị trí UAV là biến tối ưu trung tâm trong~\cite{zeng16,zeng17}.
 \item \textbf{Năng lượng UAV dùng rất ít:} 8,2--8,7~kJ mỗi episode, tức 3,5\% pin và 15\% mức tối đa
-56,6~kJ của Mệnh đề~\ref{md:bounds}. Ràng buộc pin (18) hoàn toàn không chặt trong thiết lập này.
+56,6~kJ của Mệnh đề~\ref{md:bounds}. Ràng buộc pin (18) của~\cite{goc} hoàn toàn không chặt trong thiết lập này.
 \end{itemize}
 
 \begin{tomtat}[Tóm tắt chương]

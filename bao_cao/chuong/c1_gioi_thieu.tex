@@ -8,23 +8,23 @@ thường có bộ xử lý yếu và pin hạn chế, trong khi các ứng dụ
 chặt. \emph{Điện toán biên di động} (MEC) giải quyết mâu thuẫn này bằng cách cho phép thiết
 bị chuyển (offload) một phần công việc sang máy chủ đặt gần người dùng~\cite{mao}. Ở những
 nơi không có hạ tầng mặt đất (vùng sâu, vùng thiên tai, sự kiện đông người), máy chủ biên
-có thể được mang lên không trung: UAV bay thấp mang theo máy chủ nhỏ, linh hoạt, kênh truyền
+có thể được mang lên không trung~\cite{dao,azari}: UAV bay thấp mang theo máy chủ nhỏ~\cite{zeng16}, linh hoạt, kênh truyền
 tốt nhưng năng lực hạn chế; HAPS ở độ cao khoảng 20~km có năng lực tính toán lớn và vùng phủ
-rộng nhưng đường truyền dài và phải chia sẻ cho mọi thiết bị~\cite{pham,jia}.
+rộng nhưng đường truyền dài và phải chia sẻ cho mọi thiết bị~\cite{kurt,pham,jia}.
 
 Kết hợp hai tầng này tạo ra một bài toán điều khiển khó: phải đồng thời quyết định
 (i)~UAV bay đi đâu, (ii)~mỗi thiết bị xử lý tại chỗ bao nhiêu, gửi lên UAV bao nhiêu,
 gửi lên HAPS bao nhiêu, và (iii)~mỗi máy chủ chia CPU và băng thông cho các thiết bị ra
 sao. Các quyết định này liên tục, ràng buộc lẫn nhau và thay đổi theo từng giây khi thiết bị
-di chuyển và nhiệm vụ mới xuất hiện.
+di chuyển và nhiệm vụ mới xuất hiện. Các nghiên cứu trước đã xét điện toán phân cấp HAPS--UAV~\cite{jia,lakew,nguyen6}, offload từng phần với HAPS~\cite{truong}, và điều khiển quỹ đạo UAV kết hợp offload bằng học tăng cường đơn hoặc đa tác tử~\cite{zhao,wangtraj,kang,yu11}.
 
 \section{Bài báo được nghiên cứu}
-Bài báo~\cite{goc} đề xuất dùng \emph{học tăng cường đa tác tử} với thuật toán MATD3: mỗi UAV
+Bài báo~\cite{goc} đề xuất dùng \emph{học tăng cường đa tác tử} với thuật toán MATD3~\cite{matd3}, kết hợp ba cơ chế của TD3~\cite{td3} với huấn luyện tập trung của MADDPG~\cite{maddpg}: mỗi UAV
 là một tác tử, chỉ dựa vào quan sát cục bộ để ra một hành động gồm \textbf{5 số}; một
 \emph{bản đồ quyết định} (decision map) xác định trước biến 5 số này thành mọi biến điều khiển
 cấp thiết bị và luôn thỏa các ràng buộc dung lượng. Kết quả cho thấy MATD3 có chi phí thấp
 nhất, thấp hơn MAPPO 15,4--16,9\% và thấp hơn MADDPG 2,3--7,5\% (khác biệt với MADDPG nằm trong
-dao động giữa các lần chạy).
+dao động giữa các lần chạy)~\cite{goc}.
 
 \begin{figure}[H]
 \centering
@@ -35,7 +35,7 @@ bảy nhánh lớn là: \emph{Bài toán} (3 UAV, 1 HAPS, 20 thiết bị; mục
 \emph{Thuật toán} (MATD3 đề xuất và các phương pháp so sánh), \emph{Mã nguồn} (các gói
 Python), \emph{Thí nghiệm} (tải danh định/khó, quét tham số, biến thể kênh, cắt bỏ),
 \emph{Kết quả} và \emph{Phân tích mở rộng} (độ nhạy, phân rã chi phí, phân bố độ trễ, cận
-dưới lý thuyết). Báo cáo đi lần lượt qua các nhánh này.}
+dưới lý thuyết). Báo cáo đi lần lượt qua các nhánh này. Nguồn: tác giả báo cáo tổng hợp từ~\cite{goc}.}
 \label{fig:mindmap}
 \end{figure}
 
@@ -43,14 +43,13 @@ dưới lý thuyết). Báo cáo đi lần lượt qua các nhánh này.}
 Theo yêu cầu môn học, báo cáo này:
 \begin{enumerate}[leftmargin=*]
 \item trình bày \textbf{cơ sở lý thuyết} của các kỹ thuật được dùng: MEC và offload từng phần,
-kênh truyền UAV/HAPS, quá trình quyết định Markov, gradient chính sách tất định, DDPG, TD3,
-huấn luyện tập trung -- thực thi phi tập trung (MADDPG, MATD3) và PPO/GAE (cho MAPPO);
-\item trình bày \textbf{mô hình hệ thống} và hai bài toán tối ưu P1, P2 của bài báo;
+kênh truyền UAV/HAPS~\cite{mao,shannon,hourani}, quá trình quyết định Markov~\cite{puterman,sutton}, gradient chính sách tất định~\cite{dpg}, DDPG~\cite{ddpg}, TD3~\cite{td3}, huấn luyện tập trung -- thực thi phi tập trung (MADDPG, MATD3)~\cite{maddpg,matd3} và PPO/GAE (cho MAPPO)~\cite{ppo,gae,mappo};
+\item trình bày \textbf{mô hình hệ thống} và hai bài toán tối ưu P1, P2 của bài báo~\cite{goc};
 \item đưa ra \textbf{chứng minh toán học từng bước} cho các khẳng định mà bài báo chỉ nêu
 ngắn gọn (tính khả thi của bản đồ quyết định, quan hệ P1--P2, các cận của phần thưởng, ý nghĩa
 của số mũ ưu tiên, độ lệch ước lượng quá cao, kích thước mạng\ldots) và bổ sung vài kết quả
 mới (phân chia tối ưu, cận dưới độ trễ ở tải khó);
-\item \textbf{chạy lại mô phỏng} bằng mã nguồn PyTorch tự xây dựng, so sánh với số liệu bài báo;
+\item \textbf{chạy lại mô phỏng} bằng mã nguồn PyTorch~\cite{pytorch} tự xây dựng, so sánh với số liệu bài báo;
 \item \textbf{phân tích mở rộng} các khía cạnh bài báo không đề cập: độ nhạy theo năng lực CPU,
 băng thông HAPS, CPU thiết bị, độ cao HAPS, tốc độ di chuyển; phân rã chi phí; phân phối độ
 trễ; hành vi của chính sách đã học.
@@ -59,11 +58,10 @@ trễ; hành vi của chính sách đã học.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{so_do_san_pham.png}
-\caption[Yêu cầu bài tập và sản phẩm tương ứng]{Ba yêu cầu của bài tập (giữa) và sản phẩm tương ứng trong kho mã (phải): báo cáo LaTeX đầy đủ, bài tóm tắt chuẩn IEEE, mã mô phỏng có chú thích, cùng thư mục hình/sơ đồ dùng chung.}
+\caption[Yêu cầu bài tập và sản phẩm tương ứng]{Ba yêu cầu của bài tập (giữa) và sản phẩm tương ứng trong kho mã (phải): báo cáo LaTeX đầy đủ, bài tóm tắt chuẩn IEEE, mã mô phỏng có chú thích, cùng thư mục hình/sơ đồ dùng chung. Nguồn: tác giả báo cáo, theo đề bài và bài báo~\cite{goc}.}
 \end{figure}
 
 \section{Cấu trúc báo cáo}
-Chương~\ref{ch:lythuyet} trình bày cơ sở lý thuyết. Chương~\ref{ch:mohinh} mô tả mô hình hệ
-thống và bài toán. Chương~\ref{ch:chungminh} gồm các chứng minh. Chương~\ref{ch:mophong} trình
+Chương~\ref{ch:lythuyet} trình bày cơ sở lý thuyết~\cite{mao,sutton,td3}. Chương~\ref{ch:mohinh} mô tả mô hình hệ thống và bài toán theo~\cite{goc}. Chương~\ref{ch:chungminh} gồm các chứng minh. Chương~\ref{ch:mophong} trình
 bày kết quả mô phỏng tái hiện, Chương~\ref{ch:mophong_mr} là phân tích mở rộng, và
 Chương~\ref{ch:ketluan} kết luận. Phụ lục mô tả mã nguồn và cách chạy.

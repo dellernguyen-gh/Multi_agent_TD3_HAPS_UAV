@@ -2,6 +2,8 @@
 \label{pl:ma}
 
 \section{Cấu trúc mã nguồn}
+Mã nguồn cài đặt mô hình và thuật toán của~\cite{goc} bằng Python và PyTorch~\cite{pytorch}, tối ưu bằng Adam~\cite{adam}. Hình~\ref{fig:mama} cho thấy cách tổ chức theo chức năng.
+
 \begin{figure}[H]
 \centering
 \includegraphics[height=0.7\textheight]{so_do_ma_nguon.png}
@@ -11,13 +13,13 @@ nhiệm vụ, di chuyển, bản đồ quyết định, kênh, tính toán, quan
 MAPPO, luật cố định, mạng nơ-ron, bộ nhớ phát lại), \texttt{training} (vòng huấn luyện, đánh giá,
 seed), \texttt{experiments} (danh sách thí nghiệm và lập lịch chạy song song),
 \texttt{visualization} (vẽ hình, lập bảng) và \texttt{analysis} (phân tích mở rộng ở
-Chương~\ref{ch:mophong_mr}). Các tệp chạy được đặt ở thư mục gốc.}
+Chương~\ref{ch:mophong_mr}). Các tệp chạy được đặt ở thư mục gốc. Nguồn: tác giả báo cáo; mã viết bằng PyTorch~\cite{pytorch} theo mô hình của~\cite{goc}.}
 \label{fig:mama}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Tệp chính và công thức tương ứng trong bài báo}
+\caption{Tệp chính và công thức tương ứng trong bài báo~\cite{goc}. Nguồn: tác giả báo cáo.}
 \small
 \begin{tabular}{p{6.2cm}p{8cm}}
 \toprule
@@ -30,8 +32,8 @@ Tệp & Nội dung\\
 \texttt{environment/channel.py} & (3)--(4) và hai biến thể kênh\\
 \texttt{environment/computation.py} & (5)--(10), (27): độ trễ, năng lượng, chi phí, phần thưởng\\
 \texttt{environment/observation.py} & (19): quan sát 37 chiều\\
-\texttt{algorithms/matd3.py} & (28): MATD3, và MADDPG khi tắt ba cơ chế\\
-\texttt{algorithms/mappo.py} & MAPPO (mục tiêu cắt, GAE)\\
+\texttt{algorithms/matd3.py} & (28): MATD3~\cite{matd3}, và MADDPG~\cite{maddpg} khi tắt ba cơ chế\\
+\texttt{algorithms/mappo.py} & MAPPO~\cite{mappo} (mục tiêu cắt~\cite{ppo}, GAE~\cite{gae})\\
 \texttt{algorithms/rule\_based.py} & Ba luật cố định\\
 \texttt{training/trainer.py} & Vòng huấn luyện, kiểm định, lưu checkpoint\\
 \texttt{analysis/} & Độ nhạy, phân rã chi phí, hành vi chính sách\\
@@ -40,12 +42,13 @@ Tệp & Nội dung\\
 \end{table}
 
 \section{Cách chạy}
+Các lệnh dưới đây tái hiện toàn bộ thí nghiệm của~\cite{goc} (Hình~\ref{fig:cachchay}).
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\linewidth]{so_do_cach_chay.png}
 \caption[Các bước chạy mô phỏng]{Các bước chạy theo thứ tự: cài thư viện; chạy kiểm tra mô hình;
 huấn luyện thử một thuật toán; chạy một nhóm thí nghiệm với nhiều tiến trình; vẽ hình và bảng vào
-\texttt{figures/}; chạy phân tích mở rộng vào \texttt{figures/analysis/}.}
+\texttt{figures/}; chạy phân tích mở rộng vào \texttt{figures/analysis/}. Nguồn: tác giả báo cáo.}
 \label{fig:cachchay}
 \end{figure}
 

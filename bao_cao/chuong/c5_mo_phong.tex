@@ -3,9 +3,9 @@
 
 \section{Thiết lập}
 \subsection{Mã nguồn và quy trình}
-Mô phỏng được viết lại hoàn toàn bằng Python/PyTorch (cấu trúc mã ở Phụ lục~\ref{pl:ma}). Môi
-trường cài đặt đúng các công thức (1)--(27); MATD3, MADDPG và MAPPO cài theo Mục~3--4 của bài báo;
-ba luật cố định dùng đúng bộ $(u,h,g)$ bài báo nêu: \emph{Fixed position} (UAV đứng yên,
+Mô phỏng được viết lại hoàn toàn bằng Python/PyTorch~\cite{pytorch} (cấu trúc mã ở Phụ lục~\ref{pl:ma}). Môi
+trường cài đặt đúng các công thức (1)--(27) của~\cite{goc}; MATD3~\cite{matd3,td3}, MADDPG~\cite{maddpg} và MAPPO~\cite{mappo} cài theo Mục~3--4 của bài báo;
+ba luật cố định dùng đúng bộ $(u,h,g)$ bài báo nêu~\cite{goc}: \emph{Fixed position} (UAV đứng yên,
 $(0{,}35;-0{,}4;0)$), \emph{Greedy centroid} (UAV bay về tâm các thiết bị của mình,
 $(0{,}65;0{,}25;0)$) và \emph{HAPS-heavy} (UAV đứng yên, $(0{,}95;1;0{,}2)$).
 
@@ -15,7 +15,7 @@ $(0{,}65;0{,}25;0)$) và \emph{HAPS-heavy} (UAV đứng yên, $(0{,}95;1;0{,}2)$
 \caption[Quy trình thực nghiệm]{Quy trình thực nghiệm từ đầu tới cuối: huấn luyện mỗi thuật toán
 trên từng kịch bản và từng seed; mỗi 25 episode kiểm định không nhiễu trên 3 seed kiểm định và
 giữ checkpoint tốt nhất; đánh giá checkpoint trên 3 seed kiểm tra $\times$ 5 episode (seed
-khác hoàn toàn với lúc huấn luyện); cuối cùng tổng hợp thành bảng, hình và kiểm định Welch.}
+khác hoàn toàn với lúc huấn luyện); cuối cùng tổng hợp thành bảng, hình và kiểm định Welch~\cite{welch}. Nguồn: tác giả báo cáo, theo quy trình đánh giá ở Mục~4 của~\cite{goc}.}
 \label{fig:quytrinh}
 \end{figure}
 
@@ -25,18 +25,18 @@ khác hoàn toàn với lúc huấn luyện); cuối cùng tổng hợp thành b
 \caption[Các nhóm thí nghiệm]{Các nhóm thí nghiệm và hình/bảng tương ứng trong bài báo: so sánh
 chính (tải danh định, tải khó), quét kích thước nhiệm vụ $D$ và mật độ chu kỳ $c$ (Hình~4a,b),
 5 UAV -- 40 thiết bị (Hình~4c), số thiết bị $K$ (Hình~4d), biến thể kênh (Bảng~3), cắt bỏ thành
-phần (Bảng~4), trần $\eta_{\max}$ (Bảng~5) và độ phức tạp (Bảng~6).}
+phần (Bảng~4), trần $\eta_{\max}$ (Bảng~5) và độ phức tạp (Bảng~6). Nguồn: tác giả báo cáo, theo cấu trúc thực nghiệm của~\cite{goc}.}
 \label{fig:thinghiem}
 \end{figure}
 
 \subsection{Tham số}
-Toàn bộ tham số Bảng~2 của bài báo được dùng nguyên vẹn (Bảng~\ref{tab:thamso}). Những điểm bài báo
+Toàn bộ tham số Bảng~2 của bài báo~\cite{goc} được dùng nguyên vẹn (Bảng~\ref{tab:thamso}). Những điểm bài báo
 không nêu (vị trí ban đầu của UAV, mô hình di chuyển của thiết bị, giai đoạn khởi động,
-siêu tham số phụ của MAPPO\ldots) được liệt kê đầy đủ trong tệp \texttt{PARAMETERS.md} của mã nguồn.
+siêu tham số phụ của MAPPO~\cite{mappo,gae}\ldots) được liệt kê đầy đủ trong tệp \texttt{PARAMETERS.md} của mã nguồn.
 
 \begin{table}[H]
 \centering
-\caption{Tham số mô phỏng (theo Bảng 2 của bài báo)}
+\caption{Tham số mô phỏng. Nguồn: Bảng~2 của~\cite{goc}; bộ tối ưu Adam~\cite{adam}.}
 \label{tab:thamso}
 \small
 \begin{tabular}{llll}
@@ -59,7 +59,7 @@ Tốc độ học & \multicolumn{3}{l}{MATD3 $10^{-4}$, MADDPG $5\cdot10^{-5}$, 
 \end{table}
 
 \subsection{Quy mô chạy}
-Bài báo huấn luyện 1000 episode với 5 seed. Do giới hạn tài nguyên tính toán (khoảng 2,5~s mỗi
+Bài báo huấn luyện 1000 episode với 5 seed~\cite{goc}. Do giới hạn tài nguyên tính toán (khoảng 2,5~s mỗi
 episode trên một nhân CPU), kết quả trong báo cáo này dùng \textbf{150 episode và 2 seed} cho các
 thí nghiệm chính, \textbf{1 seed} cho thí nghiệm cắt bỏ. Mã nguồn cho phép chạy đúng quy mô bài báo
 bằng một lệnh (Phụ lục~\ref{pl:ma}). Vì vậy các con số tuyệt đối có thể lệch so với bài báo; điều
@@ -73,20 +73,20 @@ cần so sánh là \emph{xu hướng}: thứ hạng giữa các phương pháp v
 (tương ứng Hình~3 của bài báo). (a) Phần thưởng mỗi episode; (b) chi phí $J$ trung bình mỗi slot.
 Đường đậm là trung bình trượt qua các seed, dải màu là độ lệch chuẩn giữa các seed. MATD3 (xanh)
 và MADDPG (cam) giảm chi phí rất nhanh trong vài chục episode đầu rồi giảm chậm; MAPPO (xanh lục)
-bắt đầu cao hơn nhiều và giảm chậm với dải dao động rộng.}
+bắt đầu cao hơn nhiều và giảm chậm với dải dao động rộng. Nguồn: kết quả mô phỏng của tác giả báo cáo; bố cục theo Hình~3 của~\cite{goc}.}
 \label{fig:fig3}
 \end{figure}
 
 Trung bình 20 episode huấn luyện cuối (có nhiễu khám phá), chi phí của MATD3 là 0,195--0,202,
 MADDPG 0,210--0,211 và MAPPO 0,43--0,49. Chi phí kiểm định không nhiễu của MATD3 tốt nhất là 0,186,
-nằm trong khoảng 0,183--0,188 mà bài báo báo cáo, dù chỉ dùng 15\% số episode. Hình dạng đường cong
+nằm trong khoảng 0,183--0,188 mà bài báo báo cáo~\cite{goc}, dù chỉ dùng 15\% số episode. Hình dạng đường cong
 khớp với mô tả của bài báo: hai phương pháp off-policy hội tụ nhanh và gần nhau, MAPPO chậm hơn nhiều.
-Điều này phù hợp với phân tích ở Mục~2.6.3: MAPPO bỏ dữ liệu sau mỗi lượt nên cần nhiều episode hơn.
+Điều này phù hợp với phân tích ở Mục~2.6.3: MAPPO bỏ dữ liệu sau mỗi lượt nên cần nhiều episode hơn~\cite{ppo,mappo}.
 
 \section{So sánh chính}
 \begin{table}[H]
 \centering
-\caption{Chi phí $J$ ở tải danh định và tải khó ($M=3$, $K=20$). Cột ``Bài báo'' lấy từ Mục 4 và Bảng 4 của bài báo.}
+\caption{Chi phí $J$ ở tải danh định và tải khó ($M=3$, $K=20$). Nguồn: mô phỏng của tác giả báo cáo; cột ``Bài báo'' lấy từ Mục~4 và Bảng~4 của~\cite{goc}; giá trị p theo kiểm định Welch~\cite{welch}.}
 \label{tab:main}
 \small
 \begin{tabular}{lcccc}
@@ -103,7 +103,7 @@ HAPS-heavy & 0,307 ± 0,010 & & 2,402 ± 0,045 & 0,001 / 0,001\\
 \end{tabular}
 \end{table}
 
-\textbf{Nhận xét.} (1) MATD3 có chi phí thấp nhất ở cả hai mức tải, giống bài báo. (2) Ở tải danh
+\textbf{Nhận xét.} (1) MATD3 có chi phí thấp nhất ở cả hai mức tải, giống bài báo~\cite{goc}. (2) Ở tải danh
 định MATD3 thấp hơn MADDPG 4,4\% (bài báo 2,3\%), ở tải khó 8,0\% (bài báo 7,5\%); như bài báo, khác
 biệt này \emph{không} có ý nghĩa thống kê ($p>0{,}05$). (3) MATD3 thấp hơn ba luật cố định 30--42\%,
 có ý nghĩa thống kê, giống mức ``hơn 30\%'' của bài báo. (4) Khoảng cách với MAPPO lớn hơn bài báo
@@ -116,7 +116,7 @@ có ý nghĩa thống kê, giống mức ``hơn 30\%'' của bài báo. (4) Kho�
 \caption[Chi phí theo tham số nhiệm vụ, số UAV, số thiết bị (Hình 4 bài báo)]{Chi phí theo
 (a)~kích thước nhiệm vụ $D$, (b)~mật độ chu kỳ $c$ (cả hai quét từ tải khó, các tham số khác giữ
 ở mức khó), (c)~số UAV (3 UAV -- 20 thiết bị và 5 UAV -- 40 thiết bị, tải danh định),
-(d)~số thiết bị $K$ với mô hình huấn luyện ở $K=20$. Thanh lỗi là độ lệch chuẩn qua seed.}
+(d)~số thiết bị $K$ với mô hình huấn luyện ở $K=20$. Thanh lỗi là độ lệch chuẩn qua seed. Nguồn: mô phỏng của tác giả báo cáo, theo thiết lập Hình~4 của~\cite{goc}.}
 \label{fig:fig4}
 \end{figure}
 
@@ -125,7 +125,7 @@ có ý nghĩa thống kê, giống mức ``hơn 30\%'' của bài báo. (4) Kho�
 lượng tính toán $Dc$ tăng tuyến tính và số nhiệm vụ trễ hạn tăng vọt (mỗi nhiệm vụ trễ hạn tốn
 thêm 2). Ở $D=0{,}4$~Mb mọi phương pháp đều gần 0,13--0,18 vì tải nhẹ. Từ $D=0{,}8$~Mb, các luật cố
 định nhảy lên 1,7--2,3 trong khi MATD3 chỉ 0,64. MATD3 thấp nhất ở 5/7 điểm quét; MADDPG thấp nhất ở
-$c=800$ và $c=1000$. Bài báo cũng kết luận hai phương pháp ``nằm trong thanh lỗi của nhau''.
+$c=800$ và $c=1000$. Bài báo~\cite{goc} cũng kết luận hai phương pháp ``nằm trong thanh lỗi của nhau''.
 \item \textbf{Hình~\ref{fig:fig4}(c).} Với 5 UAV và 40 thiết bị (vùng $1291\times1291$~m giữ nguyên
 diện tích mỗi UAV), MATD3 vẫn thấp nhất: 0,269 so với 0,286 (MADDPG), 0,386 (MAPPO) và $\ge0{,}337$
 (luật). Bài báo: MATD3 thấp hơn MADDPG 1,4\%, ở đây 5,9\%.
@@ -142,11 +142,11 @@ quan sát tải $\ell_m,\ell_h$ và hệ số quá tải $\zeta$ trong bản đ�
 \includegraphics[width=0.7\linewidth]{fig5_trajectory.png}
 \caption[Quỹ đạo UAV do MATD3 điều khiển]{Quỹ đạo của ba UAV do MATD3 điều khiển trong một
 episode kiểm tra. Chấm tròn: vị trí đầu; dấu $\times$: vị trí cuối; đường chấm: vùng phủ 420~m ở
-vị trí cuối; chấm xám đặc/rỗng: thiết bị ở đầu/cuối episode; ngôi sao: hình chiếu HAPS.}
+vị trí cuối; chấm xám đặc/rỗng: thiết bị ở đầu/cuối episode; ngôi sao: hình chiếu HAPS. Nguồn: mô phỏng của tác giả báo cáo, tương ứng Hình~5 của~\cite{goc}.}
 \label{fig:fig5}
 \end{figure}
 
-Ba UAV tách xa nhau để chia vùng phục vụ, nhưng sau 150 episode chúng có xu hướng bay ra biên và
+Ba UAV tách xa nhau để chia vùng phục vụ, phù hợp với nhận xét về điều khiển quỹ đạo trong~\cite{zeng17,goc}, nhưng sau 150 episode chúng có xu hướng bay ra biên và
 góc vùng. Điều này giải thích hai con số: số lần chiếu mỗi slot khá cao (khoảng 1,9 ở tải danh
 định so với 0,47 của bài báo) vì UAV liên tục bị cắt ở biên, và chỉ khoảng 66\% thiết bị nằm trong
 vùng phủ của UAV (Mục~\ref{sec:hanhvi}). Phần còn lại được HAPS phục vụ trực tiếp. Với 1000 episode
@@ -155,7 +155,7 @@ như bài báo, phạt $\lambda_C$ có nhiều thời gian hơn để kéo UAV v
 \section{Biến thể kênh truyền}
 \begin{table}[H]
 \centering
-\caption{Chi phí dưới các biến thể kênh (mô hình huấn luyện với kênh danh định; tương ứng Bảng 3)}
+\caption{Chi phí dưới các biến thể kênh (mô hình huấn luyện với kênh danh định). Nguồn: mô phỏng của tác giả báo cáo; kênh LoS/NLoS theo~\cite{hourani}; dòng ``Bài báo'' theo Bảng~3 của~\cite{goc}.}
 \label{tab:channel}
 \small
 \begin{tabular}{lcccccc}
@@ -171,16 +171,16 @@ HAPS 3 MHz & \textbf{0,228} & 0,232 & 0,325 & 0,325 & 0,296 & 0,316\\
 \bottomrule
 \end{tabular}
 \end{table}
-Giống bài báo, kênh LoS/NLoS và giao thoa chỉ làm chi phí tăng vài phần trăm (2,7\% và 3,2\% cho
+Giống bài báo~\cite{goc}, kênh LoS/NLoS~\cite{hourani} và giao thoa chỉ làm chi phí tăng vài phần trăm (2,7\% và 3,2\% cho
 MATD3), vì UAV ở gần thiết bị nên SNR rất cao, tốc độ ít nhạy với suy hao thêm (Mệnh đề~\ref{md:shannon}:
-$\log_2$ tăng chậm khi SNR lớn). Thu hẹp băng HAPS xuống 3~MHz tác động mạnh nhất (+21\%) vì đường
+$\log_2$ tăng chậm khi SNR lớn~\cite{shannon}). Thu hẹp băng HAPS xuống 3~MHz tác động mạnh nhất (+21\%) vì đường
 lên HAPS vốn đã là nút thắt. MATD3 giữ chi phí thấp nhất ở mọi biến thể; riêng ở HAPS 3~MHz, luật
 Greedy centroid (0,296) không bị ảnh hưởng vì nó ít dùng HAPS.
 
 \section{Cắt bỏ thành phần}
 \begin{table}[H]
 \centering
-\caption{Chi phí của MATD3 khi bỏ hoặc thay một thành phần (tương ứng Bảng 4 và 5; 1 seed)}
+\caption{Chi phí của MATD3 khi bỏ hoặc thay một thành phần (1 seed). Nguồn: mô phỏng của tác giả báo cáo; ba cột ``Bài báo'' theo Bảng~4 và~5 của~\cite{goc}.}
 \label{tab:ablation}
 \small
 \begin{tabular}{lcccccc}
@@ -205,29 +205,27 @@ $\eta_{\max}=1$ (không trần) & 0,191 & 1,685 & 1,87 & 0,181 & 1,802 & 0,50\\
 \end{tabular}
 \end{table}
 
-\textbf{Những điểm khớp với bài báo.} Chia đều tài nguyên là thay đổi gây hại lớn nhất ở cả hai mức
+\textbf{Những điểm khớp với bài báo.} Chia đều tài nguyên là thay đổi gây hại lớn nhất (so với~\cite{goc}) ở cả hai mức
 tải (+31\% và +28\%; bài báo +18,6\% và +24,7\%), xác nhận phép chia theo nhu cầu (26) là thành phần
-quan trọng nhất của bản đồ. Bỏ twin critics, chỉ thưởng $-J$ và bỏ phạt sửa đều làm chi phí tải khó
+quan trọng nhất của bản đồ. Bỏ twin critics~\cite{td3}, chỉ thưởng $-J$ và bỏ phạt sửa đều làm chi phí tải khó
 tăng 9--13\% (bài báo 11,6--17,6\%). Thay đổi trần $\eta_{\max}$ ảnh hưởng rất ít (bài báo $\le1{,}6\%$).
 
 \textbf{Những điểm khác và lời giải thích.}
 \begin{itemize}[leftmargin=*]
 \item \emph{Cố định số mũ ở tải khó cho kết quả giống hệt.} Mệnh đề~\ref{md:exponent}(a) chứng minh
-điều này là tất yếu: ở tải khó mọi nhu cầu trong một UAV bằng nhau nên $g^+$ không tác động. Chênh
-lệch 14,6\% của bài báo vì vậy khó có thể do số mũ gây ra.
+điều này là tất yếu: ở tải khó mọi nhu cầu trong một UAV bằng nhau nên $g^+$ không tác động. Chênh lệch 14,6\% của bài báo~\cite{goc} vì vậy khó có thể do số mũ gây ra.
 \item \emph{$\eta_{\max}=1$ giống hệt bản đầy đủ.} Với $\omega_0=0{,}25$, $\bar h\le1$, $\eta$ chỉ
 vượt 0,85 khi $\zeta_m>1{,}33$, tức một UAV phải phục vụ hơn 2,33 lần mức trung bình
 ($N_m>15{,}6$ thiết bị). Điều này không xảy ra trong các episode kiểm tra, nên trần không bao giờ chạm.
 \item \emph{Bỏ cập nhật trễ không làm tệ hơn.} Với 150 episode, actor cập nhật nhanh hơn giúp học
-nhanh hơn ở giai đoạn đầu, bù lại phần ổn định bị mất. Bài báo dùng 1000 episode nên lợi ích ổn
-định thể hiện rõ hơn.
+nhanh hơn ở giai đoạn đầu, bù lại phần ổn định bị mất. Bài báo dùng 1000 episode nên lợi ích ổn định mà~\cite{td3} chỉ ra thể hiện rõ hơn.
 \item \emph{Số lần chiếu mỗi slot cao hơn.} Giải thích ở Hình~\ref{fig:fig5}: UAV bị kéo ra biên.
 \end{itemize}
 
 \section{Độ phức tạp}
 \begin{table}[H]
 \centering
-\caption{Mở rộng MATD3 từ 3 lên 5 UAV (actor 22\,021 tham số, 37 đầu vào; tương ứng Bảng 6)}
+\caption{Mở rộng MATD3 từ 3 lên 5 UAV (actor 22\,021 tham số, 37 đầu vào). Nguồn: đo đạc của tác giả báo cáo; cột ``Bài báo'' theo Bảng~6 của~\cite{goc}.}
 \label{tab:complexity}
 \small
 \begin{tabular}{lcccc}
@@ -244,7 +242,7 @@ Số lần chiếu mỗi slot & 2,25 & 1,61 & 0,5 & 1,0\\
 \end{table}
 Thời gian suy luận không đổi khi tăng số UAV (đúng như phân tích $O(N_o)$ ở Mệnh đề~\ref{md:dims}),
 số giá trị gửi về trainer khớp chính xác công thức $M(4N_o+11)$, và thời gian huấn luyện tăng khoảng
-1,8 lần (bài báo 2,3 lần) do critic lớn hơn.
+1,8 lần (bài báo~\cite{goc} 2,3 lần) do critic tập trung~\cite{maddpg} lớn hơn.
 
 \begin{tomtat}[Tóm tắt chương]
 Mô phỏng tái hiện xác nhận các kết luận chính của bài báo: MATD3 có chi phí thấp nhất, gần MADDPG
