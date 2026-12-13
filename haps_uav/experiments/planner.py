@@ -11,11 +11,17 @@ ALL_EXPERIMENTS = ["main", "sweep", "swarm", "devices", "channel", "ablation", "
 
 
 def run_dir(root, scenario, method, seed):
+    # Thư mục của một run: <root>/<kịch bản>/<phương pháp>/seed<k>
     return os.path.join(root, scenario_slug(scenario), method, f"seed{seed}")
 
 
 
 def plan(exps, a):
+    """Trả về (danh sách việc huấn luyện, danh sách việc đánh giá).
+
+    Mỗi nhóm thí nghiệm (main, sweep, ...) được dịch thành các cặp
+    'huấn luyện ở kịch bản A' + 'đánh giá ở kịch bản B'. Luật cố định không cần
+    huấn luyện nên chỉ có việc đánh giá. Tham số a là đối số dòng lệnh."""
     trains, evals = [], []
 
     def add_train(scen, method, algo, seeds, env_over=None, agent_over=None):
@@ -35,6 +41,7 @@ def plan(exps, a):
                           "method": method, "seed": s, "dir": run_dir(a.out, train_scen, method, s),
                           "test_eps": a.test_eps})
 
+    # S: các seed cho thí nghiệm chính; SA: các seed cho thí nghiệm cắt bỏ
     S, SA = list(range(a.seeds)), list(range(a.seeds_ablation))
     for exp in exps:
         if exp == "main":
@@ -73,6 +80,7 @@ def plan(exps, a):
                 for r in RULES:
                     add_eval(exp, "-", scen, r, S)
         elif exp in ("ablation", "etacap"):
+            # Mỗi biến thể là MATD3 với một cơ chế bị tắt/thay đổi (Bảng 4, 5)
             variants = ABLATIONS if exp == "ablation" else ETACAP
             for scen in (NOMINAL, HARD):
                 add_train(scen, "matd3", "matd3", SA)
@@ -80,7 +88,8 @@ def plan(exps, a):
                 for name, (eo, ao) in variants.items():
                     add_train(scen, name, "matd3", SA, eo, ao)
                     add_eval(exp, scen, scen, name, SA)
-    # bỏ trùng lặp công việc huấn luyện
+    # bỏ trùng lặp công việc huấn luyện (vd. mô hình danh định dùng chung cho
+    # nhóm devices và channel chỉ cần huấn luyện một lần)
     uniq = {}
     for t in trains:
         uniq.setdefault(t["dir"], t)

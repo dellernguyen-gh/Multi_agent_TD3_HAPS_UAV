@@ -1,0 +1,188 @@
+\chapter{Mô hình hệ thống và bài toán}
+\label{ch:mohinh}
+
+Trong chương này, các công thức được đánh số \textbf{trùng với số thứ tự trong bài báo}
+(1)--(28) để tiện đối chiếu; công thức ở các chương khác đánh số theo chương, ví dụ (4.1).
+
+\section{Tổng quan hệ thống}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{so_do_mo_hinh_he_thong.png}
+\caption[Mô hình hệ thống HAPS -- nhiều UAV -- thiết bị IoT]{Mô hình hệ thống. Vùng phục vụ
+$1000\times1000$~m có $K=20$ thiết bị IoT (ô vuông xám), $M=3$ UAV bay ở 100~m (CPU 8~GHz,
+băng thông 3~MHz, bán kính phủ 420~m, vòng tròn màu) và một HAPS ở 20~km trên tâm vùng (CPU
+35~GHz, băng thông 8~MHz). Mũi tên nét liền: thiết bị gửi một phần việc lên UAV gần nhất;
+nét đứt: gửi một phần lên HAPS. Phần còn lại xử lý tại thiết bị (0,6~GHz). Thiết bị ngoài mọi
+vùng phủ (góc phải) chỉ có thể dùng HAPS.}
+\label{fig:hethong}
+\end{figure}
+
+Thời gian chia thành các slot $t=1,\dots,T$ dài $\Delta t=1$~s (một episode có $T=200$ slot).
+Ở mỗi slot, thiết bị $k\in\Kset=\{1,\dots,K\}$ sinh nhiệm vụ $\tau_k(t)=\{D_k(t),c_k(t),\Tmax_k(t)\}$.
+Ở \emph{tải danh định}, ba đại lượng được rút đều trong $[0{,}25;1{,}2]$~Mb, $[600;1400]$
+chu kỳ/bit và $[0{,}6;2]$~s; ở \emph{tải khó}, chúng cố định ở đầu khó nhất: 1,2~Mb,
+1400 chu kỳ/bit, 0,6~s.
+
+\section{Di chuyển và năng lượng của UAV}
+UAV $m\in\Mset$ có vị trí ngang $\mathbf q_m(t)=[x_m,y_m]^T$, độ cao cố định $H_u$. Vị trí lệnh bị
+giới hạn bởi vận tốc tối đa theo từng tọa độ:
+\begin{equation}
+|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V_m^{\max}\Delta t,\qquad i\in\{x,y\}.\tag{1}
+\end{equation}
+Vị trí lệnh được cắt vào vùng phục vụ, sửa từng cặp nếu hai UAV gần nhau hơn $d_{\min}=30$~m,
+và co lại nếu pin không đủ. Năng lượng bay tỉ lệ quãng đường:
+$E^{\mathrm{fly}}_m(t)=\varrho\|\mathbf q_m(t+1)-\mathbf q_m(t)\|$, pin còn lại
+$e_m(t+1)=e_m(t)-E^{\mathrm{fly}}_m(t)$, với $e_m(0)=E_m^0=250$~kJ và $\varrho=8$~J/m.
+
+\section{Chia nhiệm vụ ba phần}
+Gọi $\rho_k\in[0,1]$ là tỉ lệ offload và $\eta_k\in[0,1]$ là tỉ lệ phần offload gửi lên HAPS:
+\begin{equation}
+\xloc_k=1-\rho_k,\qquad \xuav_k=\rho_k(1-\eta_k),\qquad \xhap_k=\rho_k\eta_k.\tag{2}
+\end{equation}
+Dễ thấy $\xloc_k+\xuav_k+\xhap_k=1$ và cả ba không âm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{so_do_chia_nhiem_vu.png}
+\caption[Ba phần của một nhiệm vụ chạy song song]{Ba phần của một nhiệm vụ chạy song song
+(minh họa). Hàng trên: phần $\xloc=1-\rho$ chỉ có thời gian tính toán tại thiết bị. Hai hàng
+dưới: phần gửi lên UAV và HAPS gồm thời gian truyền (màu nhạt) cộng thời gian tính toán (màu
+đậm). Độ trễ của nhiệm vụ là phần \emph{chậm nhất} (vạch đỏ, công thức (9)); nhiệm vụ đúng hạn
+nếu vạch đỏ nằm trước hạn chót $\Tmax$ (vạch chấm). Trong ví dụ này phần tại chỗ là nút thắt,
+nên offload thêm sẽ giảm độ trễ.}
+\label{fig:chianv}
+\end{figure}
+
+\section{Mô hình truyền thông}
+Ký hiệu $n\in\Mset\cup\{h\}$ là một UAV hoặc HAPS. Khoảng cách từ thiết bị $k$ tới node phục vụ:
+\begin{equation}
+d_{k,n}(t)=\begin{cases}\sqrt{\|\mathbf w_k(t)-\mathbf q_m(t)\|^2+H_u^2}, & n=m,\\
+\sqrt{\|\mathbf w_k(t)-\mathbf q_h\|^2+H_h^2}, & n=h.\end{cases}\tag{3}
+\end{equation}
+Tốc độ đường lên theo Shannon:
+\begin{equation}
+R_{k,n}(t)=b_{k,n}(t)\log_2\!\Big(1+\frac{p_k\beta_0d_{k,n}^{-\alpha_n}(t)}{N_0b_{k,n}(t)}\Big),\tag{4}
+\end{equation}
+với $\sum_kb_{k,m}\le B_m$ và $\sum_kb_{k,h}\le B_h$. Các băng tần UAV trực giao với nhau và với
+băng HAPS, nên thiết bị gửi đồng thời hai phần mà không giao thoa.
+
+\section{Tính toán, độ trễ và năng lượng}
+\begin{align}
+T_k^{\mathrm{loc}}&=\frac{\xloc_kD_kc_k}{f_k^{\mathrm{loc}}}, \tag{5}\\
+E_k^{\mathrm{loc}}&=\kappa\,\xloc_kD_kc_k\,(f_k^{\mathrm{loc}})^2, \tag{6}\\
+T_k^n&=\frac{x_k^nD_k}{R_{k,n}}+\frac{x_k^nD_kc_k}{f_{k,n}}, \tag{7}\\
+E_k^n&=p_k\frac{x_k^nD_k}{R_{k,n}}, \tag{8}\\
+T_k&=\max\{T_k^{\mathrm{loc}},T_k^{\mathrm{uav}},T_k^{\mathrm{haps}}\},\quad
+E_k=E_k^{\mathrm{loc}}+E_k^{\mathrm{uav}}+E_k^{\mathrm{haps}}. \tag{9}
+\end{align}
+Công thức (7) gồm thời gian truyền và thời gian tính ở máy chủ (bỏ qua thời gian trả kết quả vì
+kết quả thường rất nhỏ). Công thức (8) chỉ tính năng lượng phát của thiết bị, vì bài toán quan
+tâm pin thiết bị. Ràng buộc CPU: $\sum_kf_{k,m}\le F_m$, $\sum_kf_{k,h}\le F_h$.
+
+\section{Hàm chi phí và bài toán P1}
+Chi phí của một slot là trung bình có trọng số của độ trễ chuẩn hóa, năng lượng chuẩn hóa và
+chỉ báo trễ hạn:
+\begin{equation}
+J(t)=\frac1K\sum_{k=1}^K\Big[\alpha\frac{T_k(t)}{T_0}+\beta\frac{E_k(t)}{E_0}+\gamma v_k(t)\Big],
+\qquad v_k(t)=\ind\{T_k(t)>\Tmax_k(t)\}.\tag{10}
+\end{equation}
+Với $\alpha=1,\beta=0{,}08,\gamma=2,T_0=2$~s, $E_0=1$~J: mỗi giây trễ tốn 0,5; mỗi jun tốn 0,08;
+mỗi nhiệm vụ trễ hạn tốn thêm 2 (gấp 4 lần một giây trễ). Bài toán P1:
+\begin{align}
+\min_{\mathcal V}\ &\E\Big[\sum_{t=1}^T\gamma_d^{t-1}J(t)\Big]\tag{11}\\
+\text{s.t. }&0\le\rho_k,\eta_k\le1,\ f_{k,n},b_{k,n}\ge0,\tag{12}\\
+&\textstyle\sum_kf_{k,m}\le F_m,\ \sum_kb_{k,m}\le B_m,\tag{13}\\
+&\textstyle\sum_kf_{k,h}\le F_h,\ \sum_kb_{k,h}\le B_h,\tag{14}\\
+&|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V_m^{\max}\Delta t,\tag{15}\\
+&\mathbf q_m(t)\in\mathcal A,\tag{16}\\
+&\|\mathbf q_m(t)-\mathbf q_{m'}(t)\|\ge d_{\min},\ m<m',\tag{17}\\
+&\textstyle\sum_{t=1}^TE_m^{\mathrm{fly}}(t)\le E_m^0.\tag{18}
+\end{align}
+Biến tối ưu $\mathcal V$ gồm vị trí UAV và mọi $\rho_k,\eta_k,f_{k,n},b_{k,n}$, tức có
+$O(K(M+1))$ biến mỗi slot. P1 là bài toán ngẫu nhiên, nhiều giai đoạn, không lồi (vì hàm max,
+hàm chỉ báo và tích giữa các biến), nên không giải trực tiếp được.
+
+\section{Bài toán thu hẹp P2 và kiến trúc quyết định}
+Thay vì học trực tiếp $O(K(M+1))$ biến, bài báo cho mỗi UAV một hành động \textbf{5 số} từ quan
+sát cục bộ và dùng một bản đồ xác định $\mathcal V(t)=\mathcal G(s(t),\mathbf a(t))$ để suy ra mọi
+biến của P1. P2 là P1 với tập chính sách bị giới hạn qua bản đồ này.
+
+\subsection{Quan sát}
+Gọi $\mathcal N_m^o(t)$ là $N_o=8$ thiết bị gần UAV $m$ nhất. Quan sát cục bộ:
+\begin{equation}
+o_m=\Big[\frac{\mathbf q_m}{L},\frac{e_m}{E_m^0},\frac{\ell_m}{K},\frac{\ell_h}{K},
+\Big\{\frac{\mathbf w_k-\mathbf q_m}{L},\frac{D_k}{D_{\max}},\frac{\Tmax_k}{T_{\max}}\Big\}_{k\in\mathcal N_m^o}\Big],\tag{19}
+\end{equation}
+với $\ell_m,\ell_h$ là tải phục vụ của slot trước tại UAV và HAPS. Kích thước $2+1+1+1+8\times4=37$,
+không phụ thuộc $K$.
+
+\subsection{Hành động và bản đồ quyết định}
+\begin{gather}
+\tilde a_m=[\delta_m^x,\delta_m^y,u_m,h_m,g_m]\in[-1,1]^5,\tag{20}\\
+\mathbf q_m^{\mathrm{cmd}}(t+1)=\Pi\big(\mathbf q_m(t)+V_m^{\max}\Delta t[\delta_m^x,\delta_m^y]^T\big),\tag{21}\\
+\bar u_m=\tfrac{u_m+1}2,\qquad \bar h_m=\tfrac{h_m+1}2,\tag{22}\\
+g_m^+=g_{\min}+(g_{\max}-g_{\min})\tfrac{g_m+1}2.\tag{23}
+\end{gather}
+Mỗi thiết bị trong vùng phủ được gán cho UAV gần nhất $m_k$. Với $N_m$ thiết bị gán cho UAV $m$,
+hệ số quá tải là
+\begin{equation}
+\zeta_m=\max\Big\{0,\frac{N_m-K/M}{K/M}\Big\},\tag{24}
+\end{equation}
+và tỉ lệ chia của thiết bị trong vùng phủ:
+\begin{equation}
+\rho_k=\bar u_{m_k},\qquad \eta_k=\mathrm{clip}\big([\omega_0+\omega_1\zeta_{m_k}]\bar h_{m_k},0,\eta_{\max}\big).\tag{25}
+\end{equation}
+Thiết bị ngoài vùng phủ dùng $\rho_k=\rho_{\mathrm{out}}=0{,}85$, $\eta_k=1$ (chỉ HAPS).
+
+Với $\mathcal S_n$ là tập thiết bị có phần việc tại node $n$, định nghĩa nhu cầu tính toán
+(số chu kỳ/giây cần để kịp hạn) và nhu cầu truyền:
+\[
+z_k^n=\max\{x_k^nD_kc_k/\Tmax_k,\ \varepsilon_z\},\qquad \nu_k^n=\max\{x_k^nD_k,\ \varepsilon_\nu\}.
+\] Tài nguyên được chia theo nhu cầu:
+\begin{equation}
+f_{k,n}=F_n\frac{(z_k^n)^{g_n^+}}{\sum_{j\in\mathcal S_n}(z_j^n)^{g_n^+}},\qquad
+b_{k,n}=B_n\frac{\nu_k^n}{\sum_{j\in\mathcal S_n}\nu_j^n},\tag{26}
+\end{equation}
+với $g_m^+$ do actor chọn và $g_h^+=1$ cố định.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{so_do_ban_do_quyet_dinh.png}
+\caption[Bản đồ quyết định: từ 5 số tới mọi biến của P1]{Bản đồ quyết định (decision map).
+Từ trái sang phải: hành động 5 số của UAV $m$ (ô cam) tách thành ba nhánh. Nhánh trên: vị trí
+lệnh $\mathbf q+V_{\max}\Delta t[\delta^x,\delta^y]$ được chiếu vào tập khả thi (cắt biên, co theo
+pin, sửa $d_{\min}$). Nhánh giữa: $\bar u,\bar h$ kết hợp với hệ số quá tải $\zeta_m$ cho
+$\rho_k,\eta_k$ theo (25), rồi ba phần $x$ theo (2). Nhánh dưới: $g^+\in[0{,}5;2]$ theo (23) đi
+vào phép chia CPU (26). Đầu ra (ô xanh lá) là các biến của P1 thỏa mọi ràng buộc (12)--(18),
+được chứng minh ở Chương~\ref{ch:chungminh}.}
+\label{fig:bando}
+\end{figure}
+
+\subsection{Phần thưởng}
+Mọi UAV dùng chung phần thưởng
+\begin{equation}
+r(t)=-\Big[J(t)+\lambda_FE^{\mathrm{fly}}(t)+\lambda_C\frac{N_{\mathrm{rep}}(t)}M+\lambda_I\frac{N_{\mathrm{idle}}(t)}M\Big],\tag{27}
+\end{equation}
+với $E^{\mathrm{fly}}$ là tổng năng lượng bay, $N_{\mathrm{rep}}$ là số lần chiếu/sửa vị trí và
+$N_{\mathrm{idle}}$ là số UAV không có thiết bị nhưng vẫn đặt $\bar u_m>u_{\mathrm{idle}}$.
+Khi đánh giá chỉ báo cáo $J(t)$.
+
+\subsection{Cập nhật MATD3}
+Mục tiêu critic với hành động đích làm mượt $\hat a'_j=\mathrm{clip}(\mu'_j(o'_j)+\epsilon,-1,1)$:
+\begin{equation}
+y_m=r+\gamma_d(1-d)\min_{\ell\in\{1,2\}}Q'_{m,\ell}(\mathbf o',\hat{\mathbf a}').\tag{28}
+\end{equation}
+
+\section{Diễn biến một slot}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{so_do_mot_slot.png}
+\caption[Trình tự xử lý trong một slot]{Trình tự xử lý trong một slot, đúng thứ tự trong hàm
+\texttt{HapsUavEnv.step}. Mỗi UAV nhận quan sát 37 số, actor sinh 5 số; bước \ding{172} đổi
+sang $\bar u,\bar h,g^+$; \ding{173} di chuyển UAV và chiếu vào tập khả thi; \ding{174} gán thiết
+bị và chia ba phần; \ding{175} chia CPU và băng thông; \ding{176} tính tốc độ truyền;
+\ding{177} tính độ trễ (lấy max) và năng lượng (lấy tổng); \ding{178} tính chi phí và phần
+thưởng chung (ô xanh lá); \ding{179}--\ding{180} lưu tải, cho thiết bị di chuyển, sinh nhiệm vụ
+mới. Mũi tên nét đứt quay lại đầu cho slot kế tiếp.}
+\label{fig:slot}
+\end{figure}

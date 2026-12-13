@@ -1,14 +1,3 @@
-
-
-Ví dụ:
-    python train.py --algo matd3 --scenario nominal --episodes 1000 --seed 0
-    python train.py --algo mappo --scenario hard --episodes 300
-    python train.py --algo matd3 --scenario "hard:D=0.8" --episodes 500
-    python train.py --algo matd3 --env omega1=0 --tag matd3_no_overload
-    python train.py --algo matd3 --agent twin_critics=false --tag matd3_no_twin
-
-Kết quả lưu ở runs/<kịch_bản>/<tag>/seed<seed>/ (metrics.csv, val.csv, best.pt ...)
-"""
 import argparse
 import os
 

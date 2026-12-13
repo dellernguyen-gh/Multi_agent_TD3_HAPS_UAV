@@ -1,0 +1,832 @@
+% =====================================================================
+%  Bài tóm tắt chuẩn IEEE (IEEEtran, hai cột)
+%  Biên dịch: xelatex ieee_paper.tex (2 lần). Overleaf: Compiler = XeLaTeX
+% =====================================================================
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage{fontspec}
+\usepackage[vietnamese]{babel}
+\setmainfont{TeX Gyre Termes}[NFSSFamily=ptm]
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{pifont}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{hinh/}}
+\setlength{\tabcolsep}{3.5pt}
+
+\newtheorem{proposition}{Mệnh đề}
+\newtheorem{lemma}{Bổ đề}
+\theoremstyle{remark}
+\newtheorem{remark}{Nhận xét}
+\renewcommand{\proofname}{Chứng minh}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Ra:}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Tmax}{T^{\max}}
+\newcommand{\xloc}{x^{\mathrm{loc}}}
+\newcommand{\xuav}{x^{\mathrm{uav}}}
+\newcommand{\xhap}{x^{\mathrm{haps}}}
+
+\begin{document}
+
+\title{Tái hiện và phân tích thuật toán Multi-Agent TD3 cho điện toán biên trên không nhiều UAV có HAPS hỗ trợ}
+
+\author{Sinh viên: ..........................................,~
+Giảng viên hướng dẫn: ..........................................%
+\thanks{Bài viết tóm tắt báo cáo môn học về bài báo của T.-H. Nguyen và cộng sự,
+\emph{ICT Express} 12(6):1521--1526, 2026.}}
+
+\markboth{Báo cáo môn học, 2026}{Tái hiện và phân tích MATD3 cho điện toán biên trên không}
+
+\maketitle
+
+\begin{abstract}
+Bài viết tóm tắt một nghiên cứu tái hiện bài báo đề xuất thuật toán Multi-Agent Twin Delayed
+DDPG (MATD3) cho mạng điện toán biên trên không, trong đó nhiều UAV làm máy chủ biên và một trạm
+tầng bình lưu (HAPS) làm tầng hỗ trợ. Mỗi UAV là một tác tử chỉ quan sát cục bộ và đưa ra hành
+động năm chiều; một bản đồ quyết định xác định biến hành động thành quỹ đạo, tỉ lệ offload ba phần
+và phân bổ CPU, băng thông. Chúng tôi (i)~trình bày cơ sở lý thuyết của các kỹ thuật, (ii)~chứng
+minh chặt chẽ các tính chất bài báo chỉ nêu (tính khả thi của bản đồ, quan hệ giữa hai bài toán,
+các cận của phần thưởng) và bổ sung các kết quả mới (phân chia tối ưu cân bằng độ trễ, điều kiện
+làm số mũ ưu tiên mất tác dụng, cận dưới độ trễ ở tải khó), (iii)~xây dựng lại toàn bộ mô phỏng
+bằng PyTorch, và (iv)~phân tích các khía cạnh bài báo chưa đề cập. Kết quả xác nhận MATD3 có chi
+phí thấp nhất (0,188 ở tải danh định, 1,691 ở tải khó), gần MADDPG và thấp hơn các luật cố định
+trên 30\%. Hai kết quả cắt bỏ khác bài báo được giải thích bằng chứng minh. Phân tích mở rộng cho
+thấy hệ thống nhạy nhất với CPU của UAV và băng thông HAPS, và phạt trễ hạn dạng chỉ báo khiến chính
+sách hy sinh có chọn lọc một số nhiệm vụ.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Điện toán biên, UAV, HAPS, học tăng cường đa tác tử, MATD3, offload từng phần, phân bổ tài nguyên.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Giới thiệu}
+Các thiết bị IoT có bộ xử lý yếu và pin hạn chế nhưng phải chạy các ứng dụng tính
+toán nặng với hạn chót chặt. Điện toán biên di động (MEC) cho phép thiết bị chuyển một phần công việc
+sang máy chủ gần người dùng~\cite{mao}. Ở nơi thiếu hạ tầng mặt đất, máy chủ có thể được đặt trên UAV
+bay thấp (kênh tốt, năng lực hạn chế) hoặc trên HAPS ở độ cao khoảng 20~km (năng lực lớn, vùng phủ
+rộng, đường truyền dài)~\cite{pham,jia}. Kết hợp hai tầng đòi hỏi đồng thời điều khiển quỹ đạo UAV,
+tỉ lệ chia nhiệm vụ giữa thiết bị, UAV, HAPS, và phân bổ CPU, băng thông của mỗi máy chủ. Các quyết
+định này liên tục, ràng buộc lẫn nhau và thay đổi theo từng giây.
+
+Bài báo gốc~\cite{goc} mô hình hóa bài toán như một quá trình quyết định Markov quan sát được một
+phần, hợp tác, trong đó mỗi UAV là một tác tử, và giải bằng MATD3~\cite{matd3}. Đóng góp thiết kế
+chính là hành động năm số cho mỗi UAV, độc lập với số thiết bị $K$, cùng một bản đồ quyết định xác
+định luôn thỏa ràng buộc dung lượng.
+
+Bài viết này tóm tắt báo cáo môn học về bài báo trên, với bốn đóng góp:
+\begin{itemize}
+\item Trình bày cô đọng nền tảng lý thuyết: mô hình MEC, gradient chính sách tất định, TD3, CTDE, PPO.
+\item Chứng minh đầy đủ các khẳng định của bài báo và bổ sung năm kết quả mới (Mục~\ref{sec:theory}).
+\item Tái hiện toàn bộ thí nghiệm bằng mã nguồn mở tự xây dựng (Mục~\ref{sec:sim}).
+\item Phân tích độ nhạy theo năm tham số hệ thống, phân rã chi phí, phân bố độ trễ và hành vi chính
+sách (Mục~\ref{sec:ext}).
+\end{itemize}
+Hình~\ref{fig:mind} tóm tắt cấu trúc nghiên cứu. Phần còn lại gồm: Mục~\ref{sec:background} cơ sở lý
+thuyết, Mục~\ref{sec:model} mô hình hệ thống, Mục~\ref{sec:theory} phân tích lý thuyết,
+Mục~\ref{sec:sim} mô phỏng tái hiện, Mục~\ref{sec:ext} phân tích mở rộng, sau đó là thảo luận và kết luận.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{so_do_tu_duy_du_an.png}
+\caption{Sơ đồ tư duy của nghiên cứu: bài toán, mô hình hệ thống, thuật toán, mã nguồn, thí nghiệm, kết quả
+và phân tích mở rộng.}
+\label{fig:mind}
+\end{figure*}
+
+% =====================================================================
+\section{Cơ sở lý thuyết}
+\label{sec:background}
+\subsection{Mô hình tính toán và truyền thông}
+Bộ xử lý tần số $f$ xử lý $W$ chu kỳ trong $W/f$ giây. Công suất động của mạch CMOS tỉ lệ $f^3$, nên
+năng lượng cho $W$ chu kỳ là $\kappa Wf^2$. Tốc độ đường lên với công suất $p$, băng thông $b$,
+khoảng cách $d$, số mũ suy hao $\alpha$ và mật độ nhiễu $N_0$ theo Shannon là
+$R=b\log_2(1+p\beta_0d^{-\alpha}/(N_0b))$. Ở môi trường đô thị, xác suất tầm nhìn thẳng phụ thuộc góc
+ngẩng theo mô hình Al-Hourani~\cite{hourani}.
+
+\subsection{Offload từng phần}
+Nhiệm vụ $\tau_k=\{D_k,c_k,\Tmax_k\}$ cần $D_kc_k$ chu kỳ. Offload nhị phân chỉ cho phép chạy toàn bộ tại
+chỗ hoặc gửi toàn bộ đi; offload từng phần chia dữ liệu thành các phần độc lập xử lý song song. Khi các
+phần chạy song song, độ trễ là phần chậm nhất còn năng lượng là tổng, nên bài toán chia có dạng minimax
+(Mục~\ref{sec:theory}). UAV gần thiết bị nên SNR cao nhưng CPU nhỏ; HAPS xa hơn khoảng 100--200 lần nên suy hao
+lớn hơn khoảng $10^4$--$4\cdot10^4$ lần, đổi lại CPU lớn hơn 4,4 lần. Đây là đánh đổi cốt lõi giữa hai tầng.
+
+\subsection{Học tăng cường liên tục}
+Với MDP $(\mathcal S,\mathcal A,P,r,\gamma)$, hàm giá trị hành động thỏa phương trình Bellman
+$Q^\pi(s,a)=r+\gamma\E[Q^\pi(s',a')]$. Toán tử Bellman tối ưu là ánh xạ co hệ số $\gamma$ nên có điểm
+bất động duy nhất: $\|\mathcal TQ_1-\mathcal TQ_2\|_\infty\le\gamma\|Q_1-Q_2\|_\infty$ do
+$|\max f-\max g|\le\max|f-g|$, và theo định lý Banach phép lặp hội tụ. Mọi mục tiêu dạng
+$y=r+\gamma Q'(s',a')$, kể cả mục tiêu của MATD3, đều là một bước lặp xấp xỉ của toán tử này. Trong bài
+toán nhiều UAV, mỗi tác tử chỉ thấy quan sát cục bộ $o_m$ và mọi tác tử nhận chung một phần thưởng, tạo
+thành một Dec-POMDP. Với hành động liên tục, định lý gradient chính sách tất định~\cite{dpg} cho
+\begin{equation}
+\nabla_\theta J=\E_{s}\big[\nabla_\theta\mu_\theta(s)\nabla_aQ(s,a)|_{a=\mu_\theta(s)}\big],
+\end{equation}
+trong đó phần đạo hàm qua sự thay đổi phân bố trạng thái được hấp thụ khi lấy kỳ vọng theo phân bố
+chiết khấu. Trực quan, actor dịch hành động theo hướng critic cho biết $Q$ tăng nhanh nhất; trong mã nguồn
+điều này thực hiện bằng cực tiểu $-Q_\phi(s,\mu_\theta(s))$ và lan truyền ngược qua critic. Định lý này
+là nền tảng của DDPG~\cite{ddpg}: actor $\mu_\theta$, critic $Q_\phi$, bộ nhớ phát lại, mạng đích cập
+nhật mềm $\theta'\leftarrow\tau\theta+(1-\tau)\theta'$ và nhiễu khám phá.
+
+\subsection{TD3 và MATD3}
+Critic có nhiễu bị ước lượng quá cao vì actor chọn có hệ thống những chỗ sai số dương. TD3~\cite{td3}
+dùng ba cơ chế (Hình~\ref{fig:td3}): lấy min của hai critic đích, cộng nhiễu cắt vào hành động đích,
+và cập nhật actor trễ $n_d$ bước. Trong bài toán đa tác tử, học độc lập làm môi trường không dừng; CTDE
+cho critic của mỗi tác tử thấy quan sát và hành động của mọi tác tử, $Q_m(\mathbf o,\mathbf a)$, còn
+actor chỉ dùng quan sát cục bộ~\cite{maddpg}. MATD3 là MADDPG cộng ba cơ chế TD3~\cite{matd3}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{so_do_td3.png}
+\caption{Ba cơ chế của TD3: vấn đề ước lượng quá cao (trái) được xử lý bởi twin critics, làm mượt
+hành động đích và cập nhật trễ; ghép vào MADDPG cho MATD3 (phải).}
+\label{fig:td3}
+\end{figure}
+
+\subsection{PPO và GAE}
+Phương pháp so sánh MAPPO~\cite{mappo} dựa trên PPO~\cite{ppo}, cực đại mục tiêu cắt
+$\E[\min(r_t\hat A_t,\mathrm{clip}(r_t,1\pm\epsilon)\hat A_t)]$ với tỉ số xác suất $r_t$ và lợi thế
+GAE $\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$~\cite{gae}. PPO là on-policy: mỗi chuyển tiếp chỉ
+dùng cho một lượt cập nhật, trong khi MATD3 tái sử dụng dữ liệu qua bộ nhớ phát lại. Lợi thế GAE thỏa
+truy hồi $\hat A_t=\delta_t+\gamma\lambda\hat A_{t+1}$ (tách số hạng đầu khỏi tổng); với $\lambda=1$, tổng
+lồng nhau của $\delta$ cho ước lượng Monte Carlo không lệch, với $\lambda=0$ cho sai số TD một bước có phương
+sai nhỏ. Mã nguồn dùng truy hồi này, tính ngược từ cuối episode. Vì PPO bỏ dữ liệu sau mỗi lượt, với cùng số
+episode nó khai thác ít thông tin hơn phương pháp off-policy; đây là lý do MAPPO hội tụ chậm hơn ở cả bài báo
+và mô phỏng của chúng tôi.
+
+% =====================================================================
+\section{Mô hình hệ thống và bài toán}
+\label{sec:model}
+\subsection{Hệ thống}
+\begin{table}[t]
+\centering
+\caption{Ký hiệu chính}
+\label{tab:notation}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Ký hiệu & Ý nghĩa\\
+\midrule
+$\mathcal K,\mathcal M$ & Tập $K$ thiết bị, tập $M$ UAV; $h$ là HAPS\\
+$D_k,c_k,\Tmax_k$ & Kích thước (bit), chu kỳ/bit, hạn chót (s)\\
+$\mathbf q_m,\mathbf w_k$ & Vị trí ngang của UAV, của thiết bị\\
+$\rho_k,\eta_k$ & Tỉ lệ offload, tỉ lệ phần offload gửi HAPS\\
+$\xloc_k,\xuav_k,\xhap_k$ & Phần xử lý tại chỗ, UAV, HAPS\\
+$R_{k,n},b_{k,n},f_{k,n}$ & Tốc độ, băng thông, CPU node $n$ cấp cho $k$\\
+$B_n,F_n$ & Băng thông, CPU của node $n$\\
+$T_k,E_k$ & Độ trễ đầu-cuối, năng lượng thiết bị\\
+$J;\ \alpha,\beta,\gamma$ & Chi phí slot; các trọng số\\
+$g_m^+;\ \zeta_m$ & Số mũ ưu tiên CPU; hệ số quá tải\\
+$\omega_0,\omega_1,\eta_{\max}$ & Hệ số chia HAPS và mức trần\\
+$z_k^n,\nu_k^n$ & Nhu cầu tính toán, nhu cầu truyền\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Vùng $L\times L$ có $K$ thiết bị IoT, $M$ UAV ở độ cao $H_u$ và một HAPS ở độ cao $H_h$ trên tâm vùng
+(Hình~\ref{fig:system}). Thời gian chia thành slot $\Delta t$; ở slot $t$ thiết bị $k$ sinh nhiệm vụ
+$\{D_k,c_k,\Tmax_k\}$ (bit, chu kỳ/bit, hạn chót). UAV di chuyển với $|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V^{\max}\Delta t$,
+tốn năng lượng bay $\varrho\|\mathbf q_m(t+1)-\mathbf q_m(t)\|$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{so_do_mo_hinh_he_thong.png}
+\caption{Mô hình hệ thống: thiết bị IoT gửi một phần việc lên UAV gần nhất (nét liền) và một phần lên
+HAPS (nét đứt); thiết bị ngoài vùng phủ 420~m chỉ dùng HAPS.}
+\label{fig:system}
+\end{figure}
+
+Với tỉ lệ offload $\rho_k$ và tỉ lệ gửi HAPS $\eta_k$, ba phần là $\xloc_k=1-\rho_k$,
+$\xuav_k=\rho_k(1-\eta_k)$, $\xhap_k=\rho_k\eta_k$. Các phần chạy song song (Hình~\ref{fig:split}):
+\begin{align}
+T_k^{\mathrm{loc}}&=\frac{\xloc_kD_kc_k}{f^{\mathrm{loc}}},\quad
+T_k^n=\frac{x_k^nD_k}{R_{k,n}}+\frac{x_k^nD_kc_k}{f_{k,n}},\\
+T_k&=\max\{T_k^{\mathrm{loc}},T_k^{\mathrm{uav}},T_k^{\mathrm{haps}}\},\\
+E_k&=E_k^{\mathrm{loc}}+E_k^{\mathrm{uav}}+E_k^{\mathrm{haps}},
+\end{align}
+với $E_k^{\mathrm{loc}}=\kappa\xloc_kD_kc_k(f^{\mathrm{loc}})^2$ và $E_k^n=p_kx_k^nD_k/R_{k,n}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{so_do_chia_nhiem_vu.png}
+\caption{Ba phần của một nhiệm vụ: độ trễ là phần chậm nhất (vạch đỏ), so với hạn chót (vạch chấm).}
+\label{fig:split}
+\end{figure}
+
+\subsection{Bài toán P1 và P2}
+Chi phí của slot:
+\begin{equation}
+J(t)=\frac1K\sum_k\Big[\alpha\frac{T_k}{T_0}+\beta\frac{E_k}{E_0}+\gamma\ind\{T_k>\Tmax_k\}\Big].
+\label{eq:J}
+\end{equation}
+Mỗi giây trễ tốn $\alpha/T_0=0{,}5$, mỗi jun tốn $0{,}08$ và mỗi nhiệm vụ trễ hạn tốn thêm 2. Bài toán P1:
+\begin{align}
+\min\ &\E\Big[\textstyle\sum_{t=1}^T\gamma_d^{t-1}J(t)\Big]\nonumber\\
+\text{s.t. }&0\le\rho_k,\eta_k\le1,\ f_{k,n},b_{k,n}\ge0, \tag{C1}\\
+&\textstyle\sum_kf_{k,n}\le F_n,\ \sum_kb_{k,n}\le B_n,, \tag{C2}\\
+&|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V^{\max}\Delta t, \tag{C3}\\
+&\mathbf q_m(t)\in[0,L]^2, \tag{C4}\\
+&\|\mathbf q_m(t)-\mathbf q_{m'}(t)\|\ge d_{\min},\ m<m', \tag{C5}\\
+&\textstyle\sum_tE^{\mathrm{fly}}_m(t)\le E^0. \tag{C6}
+\end{align} P1 có $O(K(M+1))$ biến mỗi slot, không lồi và ngẫu nhiên. P2 giới hạn chính sách thành
+``actor năm số + bản đồ quyết định''.
+
+\subsection{Quan sát, hành động và bản đồ quyết định}
+Quan sát của UAV $m$ gồm vị trí, pin, tải slot trước của nó và của HAPS, cùng vị trí tương đối, kích
+thước và hạn chót của $N_o=8$ thiết bị gần nhất $\mathcal N_m^o$:
+\begin{equation}
+o_m=\Big[\tfrac{\mathbf q_m}{L},\tfrac{e_m}{E^0},\tfrac{\ell_m}{K},\tfrac{\ell_h}{K},
+\Big\{\tfrac{\mathbf w_k-\mathbf q_m}{L},\tfrac{D_k}{D_{\max}},\tfrac{\Tmax_k}{T_{\max}}\Big\}_{k\in\mathcal N_m^o}\Big],
+\end{equation}
+có $5+4N_o=37$ chiều, không phụ thuộc $K$. Các mục pin và tải cho actor biết tình trạng của chính nó và
+mức nghẽn ở HAPS mà không cần trao đổi thông tin với UAV khác. Hành động
+$[\delta^x,\delta^y,u,h,g]\in[-1,1]^5$ được ánh xạ (Hình~\ref{fig:map}):
+$\mathbf q^{\mathrm{cmd}}=\Pi(\mathbf q+V^{\max}\Delta t[\delta^x,\delta^y])$, $\bar u=(u+1)/2$,
+$\bar h=(h+1)/2$, $g^+=g_{\min}+(g_{\max}-g_{\min})(g+1)/2$. Thiết bị được gán cho UAV gần nhất $m_k$;
+với hệ số quá tải $\zeta_m=\max\{0,(N_m-K/M)/(K/M)\}$:
+\begin{equation}
+\rho_k=\bar u_{m_k},\quad\eta_k=\mathrm{clip}\big((\omega_0+\omega_1\zeta_{m_k})\bar h_{m_k},0,\eta_{\max}\big).
+\end{equation}
+Với nhu cầu $z_k^n=\max\{x_k^nD_kc_k/\Tmax_k,\varepsilon_z\}$ và $\nu_k^n=\max\{x_k^nD_k,\varepsilon_\nu\}$:
+\begin{equation}
+f_{k,n}=F_n\frac{(z_k^n)^{g_n^+}}{\sum_{j\in\mathcal S_n}(z_j^n)^{g_n^+}},\qquad b_{k,n}=B_n\frac{\nu_k^n}{\sum_{j\in\mathcal S_n}\nu_j^n}.
+\label{eq:alloc}
+\end{equation}
+Phần thưởng chung $r=-[J+\lambda_FE^{\mathrm{fly}}+\lambda_CN_{\mathrm{rep}}/M+\lambda_IN_{\mathrm{idle}}/M]$
+phạt năng lượng bay, số lần chiếu vị trí và UAV rảnh vẫn offload.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{so_do_ban_do_quyet_dinh.png}
+\caption{Bản đồ quyết định: hành động năm số được tách thành vị trí lệnh (chiếu vào tập khả thi), tỉ
+lệ chia $\rho,\eta$ (kết hợp hệ số quá tải) và số mũ ưu tiên $g^+$ (đi vào phép chia CPU), cho ra các
+biến của P1 thỏa mọi ràng buộc.}
+\label{fig:map}
+\end{figure*}
+
+\subsection{Huấn luyện MATD3}
+Mỗi UAV có actor $37\to128\to128\to5$ và hai critic tập trung $126\to256\to256\to1$
+(Hình~\ref{fig:matd3}). Mục tiêu critic là $y=r+\gamma_d(1-d)\min_\ell Q'_\ell(\mathbf o',\hat{\mathbf a}')$
+với hành động đích làm mượt; actor cập nhật mỗi $n_d=2$ bước theo gradient của $Q_{m,1}$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{so_do_matd3.png}
+\caption{Kiến trúc MATD3: thực thi phi tập trung (khung xanh, mỗi UAV một actor nhận quan sát 37 chiều)
+và huấn luyện tập trung (khung cam, hai critic nhận quan sát và hành động của mọi UAV, mục tiêu lấy min
+qua mạng đích, lô 16 mẫu từ bộ nhớ phát lại).}
+\label{fig:matd3}
+\end{figure*}
+
+\begin{algorithm}[t]
+\caption{Huấn luyện MATD3 trong mã nguồn}
+\label{alg:matd3}
+\begin{algorithmic}[1]
+\Require $M$ actor $\mu_m$, $2M$ critic $Q_{m,\ell}$, mạng đích, bộ nhớ $\mathcal B$
+\For{episode $=1,\dots,N_{\mathrm{ep}}$}
+\State $\mathbf o\gets$ \texttt{env.reset}; giảm nhiễu khám phá $\sigma_e$ tuyến tính
+\For{$t=1,\dots,T$}
+\State $a_m\gets\mathrm{clip}(\mu_m(o_m)+\mathcal N(0,\sigma_e^2),-1,1)$ cho mọi $m$
+\State $(\mathbf o',r,d)\gets$ \texttt{env.step}($\mathbf a$); lưu vào $\mathcal B$
+\State Lấy lô 16 mẫu; $\hat a'_j\gets\mathrm{clip}(\mu'_j(o'_j)+\epsilon,-1,1)$
+\State $y\gets r+\gamma_d(1-d)\min_\ell Q'_{m,\ell}(\mathbf o',\hat{\mathbf a}')$; hồi quy $Q_{m,1},Q_{m,2}$
+\If{bước chia hết cho $n_d$}
+\State Cập nhật $\mu_m$ theo $\nabla_{a_m}Q_{m,1}$; cập nhật mềm mạng đích
+\EndIf
+\EndFor
+\State Mỗi 25 episode: kiểm định không nhiễu, giữ checkpoint tốt nhất
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+% =====================================================================
+\section{Phân tích lý thuyết}
+\label{sec:theory}
+\begin{proposition}[Khả thi]
+\label{p:feas}
+Với mọi hành động, (\ref{eq:alloc}) cho $\sum_kf_{k,n}=F_n$, $\sum_kb_{k,n}=B_n$; đầu ra của bản đồ
+thỏa C1--C4 và C6; C5 được khôi phục bằng phép sửa lặp và bị phạt qua $N_{\mathrm{rep}}$.
+\end{proposition}
+\begin{proof}
+Vì $z\ge\varepsilon_z>0$ và $g^+\ge0{,}5$, mẫu số dương; tổng các tử số bằng mẫu số nên tổng bằng
+$F_n$ (tương tự $B_n$). $\bar u\in[0,1]$, $\eta\in[0,\eta_{\max}]$ cho C1. Độ dời mỗi tọa độ là
+$V^{\max}\Delta t|\delta|\le V^{\max}\Delta t$; phép cắt vào đoạn chứa vị trí cũ không làm tăng độ dời
+và co theo pin nhân với hệ số $\le1$, cho C3; phép cắt cho C4. Năng lượng bay mỗi slot bị chặn bởi pin
+còn lại nên bằng quy nạp pin không âm, cho C6. Mỗi lần đẩy hai UAV vi phạm làm khoảng cách của cặp
+đó vượt $d_{\min}$, nhưng có thể tạo vi phạm mới nên cần lặp.
+\end{proof}
+
+\begin{proposition}
+Giá trị tối ưu của P2 không nhỏ hơn của P1.
+\end{proposition}
+\begin{proof}
+Theo Mệnh đề~\ref{p:feas}, mọi chính sách của P2 khả thi cho P1, nên tập chính sách của P2 là tập con
+của P1 với cùng hàm mục tiêu; cực tiểu trên tập con không nhỏ hơn.
+\end{proof}
+
+\begin{proposition}
+$R(b)=b\log_2(1+\Gamma/b)$ tăng ngặt, lõm ngặt và hội tụ về $\Gamma/\ln2$.
+\end{proposition}
+\begin{proof}
+Với $x=\Gamma/b$: $R'=[\ln(1+x)-x/(1+x)]/\ln2>0$ vì hàm trong ngoặc bằng 0 tại $x=0$ và có đạo hàm
+$x/(1+x)^2>0$; $R''=-x^2/(b(1+x)^2\ln2)<0$; $R=(\Gamma/\ln2)\ln(1+x)/x\to\Gamma/\ln2$ khi $x\to0$.
+\end{proof}
+
+Hệ quả: thêm băng thông luôn có lợi nhưng lợi ích giảm dần và bị chặn. Bảng~\ref{tab:rate} cho các giá trị
+cụ thể: dù HAPS có giới hạn $\Gamma/\ln2\approx180$~Mb/s, khi 20 thiết bị chia 8~MHz mỗi thiết bị chỉ được
+3,3~Mb/s, chậm hơn 2,3--2,9 lần so với đường lên UAV.
+
+\begin{table}[t]
+\centering
+\caption{Tốc độ đường lên với tham số Bảng 2 (UAV chia 3 MHz cho 7 thiết bị, HAPS chia 8 MHz cho 20)}
+\label{tab:rate}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+\toprule
+Liên kết & Khoảng cách ngang & $R$ (Mb/s) & $\Gamma/\ln 2$ (Mb/s)\\
+\midrule
+UAV & 0 m & 9,49 & $2{,}9\cdot10^6$\\
+UAV & 200 m & 8,40 & $4{,}9\cdot10^5$\\
+UAV & 420 m (biên phủ) & 7,50 & $1{,}1\cdot10^5$\\
+HAPS & 0--700 m & 3,32 & 180\\
+HAPS (1 thiết bị, 8 MHz) & 0 m & 32,4 & 180\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{proposition}[Chia tối ưu, mới]
+\label{p:split}
+Với tài nguyên cố định, gọi $a_i$ là thời gian xử lý toàn bộ nhiệm vụ ở nơi $i$. Nghiệm của
+$\min_{x\in\Delta}\max_ix_ia_i$ là $x_i^*=a_i^{-1}/\sum_ja_j^{-1}$, $T^*=1/\sum_ja_j^{-1}$.
+\end{proposition}
+\begin{proof}
+$x_i\le T/a_i$ với mọi $i$; cộng lại $1\le T\sum_ja_j^{-1}$. $x^*$ đạt dấu bằng; mọi nghiệm đạt $T^*$
+phải có mọi bất đẳng thức là đẳng thức nên duy nhất.
+\end{proof}
+Với nhiệm vụ trung bình ở tải danh định, $a\approx(1{,}21;0{,}72;0{,}63)$~s cho $\rho^*=0{,}78$,
+$\eta^*=0{,}53$; chính sách MATD3 học được có $\rho=0{,}86$, $\eta=0{,}49$.
+
+\begin{proposition}[Số mũ ưu tiên, mới]
+\label{p:exp}
+$f_i/f_j=(z_i/z_j)^{g^+}$. (a) Nếu mọi $z$ bằng nhau thì phân bổ không phụ thuộc $g^+$. (b) Với
+$g^+=1$, thời gian tính của mọi thiết bị là $\Tmax_k\sum_jz_j/F_m$, nên mọi phần tính tại UAV kịp hạn
+khi và chỉ khi $\sum_jz_j\le F_m$.
+\end{proposition}
+\begin{proof}
+(a) $f_k=F z^g/(|\mathcal S|z^g)=F/|\mathcal S|$. (b) Khối lượng $x_kD_kc_k=z_k\Tmax_k$ và
+$f_k=Fz_k/\sum z$, chia ra được kết quả.
+\end{proof}
+\begin{remark}
+Ở tải khó, mọi nhiệm vụ giống nhau và mọi thiết bị của một UAV nhận cùng tỉ lệ chia, nên theo (a) số
+mũ vô tác dụng; biến thể ``cố định $g^+$'' do đó phải cho kết quả giống hệt bản đầy đủ.
+\end{remark}
+
+\begin{proposition}[Cận]
+Với tham số của bài báo, $\lambda_FE^{\mathrm{fly}}\le2\cdot10^{-5}\cdot3\cdot8\cdot25\sqrt2=0{,}017$
+mỗi slot; năng lượng bay mỗi episode $\le200\cdot282{,}8$~J $=56{,}6$~kJ $<250$~kJ nên C6 không bao
+giờ chặt; $\lambda_IN_{\mathrm{idle}}/M\le\lambda_I$.
+\end{proposition}
+
+\begin{proposition}[Độ lệch, \cite{td3}]
+Nếu $\hat Q=Q+\epsilon$, $\E\epsilon=0$ thì $\E\max_a\hat Q\ge\max_aQ$; với hai hành động bằng nhau
+và nhiễu Gauss độc lập, độ lệch là $+\sigma/\sqrt\pi$, còn $\E\min(\hat Q_1,\hat Q_2)=Q-\sigma/\sqrt\pi$.
+\end{proposition}
+\begin{proof}
+$\max_a\hat Q\ge\hat Q(a_0)$ với mọi $a_0$, lấy kỳ vọng. Với hai biến:
+$\max/\min=(\epsilon_1+\epsilon_2)/2\pm|\epsilon_1-\epsilon_2|/2$ và $\E|\mathcal N(0,2\sigma^2)|=2\sigma/\sqrt\pi$.
+\end{proof}
+
+\begin{proposition}[Kích thước]
+Quan sát $5+4N_o$; đầu vào critic $M(4N_o+10)$; giá trị gửi trainer $M(4N_o+11)$ (129 khi $M=3$,
+215 khi $M=5$); actor có $(37\cdot128+128)+(128\cdot128+128)+(128\cdot5+5)=22\,021$ tham số.
+\end{proposition}
+
+\begin{proposition}[Cận dưới tải khó, mới]
+\label{p:lb}
+Với $D=1{,}2$~Mb, $c=1400$, $K=20$, bỏ qua thời gian truyền, độ trễ trung bình
+$\bar T\ge Dc/(f^{\mathrm{loc}}+(MF_m+F_h)/K)=1{,}68/3{,}55\approx0{,}473$~s, nên $J\ge0{,}237$.
+\end{proposition}
+\begin{proof}
+Thiết bị $k$ có tổng CPU $\phi_k$ nên $T_k\ge Dc/\phi_k$. Trung bình $\phi_k\le f^{\mathrm{loc}}+(MF_m+F_h)/K$
+theo Mệnh đề~\ref{p:feas}; áp dụng Jensen cho hàm lồi $1/\phi$.
+\end{proof}
+Như vậy chỉ riêng tính toán đã chiếm 0,473~s trong hạn chót 0,6~s, chỉ còn 0,127~s cho truyền dẫn,
+giải thích vì sao mọi phương pháp có chi phí trên 1,6 ở tải khó. Muốn mọi nhiệm vụ kịp hạn, tại chỗ chỉ xử
+lý được $0{,}6\cdot0{,}6/1{,}68=21{,}4\%$ khối lượng trong 0,6~s, nên phải truyền ít nhất $78{,}6\%$ dữ liệu,
+tức khoảng 18,9~Mb mỗi slot cho toàn hệ thống, đồng thời tài nguyên phải cân bằng tuyệt đối giữa các UAV. Khi
+thiết bị phân bố không đều, điều này không thể đạt được.
+
+\begin{remark}[Độ phức tạp]
+Actor có kích thước cố định nên một quyết định tốn $O(N_o)$, không phụ thuộc $M,K$. Bản đồ quyết định tốn
+$O(KM)$ cho gán thiết bị, $O(K)$ cho phân bổ và $O(M^2)$ mỗi vòng sửa khoảng cách, tổng $O(KM+M^2)$ mỗi slot.
+Không có thông điệp giữa các UAV khi triển khai; chỉ huấn luyện cần critic tập trung với đầu vào tăng tuyến
+tính theo $M$.
+\end{remark}
+
+% =====================================================================
+\section{Mô phỏng tái hiện}
+\label{sec:sim}
+\subsection{Thiết lập}
+Mã nguồn PyTorch cài đặt đầy đủ môi trường (Hình~\ref{fig:slot}), MATD3, MADDPG (MATD3 tắt ba cơ chế),
+MAPPO và ba luật cố định của bài báo (Fixed position, Greedy centroid, HAPS-heavy). Tham số lấy nguyên
+Bảng~2 của bài báo: $M=3$, $K=20$, $L=1000$~m, $H_u=100$~m, $H_h=20$~km, $f^{\mathrm{loc}}=0{,}6$,
+$F_m=8$, $F_h=35$~GHz, $B_m=3$, $B_h=8$~MHz, $D\in[0{,}25;1{,}2]$~Mb, $c\in[600;1400]$,
+$\Tmax\in[0{,}6;2]$~s, $\alpha,\beta,\gamma=1;0{,}08;2$, 200 slot/episode. Tải khó cố định
+$(1{,}2;1400;0{,}6)$. Do giới hạn tính toán (khoảng 2,5~s/episode/nhân CPU), chúng tôi dùng 150 episode
+và 2 seed (1 seed cho cắt bỏ) thay vì 1000 episode và 5 seed; đánh giá trên 3 seed kiểm tra $\times$ 5
+episode, kiểm định Welch.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{so_do_thi_nghiem.png}
+\caption{Các nhóm thí nghiệm và hình/bảng tương ứng của bài báo.}
+\label{fig:exps}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{so_do_mot_slot.png}
+\caption{Trình tự một slot trong mã nguồn, từ quan sát tới phần thưởng và nhiệm vụ mới.}
+\label{fig:slot}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Tham số mô phỏng (Bảng 2 của bài báo) và các giả định của nghiên cứu tái hiện}
+\label{tab:param}
+\footnotesize
+\begin{tabular}{llll|p{6.2cm}}
+\toprule
+Tham số & Giá trị & Tham số & Giá trị & Điểm bài báo không nêu và lựa chọn của chúng tôi\\
+\midrule
+$H_u,H_h$ & 100 m, 20 km & $\gamma_d,\tau$, lô & 0,99; 0,001; 16 & Vị trí đầu UAV: cách đều trên đường tròn bán kính $0{,}25L$\\
+$f^{\mathrm{loc}},F_m,F_h$ & 0,6; 8; 35 GHz & Bộ nhớ, nhiễu & $3\cdot10^5$; 0,3$\to$0,03 & Thiết bị: vận tốc $\le1{,}5$ m/s, đổi hướng xác suất 0,1/slot, phản xạ ở biên\\
+$B_m,B_h$ & 3; 8 MHz & $\sigma,c,n_d$ & 0,2; 0,4; 2 & Thứ tự: UAV di chuyển trước, phục vụ ở vị trí mới\\
+$D_k$ & $[0{,}25;1{,}2]$ Mb & Actor, critic & $2\times128$, $2\times256$ & Sửa $d_{\min}$: đẩy đối xứng, tối đa 20 vòng\\
+$c_k$; $\Tmax_k$ & $[600;1400]$; $[0{,}6;2]$ s & $N_o$; $g_{\min},g_{\max}$ & 8; 0,5; 2 & $N_{\mathrm{rep}}$ = số UAV bị cắt biên + số cặp vi phạm $d_{\min}$\\
+$V^{\max},d_{\min}$ & 25 m/s, 30 m & $\omega_0,\omega_1,\eta_{\max}$ & 0,25; 0,45; 0,85 & Khởi động: 1000 bước hành động ngẫu nhiên đều\\
+$p_k,\beta_0,N_0$ & 0,2 W; $10^{-3}$; $4\cdot10^{-21}$ & $\alpha,\beta,\gamma$; $T_0,E_0$ & 1; 0,08; 2; 2 s; 1 J & Một bước gradient cho mỗi bước môi trường\\
+$\alpha_m,\alpha_h,\kappa$ & 2,2; 2,0; $10^{-28}$ & $\lambda_F,\lambda_C,\lambda_I$ & $2\cdot10^{-5}$; 0,05; 0,005 & Nhiễu khám phá Gauss giảm tuyến tính theo episode\\
+$E^0,\varrho$ & 250 kJ; 8 J/m & Slot, episode & 200; 1000 (150) & MAPPO: 4 minibatch, $\sigma_0\approx0{,}5$, entropy 0, giá trị 0,5\\
+$\rho_{\mathrm{out}},g_h^+,u_{\mathrm{idle}}$ & 0,85; 1; 0,35 & Vùng phủ & 420 m & Greedy centroid: bay thẳng về tâm thiết bị gần nhất\\
+Tốc độ học & \multicolumn{3}{l|}{MATD3 $10^{-4}$, MADDPG $5\cdot10^{-5}$, MAPPO $2\cdot10^{-5}$} & Quét: $D\in\{0{,}4;0{,}8;1{,}2\}$, $c\in\{600..1400\}$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{so_do_quy_trinh.png}
+\caption{Quy trình thực nghiệm: huấn luyện theo kịch bản và seed, kiểm định mỗi 25 episode để giữ checkpoint tốt
+nhất, đánh giá trên seed kiểm tra riêng, tổng hợp bảng/hình và kiểm định Welch.}
+\label{fig:proc}
+\end{figure*}
+
+\subsection{Huấn luyện và so sánh chính}
+Hình~\ref{fig:train} cho thấy MATD3 và MADDPG hội tụ nhanh trong vài chục episode, MAPPO chậm và dao
+động mạnh, đúng như bài báo. Chi phí kiểm định tốt nhất của MATD3 là 0,186, nằm trong khoảng
+0,183--0,188 của bài báo. Bảng~\ref{tab:main} xác nhận MATD3 thấp nhất ở cả hai mức tải; khác biệt
+với MADDPG không có ý nghĩa thống kê (như bài báo), với các luật có ý nghĩa ($p<0{,}05$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig3_training.png}
+\caption{Huấn luyện ở tải danh định: (a) phần thưởng, (b) chi phí; dải màu là độ lệch chuẩn qua seed.}
+\label{fig:train}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Chi phí $J$ (trung bình $\pm$ độ lệch chuẩn qua seed)}
+\label{tab:main}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Phương pháp & Danh định & Bài báo & Tải khó\\
+\midrule
+\textbf{MATD3} & \textbf{0,188±0,004} & 0,183--0,188 & \textbf{1,691±0,009}\\
+MADDPG & 0,197±0,005 & 0,194 & 1,838±0,048\\
+MAPPO & 0,307±0,041 & 0,262 & 2,092±0,099\\
+Fixed position & 0,324±0,022 & -- & 2,453±0,041\\
+Greedy centroid & 0,295±0,008 & -- & 2,424±0,138\\
+HAPS-heavy & 0,307±0,010 & -- & 2,402±0,045\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Theo tham số nhiệm vụ, số UAV, số thiết bị}
+Trong Hình~\ref{fig:sweep}, chi phí tăng mạnh theo $D$ và $c$ vì khối lượng $Dc$ tăng và nhiệm vụ trễ
+hạn tăng vọt. MATD3 thấp nhất ở 5/7 điểm quét, MADDPG ở 2 điểm còn lại ($c=800,1000$), phù hợp nhận
+định của bài báo rằng hai phương pháp nằm trong thanh lỗi của nhau. Với 5 UAV, 40 thiết bị, MATD3 đạt
+0,269 (MADDPG 0,286, MAPPO 0,386, luật $\ge0{,}337$). Áp dụng cho $K=10..40$ sau khi huấn luyện với
+$K=20$, MATD3 luôn thấp nhất; ở $K=40$ luật tăng tới 0,84--1,24 trong khi MATD3 chỉ 0,39.
+
+\begin{table}[t]
+\centering
+\caption{Chi phí theo điểm quét (tải khó làm gốc), 5 UAV và số thiết bị}
+\label{tab:sweep}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+Cấu hình & MATD3 & MADDPG & MAPPO & Luật tốt nhất\\
+\midrule
+$D=0{,}4$ Mb & \textbf{0,127} & 0,144 & 0,175 & 0,168\\
+$D=0{,}8$ Mb & \textbf{0,636} & 0,839 & 1,847 & 1,700\\
+$c=600$ & \textbf{0,243} & 0,244 & 0,283 & 0,247\\
+$c=800$ & 0,812 & \textbf{0,292} & 1,565 & 1,441\\
+$c=1000$ & 1,062 & \textbf{0,912} & 1,802 & 1,905\\
+$c=1200$ & \textbf{1,412} & 1,674 & 2,008 & 2,139\\
+Tải khó ($1{,}2$; 1400) & \textbf{1,691} & 1,838 & 2,092 & 2,402\\
+\midrule
+$M=5$, $K=40$ & \textbf{0,269} & 0,286 & 0,386 & 0,337\\
+$K=10$ & \textbf{0,116} & 0,117 & 0,255 & 0,141\\
+$K=30$ & \textbf{0,274} & 0,310 & 0,372 & 0,469\\
+$K=40$ & \textbf{0,387} & 0,475 & 0,483 & 0,838\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_cost.png}
+\caption{Chi phí theo (a) kích thước nhiệm vụ, (b) mật độ chu kỳ (từ tải khó), (c) số UAV, (d) số thiết bị
+(mô hình huấn luyện với $K=20$).}
+\label{fig:sweep}
+\end{figure*}
+
+\subsection{Quỹ đạo và biến thể kênh}
+Hình~\ref{fig:traj} cho thấy ba UAV tách xa để chia vùng nhưng có xu hướng bay ra biên sau 150 episode,
+làm số lần chiếu mỗi slot (khoảng 1,9) cao hơn bài báo (0,47). Bảng~\ref{tab:channel}: kênh LoS/NLoS và
+giao thoa chỉ tăng chi phí MATD3 2,7\% và 3,2\% vì SNR đường lên UAV rất cao; thu hẹp băng HAPS xuống
+3~MHz tăng 21\%. MATD3 thấp nhất ở mọi biến thể.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig5_trajectory.png}
+\caption{Quỹ đạo ba UAV do MATD3 điều khiển trong một episode (chấm: đầu, $\times$: cuối; đường chấm: vùng phủ).}
+\label{fig:traj}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Chi phí dưới các biến thể kênh}
+\label{tab:channel}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Kênh & MATD3 & MADDPG & MAPPO & Luật tốt nhất\\
+\midrule
+LoS/NLoS & \textbf{0,193} & 0,203 & 0,303 & 0,302\\
+Giao thoa & \textbf{0,194} & 0,205 & 0,310 & 0,312\\
+HAPS 3 MHz & \textbf{0,228} & 0,232 & 0,325 & 0,296\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cắt bỏ thành phần}
+Bảng~\ref{tab:abl}: chia đều tài nguyên gây hại lớn nhất (+31\% và +28\%), xác nhận phép chia theo nhu cầu
+(\ref{eq:alloc}) là thành phần quan trọng nhất. Bỏ twin critics, chỉ thưởng $-J$ và bỏ phạt sửa làm chi phí tải
+khó tăng 9--13\%. Hai điểm khác bài báo: cố định $g^+$ cho kết quả giống hệt ở tải khó, đúng như
+Mệnh đề~\ref{p:exp}(a); và $\eta_{\max}=1$ giống hệt bản đầy đủ vì $\eta$ chỉ vượt 0,85 khi một UAV phục vụ
+hơn 15,6 thiết bị, điều không xảy ra.
+
+\begin{table}[t]
+\centering
+\caption{Cắt bỏ (1 seed): danh định / tải khó; bài báo trong ngoặc}
+\label{tab:abl}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Biến thể & Danh định & Tải khó\\
+\midrule
+MATD3 đầy đủ & 0,191 (0,183) & 1,685 (1,779)\\
+Bỏ twin critics & 0,192 (0,193) & 1,852 (2,042)\\
+Bỏ làm mượt đích & 0,202 (0,182) & 1,869 (1,824)\\
+Bỏ cập nhật trễ & 0,192 (0,182) & 1,669 (2,011)\\
+$\omega_1=0$ & 0,225 (0,179) & 1,930 (1,877)\\
+Cố định $g^+\equiv1$ & 0,194 (0,184) & 1,685 (2,038)\\
+Chia đều & 0,251 (0,217) & 2,165 (2,218)\\
+Chỉ thưởng $-J$ & 0,203 (0,189) & 1,832 (1,986)\\
+$\lambda_C=0$ & 0,195 (0,187) & 1,897 (2,092)\\
+$\eta_{\max}=0{,}6$ & 0,200 (0,180) & 1,685 (1,799)\\
+$\eta_{\max}=1$ & 0,191 (0,181) & 1,685 (1,802)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Độ phức tạp}
+Thời gian suy luận khoảng 0,03~ms mỗi quyết định với cả 3 và 5 UAV (độ phức tạp $O(N_o)$); số giá trị
+gửi trainer 129 và 215 khớp công thức $M(4N_o+11)$; thời gian huấn luyện tăng từ 2,7 lên 4,8~s mỗi
+episode (bài báo 2,2 lên 5,0~s).
+
+% =====================================================================
+\section{Phân tích mở rộng}
+\label{sec:ext}
+\subsection{Độ nhạy tham số}
+Hình~\ref{fig:sens} thay đổi lần lượt năm tham số với chính sách huấn luyện ở cấu hình danh định. CPU của
+UAV nhạy nhất: giảm $F_m$ từ 8 xuống 4~GHz làm chi phí MATD3 tăng 73\% (0,326) nhưng luật tăng 3,5 lần
+(trên 1,0) vì chúng gửi cố định một phần lên UAV quá tải; tăng lên 12~GHz chỉ giảm 12\%, đúng dạng lợi ích
+giảm dần $1/\sum a_i^{-1}$. Băng thông HAPS quan trọng với MATD3 (0,264 ở 2~MHz, 0,177 ở 16~MHz, bão hòa
+theo Mệnh đề Shannon) nhưng không với luật vì chúng ít dùng HAPS. CPU thiết bị 0,3~GHz làm luật Fixed
+position tăng 2,4 lần, MATD3 chỉ 35\%. Độ cao HAPS 15--30~km (0,186--0,193) và tốc độ thiết bị 0--10~m/s
+(0,188--0,194) gần như không ảnh hưởng.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figA1_sensitivity.png}
+\caption{Độ nhạy của chi phí theo CPU UAV, băng thông HAPS, CPU thiết bị, độ cao HAPS và tốc độ thiết bị.}
+\label{fig:sens}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Độ nhạy: chi phí MATD3 / luật tốt nhất (danh định in đậm)}
+\label{tab:sens}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{lll}
+\toprule
+Tham số & Giá trị & MATD3 / luật tốt nhất\\
+\midrule
+$F_m$ (GHz) & 4 / 6 / \textbf{8} / 10 / 12 & 0,326 / 0,218 / 0,188 / 0,174 / 0,166\\
+& & 1,047 / 0,436 / 0,295 / 0,243 / 0,212\\
+$B_h$ (MHz) & 2 / 4 / \textbf{8} / 12 / 16 & 0,264 / 0,212 / 0,188 / 0,181 / 0,177\\
+& & 0,298 / 0,296 / 0,295 / 0,294 / 0,294\\
+$f^{\mathrm{loc}}$ (GHz) & 0,3 / \textbf{0,6} / 1,0 / 1,5 & 0,254 / 0,188 / 0,185 / 0,186\\
+& & 0,310 / 0,295 / 0,277 / 0,275\\
+$H_h$ (km) & 15 / \textbf{20} / 25 / 30 & 0,186 / 0,188 / 0,190 / 0,193\\
+Vận tốc (m/s) & 0 / \textbf{1,5} / 5 / 10 & 0,193 / 0,188 / 0,191 / 0,194\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Phân rã chi phí và phân bố độ trễ}
+Ở tải danh định, gần như toàn bộ chi phí là độ trễ (MATD3: 0,1855 độ trễ, 0,0022 năng lượng, 0,0004 trễ hạn),
+nên mục tiêu thực chất là giảm độ trễ trung bình và năng lượng thiết bị hầu như không ảnh hưởng quyết định
+(Hình~\ref{fig:dec}). Ở tải khó, phạt trễ hạn chiếm 76\% chi phí; MATD3 thắng vì 36\% nhiệm vụ kịp hạn so với
+5\% của luật tốt nhất. Phần độ trễ 0,406 của MATD3 gấp 1,7 lần cận dưới của Mệnh đề~\ref{p:lb}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figA2_cost_decomposition.png}
+\caption{Phân rã chi phí: độ trễ (xanh), năng lượng (vàng), phạt trễ hạn (đỏ). (a) Danh định, (b) tải khó.}
+\label{fig:dec}
+\end{figure*}
+
+Hình~\ref{fig:cdf}: ở tải danh định, phân vị 95\% độ trễ của MATD3 là 0,65~s so với 1,11--1,20~s của luật.
+Ở tải khó, MATD3 có đuôi dài hơn luật (tới 2~s): vì phạt trễ hạn là hằng số bất kể trễ bao nhiêu, chính sách
+hy sinh những nhiệm vụ đã chắc chắn trễ để cứu nhiệm vụ còn kịp. Phạt tăng theo mức trễ,
+$\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$, sẽ khắc phục điều này.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figA3_latency_cdf.png}
+\caption{Phân phối tích lũy độ trễ nhiệm vụ; vạch đứt là hạn chót 0,6~s ở tải khó.}
+\label{fig:cdf}
+\end{figure*}
+
+\subsection{Hành vi chính sách}
+Hình~\ref{fig:beh}: MATD3 gửi HAPS nhiều hơn mọi luật ($\eta\approx0{,}49$, tăng dần trong episode khi UAV tách
+xa), gần điểm cân bằng của Mệnh đề~\ref{p:split}. Số mũ $g^+\approx0{,}83$ ở tải danh định (ưu tiên công
+bằng) và 1,58 ở tải khó, nhưng giá trị sau không có tác dụng theo Mệnh đề~\ref{p:exp}. MATD3 chỉ phủ 59--66\%
+thiết bị (luật 95--98\%), chấp nhận để HAPS phục vụ phần còn lại nhằm giảm số thiết bị mỗi UAV; UAV chỉ dùng
+khoảng 8~kJ mỗi episode.
+
+\begin{table}[t]
+\centering
+\caption{Thống kê hành vi trung bình}
+\label{tab:beh}
+\footnotesize
+\begin{tabular}{llccccc}
+\toprule
+Tải & PP & $\rho$ & $\eta$ & $g^+$ & Phủ & p95 (s)\\
+\midrule
+\multirow{4}{*}{Danh định} & MATD3 & 0,86 & 0,49 & 0,83 & 66\% & 0,65\\
+& Fixed & 0,68 & 0,15 & 1,25 & 95\% & 1,11\\
+& Centroid & 0,83 & 0,24 & 1,25 & 98\% & 1,14\\
+& HAPS-h. & 0,97 & 0,39 & 1,40 & 95\% & 1,20\\
+\midrule
+\multirow{2}{*}{Tải khó} & MATD3 & 0,81 & 0,46 & 1,58 & 59\% & 1,37\\
+& HAPS-h. & 0,97 & 0,40 & 1,40 & 95\% & 1,20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figA4_policy_behaviour.png}
+\caption{Tỉ lệ offload $\rho$, tỉ lệ gửi HAPS $\eta$ và số mũ $g^+$ của MATD3 theo slot (xanh: danh định, đỏ: tải khó).}
+\label{fig:beh}
+\end{figure*}
+
+% =====================================================================
+\section{Thảo luận}
+\subsection{Mức độ khớp với bài báo}
+Các kết luận định tính của bài báo đều được tái hiện: thứ hạng MATD3 $<$ MADDPG $<$ MAPPO và các luật ở tải
+danh định và tải khó; khác biệt MATD3--MADDPG nằm trong dao động giữa seed; tác động nhỏ của kênh LoS/NLoS
+và giao thoa, tác động lớn của băng HAPS hẹp; vai trò quyết định của phép chia theo nhu cầu; và các số liệu
+độ phức tạp (129, 215 giá trị; suy luận cỡ 0,02--0,03~ms). Chi phí MATD3 danh định (0,186--0,188) nằm trong
+khoảng của bài báo dù chỉ dùng 15\% số episode, cho thấy MATD3 hội tụ nhanh.
+
+Các khác biệt định lượng có ba nguồn. Thứ nhất, số episode nhỏ ảnh hưởng mạnh nhất tới MAPPO (phương pháp
+hội tụ chậm nhất), nên khoảng cách MATD3--MAPPO lớn hơn bài báo. Thứ hai, các giả định về mô hình di chuyển và
+vị trí ban đầu làm UAV có xu hướng bay ra biên, tăng số lần chiếu. Thứ ba, hai kết quả cắt bỏ (cố định số mũ,
+$\eta_{\max}=1$) được giải thích bằng chứng minh: với cấu hình bài báo mô tả, chúng phải trùng với bản đầy đủ.
+Chênh lệch bài báo báo cáo cho các biến thể này nhiều khả năng phản ánh dao động huấn luyện.
+
+\subsection{Ý nghĩa thiết kế}
+Ba bài học rút ra cho người thiết kế hệ thống: (i) đầu tư CPU cho UAV mang lại lợi ích lớn nhất nhưng giảm dần
+theo dạng $1/\sum a_i^{-1}$; (ii) băng thông HAPS là nút thắt khi chính sách dựa nhiều vào HAPS, nên khi băng HAPS
+hẹp, chính sách nên được huấn luyện lại; (iii) hàm chi phí quyết định hành vi: trọng số năng lượng $\beta=0{,}08$
+làm năng lượng thiết bị gần như bị bỏ qua, và phạt trễ hạn dạng chỉ báo khiến chính sách hy sinh nhiệm vụ đã
+trễ. Ngoài ra, việc MATD3 giảm vùng phủ xuống 59--66\% mà vẫn đạt chi phí thấp nhất cho thấy ``phủ hết thiết
+bị'' không phải mục tiêu đúng khi HAPS có thể phục vụ trực tiếp.
+
+\subsection{Hạn chế}
+Kết quả dùng 150 episode, 2 seed (1 seed cho cắt bỏ) nên khác biệt nhỏ cần nhiều seed hơn để kết luận; một số
+chi tiết bài báo không nêu được tự chọn (Bảng~\ref{tab:param}); cận dưới Mệnh đề~\ref{p:lb} bỏ qua truyền dẫn
+nên còn lỏng. Mã nguồn cho phép chạy đúng quy mô bài báo bằng một lệnh.
+
+\subsection{Tái lập kết quả}
+Toàn bộ mã nguồn được tổ chức theo chức năng (Hình~\ref{fig:code}) và có chú thích giải thích tới từng công
+thức của bài báo. Môi trường (\texttt{environment/}) tách thành các module nhiệm vụ, di chuyển, bản đồ quyết
+định, kênh, tính toán và quan sát; mỗi module tương ứng một nhóm công thức. Thuật toán (\texttt{algorithms/})
+gồm MATD3 với ba cờ bật/tắt cơ chế TD3 (tắt cả ba là MADDPG), MAPPO và ba luật. Gói \texttt{experiments/}
+dịch mỗi nhóm thí nghiệm thành danh sách việc huấn luyện, đánh giá và chạy song song nhiều tiến trình; gói
+\texttt{analysis/} sinh các kết quả của Mục~\ref{sec:ext}. Kiểm tra tự động xác nhận kích thước quan sát 37,
+số tham số actor 22\,021 và tính khả thi của bản đồ. Quy trình tái lập gồm các lệnh:
+\begin{itemize}
+\item \texttt{python tests/test\_env.py} (kiểm tra mô hình);
+\item \texttt{python run\_experiments.py --exp main --preset quick} (thí nghiệm chính, quy mô nhỏ);
+\item \texttt{python plot\_results.py} và \texttt{python run\_analysis.py} (hình, bảng, phân tích mở rộng);
+\item \texttt{--preset full} để chạy đúng quy mô bài báo (1000 episode, 5 seed).
+\end{itemize}
+Mọi seed huấn luyện, kiểm định và kiểm tra là tất định, nên chạy lại cùng lệnh cho cùng kết quả.
+
+\begin{figure}[t]
+\centering
+\includegraphics[height=0.42\textheight]{so_do_ma_nguon.png}
+\caption{Cấu trúc mã nguồn theo chức năng: cấu hình, môi trường, thuật toán, huấn luyện, thí nghiệm, trực quan
+hóa và phân tích; các tệp chạy được ở thư mục gốc.}
+\label{fig:code}
+\end{figure}
+
+% =====================================================================
+\section{Kết luận}
+Bài viết đã tóm tắt nghiên cứu tái hiện thuật toán MATD3 cho điện toán biên trên không có HAPS hỗ trợ.
+Các chứng minh xác nhận bản đồ quyết định luôn khả thi, P2 là cận trên của P1 và các cận của phần thưởng; các
+kết quả mới cho thấy phân chia tối ưu cân bằng độ trễ, số mũ ưu tiên vô tác dụng khi nhu cầu bằng nhau và tải
+khó có cận dưới 0,473~s. Mô phỏng xác nhận MATD3 có chi phí thấp nhất, gần MADDPG và thấp hơn luật cố định trên
+30\%, với phép chia theo nhu cầu là thành phần quan trọng nhất. Phân tích mở rộng chỉ ra hệ thống nhạy nhất với
+CPU của UAV và băng thông HAPS, và hàm phạt chỉ báo tạo đuôi độ trễ dài. Hạn chế chính là số episode và seed
+nhỏ hơn bài báo. Hướng tiếp theo gồm phạt trễ theo mức độ, khuyến khích vùng phủ, điều khiển độ cao và cận dưới
+có tính thời gian truyền.
+
+\appendices
+\section{Chứng minh chi tiết Mệnh đề~\ref{p:feas}}
+\textit{Bước 1 (phân bổ xác định).} Do $z_k^n\ge\varepsilon_z>0$ và $g_n^+\ge g_{\min}=0{,}5$, mỗi số hạng
+$(z_k^n)^{g_n^+}>0$ nên mẫu số $\Sigma_n>0$; tương tự $\sum_j\nu_j^n\ge\varepsilon_\nu>0$.
+
+\textit{Bước 2 (dung lượng).} $\sum_{k\in\mathcal S_n}f_{k,n}=(F_n/\Sigma_n)\sum_{k\in\mathcal S_n}(z_k^n)^{g_n^+}=F_n$;
+thiết bị ngoài $\mathcal S_n$ nhận 0. Lập luận giống hệt cho $b_{k,n}$. Vậy C2 thỏa với dấu bằng.
+
+\textit{Bước 3 (C1).} $u\in[-1,1]\Rightarrow\bar u\in[0,1]$, nên $\rho_k\in[0,1]$; thiết bị ngoài vùng phủ có
+$\rho_{\mathrm{out}}=0{,}85$. Hàm clip đưa $\eta_k$ về $[0,\eta_{\max}]\subset[0,1]$; ngoài vùng phủ $\eta_k=1$.
+
+\textit{Bước 4 (C3).} Trước khi chiếu, $|q^{\mathrm{cmd}}_{m,i}-q_{m,i}|=V^{\max}\Delta t|\delta^i_m|\le V^{\max}\Delta t$.
+Vì $q_{m,i}\in[0,L]$ và với mọi $y$, $|\mathrm{clip}_{[0,L]}(y)-q_{m,i}|\le|y-q_{m,i}|$, phép cắt không làm tăng
+độ dời; phép co theo pin nhân độ dời với $s\in[0,1]$.
+
+\textit{Bước 5 (C4).} Sau phép cắt và sau mỗi vòng sửa (mã nguồn cắt lại), mọi vị trí thuộc $[0,L]^2$.
+
+\textit{Bước 6 (C6).} $E^{\mathrm{fly}}_m(t)\le e_m(t)$ ở mọi slot; quy nạp cho
+$e_m(t)=E^0-\sum_{\tau<t}E^{\mathrm{fly}}_m(\tau)\ge0$, tức $\sum_tE^{\mathrm{fly}}_m\le E^0$.
+
+\textit{Bước 7 (C5).} Khi $\|\mathbf q_i-\mathbf q_j\|=d<d_{\min}$, mỗi UAV được đẩy $(d_{\min}-d)/2+10^{-3}$~m
+ngược chiều nhau, nên khoảng cách mới là $d_{\min}+2\cdot10^{-3}$. Một lần đẩy có thể tạo vi phạm với UAV thứ
+ba hoặc bị cắt biên, nên thủ tục lặp tối đa 20 vòng; mọi vi phạm được đếm vào $N_{\mathrm{rep}}$ và phạt bởi
+$\lambda_C$. \hfill$\blacksquare$
+
+\begin{thebibliography}{99}
+\bibitem{goc} T.-H. Nguyen, H. T. Nguyen, V. N. Q. Bao, L. V. Nguyen, L. Park, ``Multi-agent TD3 for HAPS-assisted multi-UAV aerial edge computing,'' \emph{ICT Express}, vol. 12, no. 6, pp. 1521--1526, 2026.
+\bibitem{mao} Y. Mao, C. You, J. Zhang, K. Huang, K. B. Letaief, ``A survey on mobile edge computing: The communication perspective,'' \emph{IEEE Commun. Surveys Tuts.}, vol. 19, no. 4, pp. 2322--2358, 2017.
+\bibitem{pham} Q.-V. Pham \emph{et al.}, ``Aerial computing: A new computing paradigm, applications, and challenges,'' \emph{IEEE Internet Things J.}, vol. 9, no. 11, pp. 8339--8363, 2022.
+\bibitem{jia} Z. Jia, Q. Wu, C. Dong, C. Yuen, Z. Han, ``Hierarchical aerial computing for internet of things via cooperation of HAPs and UAVs,'' \emph{IEEE Internet Things J.}, vol. 10, no. 7, pp. 5676--5688, 2023.
+\bibitem{hourani} A. Al-Hourani, S. Kandeepan, S. Lardner, ``Optimal LAP altitude for maximum coverage,'' \emph{IEEE Wireless Commun. Lett.}, vol. 3, no. 6, pp. 569--572, 2014.
+\bibitem{dpg} D. Silver \emph{et al.}, ``Deterministic policy gradient algorithms,'' in \emph{Proc. ICML}, 2014, pp. 387--395.
+\bibitem{ddpg} T. P. Lillicrap \emph{et al.}, ``Continuous control with deep reinforcement learning,'' in \emph{Proc. ICLR}, 2016.
+\bibitem{td3} S. Fujimoto, H. van Hoof, D. Meger, ``Addressing function approximation error in actor-critic methods,'' in \emph{Proc. ICML}, 2018, pp. 1587--1596.
+\bibitem{maddpg} R. Lowe \emph{et al.}, ``Multi-agent actor-critic for mixed cooperative-competitive environments,'' in \emph{Proc. NeurIPS}, 2017, pp. 6379--6390.
+\bibitem{matd3} J. Ackermann, V. Gabler, T. Osa, M. Sugiyama, ``Reducing overestimation bias in multi-agent domains using double centralized critics,'' arXiv:1910.01465, 2019.
+\bibitem{ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, O. Klimov, ``Proximal policy optimization algorithms,'' arXiv:1707.06347, 2017.
+\bibitem{gae} J. Schulman \emph{et al.}, ``High-dimensional continuous control using generalized advantage estimation,'' in \emph{Proc. ICLR}, 2016.
+\bibitem{mappo} C. Yu \emph{et al.}, ``The surprising effectiveness of PPO in cooperative multi-agent games,'' in \emph{Proc. NeurIPS}, 2022, pp. 24611--24624.
+\end{thebibliography}
+
+\end{document}

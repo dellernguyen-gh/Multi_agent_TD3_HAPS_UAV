@@ -83,6 +83,11 @@ class HapsUavEnv:
         n_idle = int(np.sum((N_m == 0) & (u_bar > cfg.u_idle)))
         reward = computation.shared_reward(J, e_fly.sum(), n_rep, n_idle, self.M, cfg)
 
+        # Lưu lại chi tiết của slot để phục vụ phân tích (không ảnh hưởng mô phỏng)
+        self.last_latency = T_k                                   # độ trễ từng thiết bị (s)
+        self.last_controls = {"u_bar": u_bar, "h_bar": h_bar, "g_plus": g_plus,
+                              "rho": rho, "eta": eta}
+
         # 8) Tải của slot này -> quan sát slot sau
         self.load_m = np.array([len(S) for S in uav_sets], dtype=np.float64)
         self.load_h = float(len(S_h))

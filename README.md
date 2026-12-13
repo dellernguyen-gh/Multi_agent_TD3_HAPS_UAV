@@ -77,18 +77,27 @@ haps_uav/
 │   ├── registry.py           các kịch bản, điểm quét, biến thể cắt bỏ
 │   ├── planner.py            lập danh sách công việc
 │   └── jobs.py               công việc huấn luyện / đánh giá trong từng tiến trình
-└── visualization/          HÌNH VÀ BẢNG
-    ├── style.py              màu, marker, nhãn tiếng Việt
-    ├── data.py               đọc results/*.csv, Welch t-test
-    ├── figures.py            Hình 3, Hình 4, hình quỹ đạo
-    └── tables.py             bảng so sánh, Bảng 3–6
+├── visualization/          HÌNH VÀ BẢNG
+│   ├── style.py              màu, marker, nhãn tiếng Việt
+│   ├── data.py               đọc results/*.csv, Welch t-test
+│   ├── figures.py            Hình 3, Hình 4, hình quỹ đạo
+│   └── tables.py             bảng so sánh, Bảng 3–6
+└── analysis/               PHÂN TÍCH MỞ RỘNG (ngoài bài báo)
+    ├── sensitivity.py        quét CPU UAV, băng thông HAPS, CPU thiết bị, độ cao HAPS, vận tốc
+    ├── behaviour.py          phân rã chi phí, ghi hành vi chính sách từng slot
+    └── plots.py              hình A1–A4
 
 train.py            Lệnh: huấn luyện 1 thuật toán trên 1 kịch bản
 evaluate.py         Lệnh: đánh giá mô hình hoặc luật trên kịch bản bất kỳ
 run_experiments.py  Lệnh: chạy hàng loạt mọi thí nghiệm, song song
 plot_results.py     Lệnh: vẽ hình và lập bảng
+run_analysis.py     Lệnh: phân tích mở rộng (độ nhạy, phân rã chi phí, phân bố độ trễ, hành vi)
 tests/test_env.py   Kiểm tra ràng buộc và kích thước mạng
-docs/ket_qua_mau/   Hình và bảng mẫu từ một lần chạy ngắn
+docs/ket_qua_mau/   Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
+docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ve_so_do.py, ve_hinh_chung_minh.py)
+docs/tai_lieu/      Tong_hop_toan_bo.docx: giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ
+bao_cao/            Báo cáo đầy đủ bằng LaTeX: lý thuyết, mô hình, chứng minh, mô phỏng (bao_cao.pdf)
+ieee/               Bài tóm tắt 10–12 trang theo chuẩn IEEE (ieee_paper.pdf)
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
 
@@ -177,6 +186,24 @@ python evaluate.py --rule centroid --scenario hard
 **Cú pháp kịch bản**: `nominal` hoặc `hard`, có thể thêm `:khoá=giá_trị,...` để ghi đè bất kỳ
 tham số nào trong `EnvConfig` (ví dụ `nominal:M=5,K=40,L=1291`, `hard:c=1000`,
 `nominal:B_h=3e6`, `nominal:channel=interference`). `D` tính bằng Mbit.
+
+### 4.4. Phân tích mở rộng (sau khi đã có mô hình tải danh định)
+
+```bash
+python run_analysis.py --workers 4
+```
+
+Dùng lại các mô hình trong `runs/nominal/` (không huấn luyện lại), ghi
+`results/analysis_{sensitivity,decomposition,behaviour}.csv` và hình A1–A4 vào `figures/analysis/`.
+
+### 4.5. Biên dịch báo cáo LaTeX
+
+Cả hai tài liệu dùng XeLaTeX (hỗ trợ tiếng Việt). Trên Overleaf: Menu → Compiler → XeLaTeX.
+
+```bash
+cd bao_cao && xelatex bao_cao.tex && xelatex bao_cao.tex
+cd ../ieee && xelatex ieee_paper.tex && xelatex ieee_paper.tex
+```
 
 ## 5. Đầu ra
 

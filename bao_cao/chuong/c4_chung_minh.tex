@@ -1,0 +1,376 @@
+\chapter{Chứng minh toán học}
+\label{ch:chungminh}
+
+Bài báo nêu nhiều khẳng định chỉ trong một câu (``kết quả thỏa dung lượng'', ``P2 cho cận trên
+của P1'', ``số hạng bay tối đa 0,017''\ldots). Chương này chứng minh từng khẳng định một cách
+đầy đủ, rồi bổ sung một số kết quả mới giúp giải thích các con số mô phỏng ở
+Chương~\ref{ch:mophong} và~\ref{ch:mophong_mr}. Mỗi mục kết thúc bằng một nhận xét về ý nghĩa
+thực tế.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{so_do_chung_minh.png}
+\caption[Bản đồ các mệnh đề và kết quả mô phỏng chúng giải thích]{Bản đồ các kết quả trong chương. Ô xanh lá: tính khả thi của bản đồ quyết định, nền tảng cho quan hệ P1--P2 (ô xanh dương) và cận phạt bay. Ô cam: các kết quả mới của báo cáo. Ô vàng (dạng ghi chú): con số mô phỏng mà mỗi kết quả giải thích.}
+\end{figure}
+
+\section{Tính khả thi của bản đồ quyết định}
+
+\begin{menhde}[Phân bổ (26) đúng dung lượng]
+\label{md:capacity}
+Với mọi hành động và mọi trạng thái, phân bổ (26) thỏa $f_{k,n}\ge0$, $b_{k,n}\ge0$ và
+\begin{equation}
+\sum_{k\in\mathcal S_n}f_{k,n}=F_n,\qquad \sum_{k\in\mathcal S_n}b_{k,n}=B_n\qquad(\mathcal S_n\neq\varnothing),
+\end{equation}
+nên các ràng buộc (13)--(14) luôn thỏa, và thỏa với dấu bằng (không lãng phí tài nguyên).
+\end{menhde}
+\begin{proof}
+\emph{Bước 1 (xác định).} Do $z_k^n\ge\varepsilon_z>0$ và $g_n^+\ge g_{\min}=0{,}5>0$, mỗi số
+hạng $(z_k^n)^{g_n^+}>0$, nên mẫu số $\Sigma_n:=\sum_{j\in\mathcal S_n}(z_j^n)^{g_n^+}>0$; tương tự
+$\sum_j\nu_j^n\ge\varepsilon_\nu>0$. Vậy (26) luôn xác định, không chia cho 0.
+
+\emph{Bước 2 (không âm).} Tử số và mẫu số đều dương, $F_n,B_n>0$, nên $f_{k,n},b_{k,n}>0$.
+
+\emph{Bước 3 (tổng).}
+$\sum_{k\in\mathcal S_n}f_{k,n}=\frac{F_n}{\Sigma_n}\sum_{k\in\mathcal S_n}(z_k^n)^{g_n^+}=\frac{F_n}{\Sigma_n}\Sigma_n=F_n.$
+Lập luận giống hệt cho $b_{k,n}$. Thiết bị không thuộc $\mathcal S_n$ nhận $0$, nên tổng trên
+toàn $\Kset$ cũng bằng $F_n$ (hoặc $B_n$).
+\end{proof}
+\begin{nhanxet}
+Vai trò của $\varepsilon_z=1$ chu kỳ/s và $\varepsilon_\nu=1$ bit chỉ là tránh mẫu số bằng 0; vì
+nhu cầu thật cỡ $10^8$--$10^9$ nên ảnh hưởng của chúng tới kết quả là không đáng kể.
+\end{nhanxet}
+
+\begin{menhde}[Bản đồ quyết định cho nghiệm khả thi của P1]
+\label{md:feasible}
+Với mọi $\tilde{\mathbf a}\in[-1,1]^{5M}$, đầu ra của bản đồ thỏa (12), (13), (14), (15), (16)
+và (18). Ràng buộc (17) được khôi phục bằng phép sửa lặp; mọi lần sửa đều bị tính vào
+$N_{\mathrm{rep}}$ và bị phạt trong (27).
+\end{menhde}
+\begin{proof}
+\emph{(12).} Vì $u_m\in[-1,1]$ nên $\bar u_m=(u_m+1)/2\in[0,1]$, do đó $\rho_k=\bar u_{m_k}\in[0,1]$;
+thiết bị ngoài vùng phủ có $\rho_k=0{,}85\in[0,1]$. Hàm clip trong (25) đưa $\eta_k$ về
+$[0,\eta_{\max}]\subset[0,1]$; ngoài vùng phủ $\eta_k=1$. Tính không âm của $f,b$ là
+Mệnh đề~\ref{md:capacity}.
+
+\emph{(13), (14).} Mệnh đề~\ref{md:capacity}.
+
+\emph{(15).} Theo (21), trước khi chiếu,
+$|q^{\mathrm{cmd}}_{m,i}-q_{m,i}|=V_m^{\max}\Delta t|\delta_m^i|\le V_m^{\max}\Delta t$. Phép chiếu
+$\Pi$ cắt từng tọa độ vào đoạn $[0,L]$. Do $q_{m,i}(t)\in[0,L]$ và phép cắt vào một đoạn chứa
+$q_{m,i}$ là ánh xạ không giãn ($|\mathrm{clip}(y)-q|\le|y-q|$ khi $q$ thuộc đoạn), khoảng dời
+sau khi chiếu không lớn hơn trước khi chiếu. Phép co theo pin nhân độ dời với hệ số
+$s\in[0,1]$ nên càng không làm tăng.
+
+\emph{(16).} Sau phép cắt $\Pi$, và sau mỗi vòng sửa khoảng cách (mã nguồn cắt lại vào
+$[0,L]^2$), mọi vị trí đều thuộc vùng phục vụ $\mathcal A=[0,L]^2$.
+
+\emph{(18).} Ở mỗi slot, năng lượng bay bị chặn bởi pin còn lại:
+$E^{\mathrm{fly}}_m(t)\le e_m(t)$. Bằng quy nạp, $e_m(t)=E_m^0-\sum_{\tau<t}E^{\mathrm{fly}}_m(\tau)\ge0$
+với mọi $t$, tức $\sum_{t=1}^TE^{\mathrm{fly}}_m(t)\le E_m^0$.
+
+\emph{(17).} Khi hai UAV $i,j$ cách nhau $d<d_{\min}$, mỗi chiếc bị đẩy
+$(d_{\min}-d)/2+10^{-3}$~m theo hướng ngược nhau, nên khoảng cách mới là
+$d_{\min}+2\cdot10^{-3}>d_{\min}$. Một lần đẩy có thể tạo vi phạm mới với UAV thứ ba hoặc bị phép
+cắt biên làm giảm, nên quy trình được lặp tối đa 20 vòng. Với $M=3$ trong vùng 1000~m, mọi lần
+chạy thử đều hội tụ trong vài vòng; trường hợp tổng quát không có đảm bảo tuyệt đối, đây cũng
+là lý do bài báo phạt $N_{\mathrm{rep}}$ thay vì coi (17) là cứng.
+\end{proof}
+
+\begin{nhanxet}
+Mệnh đề~\ref{md:feasible} là lý do actor được phép xuất \emph{bất kỳ} giá trị nào trong
+$[-1,1]^5$: không cần hàm phạt cho ràng buộc tài nguyên, và mạng nơ-ron không thể ``phá''
+ràng buộc. Đây là điểm thiết kế quan trọng nhất của bài báo.
+\end{nhanxet}
+
+\section{Quan hệ giữa P1 và P2}
+\begin{menhde}
+\label{md:p2}
+Gọi $J_1^*$ và $J_2^*$ là giá trị tối ưu của P1 và P2. Khi đó $J_2^*\ge J_1^*$.
+\end{menhde}
+\begin{proof}
+Ký hiệu $\Pi_1$ là tập mọi chính sách khả thi của P1 và $\Pi_2$ là tập chính sách dạng
+``actor + bản đồ quyết định''. Theo Mệnh đề~\ref{md:feasible}, mỗi chính sách trong $\Pi_2$ sinh
+ra các biến thỏa mọi ràng buộc của P1, nên $\Pi_2\subseteq\Pi_1$. Hai bài toán có cùng hàm mục
+tiêu (11). Cực tiểu của cùng một hàm trên tập nhỏ hơn không thể nhỏ hơn cực tiểu trên tập lớn
+hơn: với mọi $\pi\in\Pi_2$, $\mathrm{Obj}(\pi)\ge\inf_{\pi'\in\Pi_1}\mathrm{Obj}(\pi')=J_1^*$; lấy
+infimum theo $\pi\in\Pi_2$ được $J_2^*\ge J_1^*$.
+\end{proof}
+\begin{nhanxet}
+Mệnh đề cho biết cái giá của việc thu hẹp: chi phí MATD3 đạt được là \emph{cận trên} của
+chi phí tối ưu thật. Khoảng cách $J_2^*-J_1^*$ không được bài báo định lượng. Mục~\ref{sec:canduoi}
+đưa ra một cận dưới cho tải khó để ước lượng khoảng cách này.
+\end{nhanxet}
+
+\section{Tính chất của tốc độ truyền}
+\begin{menhde}
+\label{md:shannon}
+Đặt $\Gamma=p\beta_0d^{-\alpha}/N_0>0$ và $R(b)=b\log_2(1+\Gamma/b)$ với $b>0$. Khi đó
+(i)~$R$ tăng ngặt; (ii)~$R$ lõm ngặt; (iii)~$\lim_{b\to\infty}R(b)=\Gamma/\ln2$.
+\end{menhde}
+\begin{proof}
+Đặt $x=\Gamma/b>0$, ta có $\mathrm dx/\mathrm db=-x/b$.
+
+(i) $R'(b)=\log_2(1+x)+b\cdot\frac{1}{(1+x)\ln2}\cdot\big(-\frac{x}{b}\big)
+=\frac{1}{\ln2}\Big[\ln(1+x)-\frac{x}{1+x}\Big].$
+Xét $\varphi(x)=\ln(1+x)-\frac{x}{1+x}$: $\varphi(0)=0$ và
+$\varphi'(x)=\frac1{1+x}-\frac1{(1+x)^2}=\frac{x}{(1+x)^2}>0$, nên $\varphi(x)>0$ với $x>0$. Vậy $R'(b)>0$.
+
+(ii) $R''(b)=\frac1{\ln2}\varphi'(x)\frac{\mathrm dx}{\mathrm db}=-\frac{1}{\ln2}\cdot\frac{x^2}{b(1+x)^2}<0.$
+
+(iii) $R(b)=\frac{\Gamma}{\ln2}\cdot\frac{\ln(1+x)}{x}$ và $\ln(1+x)/x\to1$ khi $x\to0^+$ (tức $b\to\infty$).
+\end{proof}
+
+\begin{hequa}
+Thêm băng thông cho một thiết bị luôn có lợi nhưng lợi ích giảm dần và bị chặn bởi
+$\Gamma/\ln 2$. Với tham số Bảng~2: thiết bị ở ngay dưới HAPS có $\Gamma/\ln2\approx180$~Mb/s,
+nhưng khi 20 thiết bị chia 8~MHz, mỗi thiết bị chỉ được khoảng 3,3~Mb/s; trong khi một thiết bị
+cách UAV 200~m theo phương ngang, chia 3~MHz với 7 thiết bị khác, được khoảng 8,4~Mb/s. Vì vậy
+đường lên HAPS chậm hơn khoảng 2,5 lần dù HAPS có CPU mạnh hơn 4,4 lần.
+\end{hequa}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{hinh_toc_do_shannon.png}
+\caption[Tốc độ truyền theo băng thông]{Minh họa Mệnh đề~\ref{md:shannon}. (a) Tốc độ theo băng thông cấp cho một thiết bị: đường UAV (xanh) gần như thẳng vì SNR rất cao, đường HAPS (cam) cong rõ; chấm đánh dấu mức chia thực tế (8,4 và 3,3~Mb/s). (b) Thang log cho HAPS: tốc độ tăng chậm dần và bão hòa ở $\Gamma/\ln2\approx180$~Mb/s (vạch xám); băng 8~MHz của HAPS (vạch đỏ) còn rất xa giới hạn.}
+\end{figure}
+
+\section{Phân chia nhiệm vụ tối ưu}
+Kết quả sau không có trong bài báo nhưng giải thích giá trị $\rho,\eta$ mà chính sách học được.
+
+\begin{menhde}[Cân bằng độ trễ]
+\label{md:split}
+Giả sử tốc độ truyền và CPU được cấp là cố định, và gọi $a_\ell,a_u,a_h>0$ là thời gian để
+xử lý \emph{toàn bộ} nhiệm vụ lần lượt tại chỗ, tại UAV, tại HAPS (với UAV/HAPS:
+$a_n=D/R_n+Dc/f_n$). Bài toán
+$\min_{x\in\Delta}\max\{x_\ell a_\ell,x_ua_u,x_ha_h\}$, với $\Delta$ là đơn hình xác suất, có
+nghiệm duy nhất
+\begin{equation}
+x_i^*=\frac{1/a_i}{\sum_j1/a_j},\qquad T^*=\frac{1}{\sum_j1/a_j}.
+\label{eq:split}
+\end{equation}
+\end{menhde}
+\begin{proof}
+\emph{Cận dưới.} Với $x$ bất kỳ và $T=\max_ix_ia_i$ ta có $x_i\le T/a_i$ với mọi $i$. Cộng lại:
+$1=\sum_ix_i\le T\sum_i1/a_i$, nên $T\ge1/\sum_j1/a_j=T^*$.
+
+\emph{Đạt được.} Với $x^*$ ở~\eqref{eq:split}, $x_i^*a_i=T^*$ với mọi $i$ nên $\max_ix^*_ia_i=T^*$.
+
+\emph{Duy nhất.} Nếu $\max_ix_ia_i=T^*$ thì mọi bất đẳng thức $x_i\le T^*/a_i$ phải là đẳng thức
+(nếu không tổng sẽ nhỏ hơn 1), nên $x=x^*$.
+\end{proof}
+
+\begin{nhanxet}[Ví dụ số và đối chiếu với chính sách đã học]
+Với nhiệm vụ trung bình ở tải danh định ($D=0{,}725$~Mb, $c=1000$): $a_\ell=1{,}21$~s; UAV
+chia 8~GHz cho 7 thiết bị, cách 200~m: $a_u\approx0{,}72$~s; HAPS chia 35~GHz và 8~MHz cho 20
+thiết bị: $a_h\approx0{,}63$~s. Công thức~\eqref{eq:split} cho $x^*\approx(0{,}22;0{,}37;0{,}42)$,
+tức $\rho^*=0{,}78$ và $\eta^*=0{,}53$, với $T^*\approx0{,}26$~s. Chính sách MATD3 học được (Mục~\ref{sec:hanhvi})
+có $\rho=0{,}86$ và $\eta=0{,}49$, rất gần với điểm cân bằng tính tay này. Điều đó cho thấy
+MATD3 đã tự tìm ra nguyên tắc ``chia sao cho ba phần xong cùng lúc''.
+\end{nhanxet}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{hinh_chia_toi_uu.png}
+\caption[Phân chia tối ưu cân bằng độ trễ]{Minh họa Mệnh đề~\ref{md:split} với nhiệm vụ trung bình. (a) Độ trễ tốt nhất theo tỉ lệ offload $\rho$: cực tiểu tại $\rho^*=0{,}78$ (vạch xanh lá), rất gần giá trị 0,86 MATD3 học được (vạch cam). (b) Chia đều 1/3 (xám) làm phần tại chỗ thành nút thắt 0,40~s; chia tối ưu (xanh lá) làm ba phần cùng xong ở $T^*=0{,}26$~s.}
+\end{figure}
+
+\section{Vai trò của số mũ ưu tiên}
+\begin{menhde}
+\label{md:exponent}
+Với hai thiết bị $i,j$ cùng được UAV $m$ phục vụ, $f_{i,m}/f_{j,m}=(z_i/z_j)^{g_m^+}$. Do đó:
+\begin{enumerate}[label=(\alph*)]
+\item nếu mọi nhu cầu bằng nhau thì $f_{k,m}=F_m/|\mathcal S_m|$ với \emph{mọi} $g_m^+$;
+\item khi $g_m^+=1$, thời gian tính của mọi thiết bị tỉ lệ với hạn chót của nó:
+$t_k^{\mathrm{comp}}=\Tmax_k\cdot\frac{\sum_jz_j}{F_m}$; do đó \emph{mọi} phần tính toán tại UAV
+kịp hạn khi và chỉ khi $\sum_{j\in\mathcal S_m}z_j\le F_m$;
+\item khi $g_m^+\to\infty$, CPU dồn cho thiết bị có nhu cầu lớn nhất; khi $g_m^+\to0$, CPU chia đều.
+\end{enumerate}
+\end{menhde}
+\begin{proof}
+Tỉ số suy trực tiếp từ (26) vì mẫu số chung triệt tiêu.
+
+(a) Nếu $z_k=z$ với mọi $k$ thì $f_{k,m}=F_mz^g/(|\mathcal S_m|z^g)=F_m/|\mathcal S_m|$, không phụ thuộc $g$.
+
+(b) Theo định nghĩa $z_k=x_kD_kc_k/\Tmax_k$ nên khối lượng tính là $x_kD_kc_k=z_k\Tmax_k$. Với
+$g=1$, $f_{k,m}=F_mz_k/\sum_jz_j$, suy ra
+$t_k^{\mathrm{comp}}=z_k\Tmax_k\big/\big(F_mz_k/\textstyle\sum_jz_j\big)=\Tmax_k\sum_jz_j/F_m$. Vậy
+$t_k^{\mathrm{comp}}\le\Tmax_k\iff\sum_jz_j\le F_m$, như nhau cho mọi $k$.
+
+(c) Gọi $z_{\max}$ là nhu cầu lớn nhất (giả sử duy nhất). Chia tử và mẫu cho $z_{\max}^g$:
+\[
+f_{k,m}=F_m\,\frac{(z_k/z_{\max})^g}{\sum_j(z_j/z_{\max})^g}.
+\] Khi $g\to\infty$, $(z_k/z_{\max})^g\to0$ với
+$z_k<z_{\max}$ và $=1$ với $z_k=z_{\max}$. Khi $g\to0$, mọi $(z_k)^g\to1$ nên $f_{k,m}\to F_m/|\mathcal S_m|$.
+\end{proof}
+
+\begin{nhanxet}[Giải thích một kết quả cắt bỏ]
+Ở tải khó, mọi nhiệm vụ đều là (1,2~Mb; 1400; 0,6~s) và mọi thiết bị của cùng một UAV nhận
+cùng $\rho,\eta$ từ hành động của UAV đó, nên nhu cầu $z_k$ của chúng bằng nhau. Theo (a), $g_m^+$
+\emph{không có tác dụng}. Đó là lý do biến thể ``cố định số mũ'' trong mô phỏng của báo cáo cho
+kết quả \emph{giống hệt từng chữ số} với MATD3 đầy đủ ở tải khó (Bảng~\ref{tab:ablation}). Bài báo
+lại báo cáo chênh lệch 14,6\%; với phân tích này, chênh lệch đó nhiều khả năng đến từ dao động giữa
+các lần huấn luyện chứ không phải từ số mũ. Ý (b) cho thấy $g=1$ có một tính chất đẹp: điều kiện kịp
+hạn trở thành một điều kiện tổng duy nhất $\sum z\le F_m$.
+\end{nhanxet}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{hinh_so_mu_g.png}
+\caption[Tác dụng của số mũ ưu tiên]{Minh họa Mệnh đề~\ref{md:exponent}: UAV 8~GHz chia cho ba thiết bị. (a) Nhu cầu 1, 2, 4: tăng $g^+$ dồn CPU cho thiết bị gấp nhất (đỏ) và bớt của thiết bị ít gấp (xanh lá); tại $g^+=1$ CPU tỉ lệ đúng với nhu cầu. (b) Nhu cầu bằng nhau như ở tải khó: cả ba đường trùng nhau ở 8/3~GHz với mọi $g^+$, tức số mũ vô tác dụng.}
+\end{figure}
+
+\section{Các cận của phần thưởng và năng lượng UAV}
+\begin{menhde}
+\label{md:bounds}
+Với tham số Bảng~2 ($M=3$, $V^{\max}=25$~m/s, $\Delta t=1$~s, $\varrho=8$~J/m, $T=200$,
+$\lambda_F=2\cdot10^{-5}$), xét phần dịch chuyển do lệnh:
+\begin{enumerate}[label=(\alph*)]
+\item $\lambda_FE^{\mathrm{fly}}(t)\le0{,}017$ mỗi slot, và bằng 0 khi mọi UAV đứng yên;
+\item năng lượng bay của một UAV trong một episode không vượt $56{,}6$~kJ $<E_m^0=250$~kJ, nên
+(18) không bao giờ chặt và phép co theo pin không bao giờ kích hoạt;
+\item số hạng định hình $\lambda_IN_{\mathrm{idle}}/M\le\lambda_I=0{,}005$; số hạng sửa
+$\lambda_CN_{\mathrm{rep}}/M$ bằng 0 khi lệnh đã khả thi.
+\end{enumerate}
+\end{menhde}
+\begin{proof}
+(a) Mỗi tọa độ dời tối đa $V^{\max}\Delta t=25$~m, nên độ dời Euclid tối đa
+$\sqrt{25^2+25^2}=25\sqrt2\approx35{,}36$~m. Năng lượng của một UAV tối đa $8\times35{,}36=282{,}8$~J;
+ba UAV: $848{,}5$~J. Nhân $\lambda_F$: $2\cdot10^{-5}\times848{,}5=0{,}01697\le0{,}017$.
+
+(b) $200\times282{,}8$~J $=56\,569$~J $\approx56{,}6$~kJ $<250$~kJ. Vì pin luôn còn ít nhất
+$250-56{,}6=193{,}4$~kJ, điều kiện co theo pin trong mã nguồn không bao giờ đúng.
+
+(c) $N_{\mathrm{idle}}\le M$ nên $N_{\mathrm{idle}}/M\le1$. Nếu lệnh đã nằm trong vùng và các UAV
+cách nhau đủ xa thì không có phép chiếu nào, $N_{\mathrm{rep}}=0$.
+\end{proof}
+\begin{nhanxet}
+So sánh độ lớn: chi phí $J$ ở tải danh định khoảng $0{,}19$ mỗi slot, nên phạt bay tối đa chỉ
+khoảng 9\% của $J$; phạt chủ yếu có tác dụng ``nhắc'' UAV không bay vô ích. Mô phỏng cho thấy
+UAV của MATD3 dùng khoảng 8,2~kJ mỗi episode, chưa tới 15\% mức tối đa 56,6~kJ. (Phép sửa
+khoảng cách có thể làm UAV dời thêm một đoạn nhỏ ngoài lệnh; đoạn này hiếm và rất ngắn.)
+\end{nhanxet}
+
+\section{Độ lệch ước lượng quá cao và clipped double-Q}
+\begin{menhde}
+\label{md:overest}
+Cho $\hat Q(a)=Q(a)+\epsilon(a)$ với $\E[\epsilon(a)]=0$ với mọi $a$. Khi đó
+\begin{equation}
+\E\big[\max_a\hat Q(a)\big]\ge\max_aQ(a).
+\end{equation}
+Nếu có hai hành động cùng giá trị $Q$ và nhiễu độc lập $\mathcal N(0,\sigma^2)$, độ lệch bằng $\sigma/\sqrt\pi$.
+\end{menhde}
+\begin{proof}
+Với mọi $a_0$ cố định, $\max_a\hat Q(a)\ge\hat Q(a_0)$. Lấy kỳ vọng hai vế:
+$\E[\max_a\hat Q(a)]\ge\E[\hat Q(a_0)]=Q(a_0)$. Bất đẳng thức đúng với mọi $a_0$, nên đúng với
+$a_0=\arg\max_aQ(a)$. (Đây là bất đẳng thức Jensen cho hàm lồi $\max$.)
+
+Với hai hành động: $\max(\epsilon_1,\epsilon_2)=\frac{\epsilon_1+\epsilon_2}2+\frac{|\epsilon_1-\epsilon_2|}2$.
+Do $\epsilon_1-\epsilon_2\sim\mathcal N(0,2\sigma^2)$ và $\E|X|=s\sqrt{2/\pi}$ với $X\sim\mathcal N(0,s^2)$,
+ta có $\E\max=\frac12\sigma\sqrt2\sqrt{2/\pi}=\sigma/\sqrt\pi$.
+\end{proof}
+
+\begin{menhde}[Tác dụng của min]
+\label{md:clipped}
+Với hai ước lượng $\hat Q_1,\hat Q_2$ không lệch tại một hành động $a$,
+$\E[\min(\hat Q_1(a),\hat Q_2(a))]\le Q(a)$. Nếu sai số độc lập $\mathcal N(0,\sigma^2)$ thì
+$\E[\min]=Q(a)-\sigma/\sqrt\pi$.
+\end{menhde}
+\begin{proof}
+$\min(\hat Q_1,\hat Q_2)\le\hat Q_1$ nên $\E\min\le\E\hat Q_1=Q$. Với nhiễu Gauss độc lập:
+$\min(\epsilon_1,\epsilon_2)=\frac{\epsilon_1+\epsilon_2}2-\frac{|\epsilon_1-\epsilon_2|}2$, kỳ vọng $-\sigma/\sqrt\pi$.
+\end{proof}
+\begin{nhanxet}
+Hai mệnh đề cho thấy phép min đổi độ lệch $+\sigma/\sqrt\pi$ (do actor chọn hành động có nhiễu
+dương) thành độ lệch có dấu ngược lại và cùng độ lớn. Độ lệch âm an toàn hơn: chính sách không
+bị hút vào những hành động mà critic đánh giá ảo là tốt. Trong mô phỏng, bỏ twin critics làm chi
+phí tải khó tăng từ 1,685 lên 1,852 (Bảng~\ref{tab:ablation}).
+\end{nhanxet}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{hinh_uoc_luong_qua_cao.png}
+\caption[Độ lệch của max và min hai ước lượng nhiễu]{Minh họa Mệnh đề~\ref{md:overest} và~\ref{md:clipped} bằng 200\,000 mẫu nhiễu Gauss: phân bố của max hai ước lượng (đỏ) lệch sang phải $+\sigma/\sqrt\pi\approx+0{,}57\sigma$; phân bố của min (xanh) lệch sang trái cùng độ lớn. Vạch đen là giá trị thật.}
+\end{figure}
+
+\section{Kích thước mạng và độ phức tạp}
+\begin{menhde}
+\label{md:dims}
+Với $N_o$ thiết bị trong quan sát: (a) quan sát có $5+4N_o$ chiều; (b) đầu vào critic có
+$M(4N_o+10)$ chiều; (c) mỗi slot gửi về trainer $M(4N_o+11)$ giá trị; (d) actor
+$37\to128\to128\to5$ có đúng $22\,021$ tham số.
+\end{menhde}
+\begin{proof}
+(a) Theo (19): 2 (vị trí) + 1 (pin) + 1 (tải UAV) + 1 (tải HAPS) + $N_o\times(2+1+1)$ = $5+4N_o$;
+với $N_o=8$ là 37.
+
+(b) Critic nhận quan sát và hành động của mọi UAV: $M(5+4N_o)+5M=M(4N_o+10)$; với $M=3$ là 126.
+
+(c) Mỗi UAV gửi quan sát, hành động và phần thưởng: $(5+4N_o)+5+1=4N_o+11$; nhân $M$: 129 với
+$M=3$, 215 với $M=5$, khớp Bảng~6 của bài báo.
+
+(d) Một lớp tuyến tính $n_{\mathrm{in}}\to n_{\mathrm{out}}$ có $n_{\mathrm{in}}n_{\mathrm{out}}+n_{\mathrm{out}}$
+tham số. Tổng: $(37\cdot128+128)+(128\cdot128+128)+(128\cdot5+5)=4864+16512+645=22\,021$.
+Tương tự, một critic $126\to256\to256\to1$ có $32\,512+65\,792+257=98\,561$ tham số.
+\end{proof}
+\begin{nhanxet}[Độ phức tạp]
+Actor có kích thước cố định nên một quyết định tốn $O(N_o)$ phép tính, không phụ thuộc $M,K$.
+Bản đồ quyết định tốn $O(KM)$ để tính khoảng cách và gán thiết bị, $O(K)$ để chia tài nguyên và
+$O(M^2)$ cho mỗi vòng sửa khoảng cách, tổng $O(KM+M^2)$ mỗi slot. Không có thông điệp trao đổi
+giữa các UAV khi triển khai.
+\end{nhanxet}
+
+\section{Cận dưới độ trễ ở tải khó}
+\label{sec:canduoi}
+Bài báo không giải thích vì sao ở tải khó mọi phương pháp đều có chi phí lớn hơn 1,6. Mệnh đề
+sau cho thấy tải khó gần chạm giới hạn vật lý của hệ thống.
+
+\begin{menhde}
+\label{md:lowerbound}
+Ở tải khó ($D=1{,}2$~Mb, $c=1400$, $K=20$, $M=3$), với mô hình chia CPU tĩnh trong slot và
+bỏ qua thời gian truyền, độ trễ trung bình của mọi chính sách thỏa
+\begin{equation}
+\bar T=\frac1K\sum_kT_k\ \ge\ \frac{Dc}{f^{\mathrm{loc}}+(MF_m+F_h)/K}\approx0{,}473\text{ s},
+\end{equation}
+và do đó $J\ge\alpha\bar T/T_0\ge0{,}237$ ngay cả khi không nhiệm vụ nào trễ hạn.
+\end{menhde}
+\begin{proof}
+\emph{Bước 1.} Mỗi nhiệm vụ cần $W=Dc=1{,}2\cdot10^6\times1400=1{,}68\cdot10^9$ chu kỳ.
+
+\emph{Bước 2.} Thiết bị $k$ được CPU tổng cộng $\phi_k=f^{\mathrm{loc}}+f_{k,m_k}+f_{k,h}$ (cục bộ
+cộng hai máy chủ). Vì ba phần chạy song song và độ trễ là phần chậm nhất, cần
+$T_k\ge W/\phi_k$ (nếu $T_k<W/\phi_k$ thì tổng chu kỳ xử lý được trước $T_k$ là
+$\sum_n x^n_kW\le T_k\phi_k<W$, mâu thuẫn).
+
+\emph{Bước 3.} Theo Mệnh đề~\ref{md:capacity}, $\sum_k(f_{k,m_k}+f_{k,h})\le MF_m+F_h$, nên
+$\frac1K\sum_k\phi_k\le f^{\mathrm{loc}}+(MF_m+F_h)/K=0{,}6+59/20=3{,}55$~GHz.
+
+\emph{Bước 4.} Hàm $\phi\mapsto W/\phi$ lồi trên $(0,\infty)$; theo Jensen,
+$\frac1K\sum_kW/\phi_k\ge W\big/\big(\frac1K\sum_k\phi_k\big)\ge1{,}68/3{,}55\approx0{,}473$~s.
+
+\emph{Bước 5.} Các số hạng của $J$ không âm nên $J\ge\alpha\bar T/T_0=0{,}473/2\approx0{,}237$.
+\end{proof}
+\begin{nhanxet}
+Tổng nhu cầu $33{,}6\cdot10^9$ chu kỳ/slot so với tổng năng lực $71$~GHz cho thấy chỉ riêng
+tính toán đã chiếm 0,473~s trong hạn chót 0,6~s, chỉ còn 0,127~s cho truyền dữ liệu. Muốn mọi
+nhiệm vụ kịp hạn, phải truyền khoảng $78{,}6\%$ dữ liệu (vì tại chỗ chỉ xử lý được
+$0{,}6\times0{,}6/1{,}68=21{,}4\%$ trong 0,6~s), và tài nguyên phải chia cân bằng tuyệt đối giữa các
+UAV, điều không thể khi thiết bị phân bố không đều. MATD3 đạt $\bar T\approx0{,}81$~s và 36\%
+nhiệm vụ kịp hạn (Mục~\ref{sec:phanra}). Khoảng cách giữa 1,69 và cận 0,237 là cận trên của
+``cái giá'' gồm thời gian truyền, mất cân bằng tải và sự thu hẹp P1$\to$P2.
+\end{nhanxet}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{hinh_can_duoi.png}
+\caption[Cận dưới độ trễ ở tải khó]{Minh họa Mệnh đề~\ref{md:lowerbound}: độ trễ trung bình ở tải khó của các phương pháp so với cận dưới lý thuyết 0,473~s (cột xanh lá). Vạch đỏ là hạn chót 0,6~s. MATD3 (0,81~s) gần cận dưới nhất nhưng vẫn vượt hạn chót trung bình.}
+\end{figure}
+
+\begin{tomtat}[Tóm tắt chương]
+Bản đồ quyết định luôn cho nghiệm khả thi (Mệnh đề~\ref{md:capacity}, \ref{md:feasible}), nên
+P2 là cận trên của P1 (\ref{md:p2}). Tốc độ truyền tăng, lõm và bão hòa theo băng thông
+(\ref{md:shannon}). Phân chia tối ưu cân bằng ba thời gian (\ref{md:split}) và trùng gần đúng với
+chính sách đã học. Số mũ ưu tiên vô tác dụng khi nhu cầu bằng nhau (\ref{md:exponent}), giải thích
+kết quả cắt bỏ ở tải khó. Phạt bay và năng lượng UAV bị chặn (\ref{md:bounds}). Phép min trong TD3
+đổi dấu độ lệch ước lượng (\ref{md:overest}, \ref{md:clipped}). Tải khó có cận dưới 0,473~s cho độ
+trễ trung bình (\ref{md:lowerbound}).
+\end{tomtat}

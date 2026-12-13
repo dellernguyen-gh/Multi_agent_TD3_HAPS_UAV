@@ -1,0 +1,46 @@
+\chapter{Kết luận và hướng phát triển}
+\label{ch:ketluan}
+
+\section{Kết luận}
+Báo cáo đã nghiên cứu bài báo về MATD3 cho điện toán biên trên không nhiều UAV có HAPS hỗ trợ theo
+bốn hướng.
+
+\textbf{Lý thuyết.} Đã trình bày các nền tảng mà bài báo dựa vào: mô hình MEC (độ trễ $W/f$, năng
+lượng $\kappa Wf^2$, tốc độ Shannon), phương trình Bellman, gradient chính sách tất định, DDPG, ba
+cơ chế của TD3, CTDE với MADDPG/MATD3, và PPO/GAE cho phương pháp so sánh MAPPO.
+
+\textbf{Chứng minh.} Đã chứng minh đầy đủ các khẳng định bài báo chỉ nêu ngắn: bản đồ quyết định
+luôn cho nghiệm khả thi và dùng hết dung lượng; P2 là cận trên của P1; các cận 0,017 của phạt bay
+và 56,6~kJ của năng lượng UAV; công thức kích thước 37, $M(4N_o+10)$, $M(4N_o+11)$ và 22\,021 tham
+số. Đã bổ sung các kết quả mới: phân chia tối ưu cân bằng độ trễ, số mũ ưu tiên vô tác dụng khi
+nhu cầu bằng nhau, độ lệch $\pm\sigma/\sqrt\pi$ của max và min, và cận dưới 0,473~s cho độ trễ ở tải khó.
+
+\textbf{Mô phỏng tái hiện.} Với mã nguồn tự xây dựng, các kết luận chính của bài báo được xác nhận:
+MATD3 có chi phí thấp nhất ở cả hai mức tải (0,188 và 1,691), gần MADDPG, vượt MAPPO và vượt các
+luật cố định trên 30\%; phép chia tài nguyên theo nhu cầu là thành phần quan trọng nhất. Hai kết
+quả cắt bỏ khác với bài báo đã được giải thích bằng chứng minh (Mệnh đề~\ref{md:exponent}) và tính
+toán trực tiếp (trần $\eta_{\max}$ không bao giờ chạm).
+
+\textbf{Phân tích mở rộng.} Hệ thống nhạy nhất với CPU của UAV và băng thông HAPS; chính sách học
+được tổng quát hóa tốt tới các cấu hình chưa từng thấy; ở tải khó chi phí chủ yếu là phạt trễ hạn;
+hàm phạt dạng chỉ báo khiến chính sách hy sinh một số nhiệm vụ; chính sách học được gần với nghiệm
+cân bằng giải tích.
+
+\section{Hạn chế}
+\begin{itemize}[leftmargin=*]
+\item Do giới hạn tính toán, kết quả dùng 150 episode và 2 seed (1 seed cho cắt bỏ), ít hơn
+1000 episode và 5 seed của bài báo; khác biệt nhỏ giữa các phương pháp cần nhiều seed hơn để kết luận.
+\item Một số chi tiết bài báo không nêu được tự chọn (liệt kê trong \texttt{PARAMETERS.md}), nên
+con số tuyệt đối không trùng khít.
+\item Cận dưới ở Mệnh đề~\ref{md:lowerbound} bỏ qua thời gian truyền nên còn lỏng.
+\end{itemize}
+
+\section{Hướng phát triển}
+\begin{itemize}[leftmargin=*]
+\item Thay phạt trễ hạn dạng chỉ báo bằng phạt tăng theo mức trễ để giảm đuôi phân bố độ trễ.
+\item Thêm phạt hoặc phần thưởng cho tỉ lệ vùng phủ để UAV không bị kéo ra biên.
+\item Cho phép điều khiển độ cao UAV và gán thiết bị theo chất lượng kênh thay vì khoảng cách
+(bài báo cũng nêu là hướng tương lai).
+\item Tăng trọng số năng lượng $\beta$ để khảo sát đánh đổi giữa độ trễ và pin thiết bị.
+\item Xây dựng cận dưới chặt hơn có tính thời gian truyền, để đo chính xác khoảng cách P1--P2.
+\end{itemize}

@@ -1,0 +1,234 @@
+\chapter{Cơ sở lý thuyết}
+\label{ch:lythuyet}
+
+Chương này trình bày các kiến thức nền mà bài báo sử dụng nhưng không giải thích: mô hình
+tính toán và truyền thông của MEC, rồi đến học tăng cường từ MDP tới TD3, các thuật toán
+đa tác tử và PPO.
+
+\section{Điện toán biên và offload từng phần}
+\subsection{Offload nhị phân và offload từng phần}
+Một nhiệm vụ được mô tả bởi bộ ba $\tau_k=\{D_k,c_k,\Tmax_k\}$: $D_k$ bit dữ liệu vào, mỗi bit
+cần $c_k$ chu kỳ CPU, và phải xong trước $\Tmax_k$ giây. Tổng khối lượng tính toán là
+$D_kc_k$ chu kỳ. Với \emph{offload nhị phân}, nhiệm vụ hoặc chạy toàn bộ tại chỗ, hoặc gửi
+toàn bộ đi. Với \emph{offload từng phần}, dữ liệu được chia thành các phần độc lập có thể
+xử lý song song ở nhiều nơi. Bài báo dùng phép chia ba phần: tại chỗ, tại UAV và tại HAPS.
+
+\subsection{Mô hình độ trễ và năng lượng tính toán}
+Bộ xử lý tần số $f$ (chu kỳ/giây) xử lý $W$ chu kỳ trong thời gian $W/f$. Công suất động của
+mạch CMOS tỉ lệ với $Cf V^2$ và điện áp $V$ tỉ lệ với $f$, nên công suất $\propto f^3$; năng
+lượng cho $W$ chu kỳ là
+\begin{equation}
+E=P\cdot\frac{W}{f}=\kappa f^3\cdot\frac{W}{f}=\kappa W f^2,
+\label{eq:cmos}
+\end{equation}
+với $\kappa$ là hệ số điện dung chuyển mạch hiệu dụng. Đây chính là dạng của công thức (6)
+trong bài báo. Hệ quả: chạy nhanh hơn thì tốn năng lượng hơn theo bình phương tần số.
+
+\subsection{Kênh truyền vô tuyến và công thức Shannon}
+Tín hiệu từ thiết bị tới node trên không ở khoảng cách $d$ chịu suy hao đường truyền
+$\beta_0d^{-\alpha}$, với $\beta_0$ là độ lợi tại 1~m và $\alpha$ là số mũ suy hao
+($\alpha=2$ cho không gian tự do, lớn hơn khi có vật cản). Với công suất phát $p$, băng thông
+$b$ và mật độ phổ nhiễu $N_0$, tỉ số tín hiệu trên nhiễu là $\mathrm{SNR}=p\beta_0d^{-\alpha}/(N_0b)$
+và tốc độ tối đa theo Shannon là
+\begin{equation}
+R=b\log_2\!\Big(1+\frac{p\beta_0d^{-\alpha}}{N_0b}\Big).
+\label{eq:shannon}
+\end{equation}
+Chú ý $b$ xuất hiện ở cả hai chỗ: tăng $b$ làm tăng hệ số đứng trước nhưng giảm SNR. Tính chất
+của hàm này được chứng minh ở Mệnh đề~\ref{md:shannon}.
+
+UAV ở độ cao 100~m có khoảng cách tới thiết bị chỉ vài trăm mét nên SNR cao; HAPS ở 20~km xa
+hơn khoảng 100 lần nên suy hao lớn hơn khoảng $10^4$ lần (với $\alpha=2$). Đổi lại, HAPS có
+CPU mạnh (35~GHz so với 8~GHz của UAV). Đây là sự đánh đổi cốt lõi giữa hai tầng.
+
+\subsection{Mô hình kênh LoS/NLoS}
+Ở môi trường đô thị, xác suất có tầm nhìn thẳng (LoS) phụ thuộc góc ngẩng $\theta$ từ thiết
+bị tới node~\cite{hourani}:
+\begin{equation}
+P_{\mathrm{LoS}}(\theta)=\frac{1}{1+a\exp\!\big(-b(\theta-a)\big)},
+\end{equation}
+với $\theta$ tính bằng độ và $a,b$ là hằng số môi trường (bài báo dùng $a=9{,}61$, $b=0{,}16$).
+Khi không có LoS, tín hiệu chịu thêm suy hao $\chi$ (20~dB). HAPS gần như ở thiên đỉnh nên
+$\theta\approx 90^\circ$ và $P_{\mathrm{LoS}}\approx 1$; UAV ở xa thiết bị có góc ngẩng nhỏ nên
+dễ mất LoS hơn.
+
+\section{Quá trình quyết định Markov}
+\begin{dinhnghia}[MDP]
+Một MDP là bộ $(\mathcal S,\mathcal A,P,r,\gamma)$: tập trạng thái, tập hành động, xác suất
+chuyển $P(s'|s,a)$, phần thưởng $r(s,a)$ và hệ số chiết khấu $\gamma\in[0,1)$. Chính sách
+$\pi(a|s)$ chọn hành động; mục tiêu là cực đại tổng phần thưởng chiết khấu kỳ vọng
+$\E_\pi\big[\sum_{t\ge0}\gamma^tr_t\big]$.
+\end{dinhnghia}
+
+Hàm giá trị trạng thái và hàm giá trị hành động của chính sách $\pi$:
+\begin{equation}
+V^\pi(s)=\E_\pi\Big[\sum_{t\ge0}\gamma^tr_t\,\Big|\,s_0=s\Big],\qquad
+Q^\pi(s,a)=\E_\pi\Big[\sum_{t\ge0}\gamma^tr_t\,\Big|\,s_0=s,a_0=a\Big].
+\end{equation}
+
+\begin{menhde}[Phương trình Bellman]
+$Q^\pi(s,a)=r(s,a)+\gamma\,\E_{s'\sim P(\cdot|s,a),\,a'\sim\pi(\cdot|s')}\big[Q^\pi(s',a')\big]$.
+\end{menhde}
+\begin{proof}
+Tách số hạng đầu khỏi tổng: $\sum_{t\ge0}\gamma^tr_t=r_0+\gamma\sum_{t\ge0}\gamma^tr_{t+1}$.
+Lấy kỳ vọng có điều kiện $s_0=s,a_0=a$. Số hạng đầu bằng $r(s,a)$. Với số hạng sau, áp dụng
+luật kỳ vọng lặp theo $(s_1,a_1)$ và tính Markov (tương lai chỉ phụ thuộc trạng thái hiện tại):
+$\E[\sum_t\gamma^tr_{t+1}\,|\,s_1=s',a_1=a']=Q^\pi(s',a')$. Thay vào được điều phải chứng minh.
+\end{proof}
+
+Toán tử Bellman tối ưu $(\mathcal T Q)(s,a)=r+\gamma\E_{s'}\max_{a'}Q(s',a')$ là ánh xạ co với
+hệ số $\gamma$ theo chuẩn vô cùng: $\|\mathcal TQ_1-\mathcal TQ_2\|_\infty\le\gamma\|Q_1-Q_2\|_\infty$
+(vì $|\max f-\max g|\le\max|f-g|$). Theo định lý điểm bất động Banach, lặp $\mathcal T$ hội tụ
+về $Q^*$ duy nhất. Đây là cơ sở của Q-learning và mọi phương pháp dùng mục tiêu dạng
+$y=r+\gamma Q(s',a')$, kể cả công thức (28) của bài báo.
+
+\subsection{POMDP và Dec-POMDP}
+Khi tác tử chỉ thấy quan sát $o=O(s)$ thay vì trạng thái đầy đủ, ta có POMDP. Khi có nhiều tác
+tử cùng hợp tác, mỗi tác tử $m$ chỉ thấy $o_m$ và hành động $a_m$, cùng nhận một phần thưởng
+chung, ta có Dec-POMDP. Bài toán của bài báo đúng là dạng này: mỗi UAV chỉ thấy 8 thiết bị gần
+nhất, pin của nó và tải của slot trước, nhưng phần thưởng là chi phí chung của toàn hệ thống.
+
+\section{Gradient chính sách tất định và DDPG}
+Với hành động liên tục, phép $\max_{a'}Q(s',a')$ của Q-learning không tính được trực tiếp.
+Phương pháp actor--critic dùng một mạng \emph{actor} $\mu_\theta(s)$ đưa ra hành động và một mạng
+\emph{critic} $Q_\phi(s,a)$ đánh giá hành động đó.
+
+\begin{dinhly}[Gradient chính sách tất định~\cite{dpg}]
+Với $J(\theta)=\E_{s\sim\rho^\mu}[Q^\mu(s,\mu_\theta(s))]$,
+\begin{equation}
+\nabla_\theta J(\theta)=\E_{s\sim\rho^\mu}\Big[\nabla_\theta\mu_\theta(s)\,\nabla_aQ^\mu(s,a)\big|_{a=\mu_\theta(s)}\Big].
+\label{eq:dpg}
+\end{equation}
+\end{dinhly}
+\begin{proof}[Ý tưởng chứng minh]
+Theo quy tắc dây chuyền, đạo hàm của $Q(s,\mu_\theta(s))$ theo $\theta$ gồm hai phần: phần
+qua hành động, $\nabla_\theta\mu_\theta(s)\nabla_aQ(s,a)$, và phần qua sự thay đổi phân bố trạng
+thái tương lai. Silver và cộng sự chứng minh (tương tự định lý gradient chính sách ngẫu
+nhiên) rằng khi lấy kỳ vọng theo phân bố trạng thái chiết khấu $\rho^\mu$, phần thứ hai được
+hấp thụ hết, chỉ còn phần thứ nhất.
+\end{proof}
+
+Ý nghĩa trực quan: actor dịch hành động theo hướng mà critic cho biết $Q$ tăng nhanh nhất.
+Trong mã nguồn, điều này thực hiện bằng cách cực tiểu $-Q_\phi(s,\mu_\theta(s))$ và để PyTorch
+tự lan truyền ngược qua critic vào actor.
+
+\textbf{DDPG}~\cite{ddpg} thêm ba kỹ thuật để học ổn định với mạng nơ-ron:
+(i)~\emph{bộ nhớ phát lại} lưu các chuyển tiếp $(s,a,r,s')$ và lấy mẫu ngẫu nhiên để phá vỡ
+tương quan; (ii)~\emph{mạng đích} $\mu',Q'$ bám chậm theo mạng chính bằng cập nhật mềm
+$\theta'\leftarrow\tau\theta+(1-\tau)\theta'$; (iii)~\emph{nhiễu khám phá} cộng vào hành động khi
+thu thập dữ liệu. Critic học bằng hồi quy về mục tiêu $y=r+\gamma(1-d)Q'(s',\mu'(s'))$.
+
+\section{TD3: khắc phục ước lượng quá cao}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{so_do_td3.png}
+\caption[Ba cơ chế của TD3]{Ba cơ chế của TD3. Ô đỏ là vấn đề gốc: critic của DDPG/MADDPG
+đánh giá quá cao giá trị $Q$ vì actor luôn chọn chỗ mà sai số ước lượng dương nhất. Ba ô xanh
+là ba cách khắc phục: \ding{172}~lấy min của hai critic đích; \ding{173}~cộng nhiễu cắt
+$\mathrm{clip}(\mathcal N(0,0{,}2^2),\pm0{,}4)$ vào hành động đích để $Q$ trơn hơn;
+\ding{174}~chỉ cập nhật actor và mạng đích sau mỗi $n_d=2$ lần cập nhật critic. Gộp cả ba vào
+MADDPG ta được MATD3 (ô xanh dương).}
+\label{fig:td3}
+\end{figure}
+
+\subsection{Nguồn gốc độ lệch dương}
+Critic là một xấp xỉ có nhiễu: $Q_\phi(s,a)=Q(s,a)+\epsilon(s,a)$ với $\E[\epsilon]=0$. Actor được
+huấn luyện để chọn hành động làm $Q_\phi$ lớn nhất, nên nó chọn có hệ thống những chỗ $\epsilon>0$.
+Mệnh đề~\ref{md:overest} ở Chương~\ref{ch:chungminh} chứng minh chặt chẽ rằng
+$\E[\max_a Q_\phi]\ge\max_a Q$. Sai số này còn được lan truyền và tích lũy qua phương trình
+Bellman, làm chính sách tối ưu hóa một giá trị ảo.
+
+\subsection{Ba cơ chế của TD3}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Clipped double-Q (twin critics).} Học hai critic độc lập $Q_{\phi_1},Q_{\phi_2}$ và
+dùng mục tiêu $y=r+\gamma(1-d)\min_{\ell=1,2}Q'_{\phi_\ell}(s',\hat a')$. Phép min cho ước lượng
+không lớn hơn từng critic, đổi độ lệch dương thành độ lệch âm nhẹ, an toàn hơn vì chính sách
+không bị lôi kéo vào các giá trị ảo.
+\item \textbf{Làm mượt chính sách đích.} $\hat a'=\mathrm{clip}(\mu'(s')+\epsilon,-1,1)$ với
+$\epsilon\sim\mathrm{clip}(\mathcal N(0,\sigma^2),-c,c)$. Mục tiêu trở thành trung bình của $Q'$ trên
+một lân cận nhỏ của hành động, ngăn critic tạo ra đỉnh nhọn hẹp mà actor có thể khai thác.
+\item \textbf{Cập nhật trễ.} Actor và mạng đích chỉ cập nhật mỗi $n_d$ bước critic. Critic có
+thời gian giảm sai số trước khi actor dựa vào gradient của nó.
+\end{enumerate}
+
+\section{Học tăng cường đa tác tử}
+\subsection{Tính không dừng và CTDE}
+Nếu mỗi UAV học độc lập và coi các UAV khác là một phần môi trường, thì khi chính sách của các
+UAV khác thay đổi, môi trường nhìn từ góc độ một UAV cũng thay đổi: phân bố chuyển trạng thái
+không còn dừng, phá vỡ giả thiết của MDP. Giải pháp \emph{huấn luyện tập trung, thực thi phi
+tập trung} (CTDE) cho critic của mỗi tác tử thấy quan sát và hành động của \emph{tất cả} tác
+tử, $Q_m(\mathbf o,\mathbf a)$. Khi biết hành động của mọi tác tử, môi trường lại dừng. Sau
+huấn luyện, chỉ cần actor $\mu_m(o_m)$, chạy trên từng UAV mà không cần trao đổi thông tin.
+
+\subsection{MADDPG và MATD3}
+MADDPG~\cite{maddpg} là DDPG với critic tập trung. Gradient actor của tác tử $m$:
+\begin{equation}
+\nabla_{\theta_m}J=\E\Big[\nabla_{\theta_m}\mu_m(o_m)\,\nabla_{a_m}Q_m(\mathbf o,a_1,\dots,a_M)\big|_{a_m=\mu_m(o_m)}\Big],
+\end{equation}
+trong đó hành động của các tác tử khác lấy từ bộ nhớ phát lại và giữ cố định. MATD3~\cite{matd3}
+áp dụng ba cơ chế TD3 cho mỗi critic tập trung. Hình~\ref{fig:matd3} minh họa luồng dữ liệu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{so_do_matd3.png}
+\caption[Kiến trúc huấn luyện MATD3]{Kiến trúc MATD3 trong mã nguồn. Khung xanh nét đứt (thực
+thi phi tập trung): mỗi UAV $m$ đưa quan sát cục bộ 37 chiều vào actor $\mu_m$
+(37$\to$128$\to$128$\to$5) để ra hành động $a_m$. Môi trường nhận ba hành động, trả về phần
+thưởng chung $r(t)$ và quan sát mới; chuyển tiếp $(\mathbf o,\mathbf a,r,\mathbf o',d)$ được
+lưu vào bộ nhớ phát lại. Khung cam nét đứt (huấn luyện tập trung): lấy lô 16 mẫu, tính mục
+tiêu $y=r+\gamma\min(Q'_1,Q'_2)$ bằng mạng đích, hồi quy hai critic (đầu vào là quan sát và
+hành động của cả ba UAV, 256$\to$256$\to$1) theo sai số bình phương; cứ 2 bước thì gradient
+$\nabla Q$ được dùng để cập nhật actor.}
+\label{fig:matd3}
+\end{figure}
+
+\section{PPO và ước lượng lợi thế tổng quát}
+MAPPO, phương pháp so sánh chính, dựa trên PPO~\cite{ppo}. Đây là phương pháp
+\emph{on-policy}: chính sách ngẫu nhiên $\pi_\theta(a|o)=\mathcal N(\mu_\theta(o),\sigma^2)$ thu thập
+một lượt dữ liệu, cập nhật vài epoch, rồi bỏ dữ liệu đó.
+
+\subsection{Mục tiêu cắt}
+Với tỉ số $r_t(\theta)=\pi_\theta(a_t|o_t)/\pi_{\theta_{\text{cũ}}}(a_t|o_t)$ và lợi thế ước lượng $\hat A_t$,
+\begin{equation}
+L^{\mathrm{CLIP}}(\theta)=\E_t\Big[\min\big(r_t\hat A_t,\ \mathrm{clip}(r_t,1-\epsilon,1+\epsilon)\hat A_t\big)\Big].
+\end{equation}
+Khi $\hat A_t>0$, mục tiêu tăng theo $r_t$ cho tới $1+\epsilon$ rồi phẳng; khi $\hat A_t<0$, nó tăng
+khi $r_t$ giảm tới $1-\epsilon$ rồi phẳng. Như vậy không có động lực đẩy chính sách mới đi quá
+xa chính sách cũ trong một lần cập nhật. Bài báo dùng $\epsilon=0{,}2$.
+
+\subsection{GAE}
+Sai số TD $\delta_t=r_t+\gamma V(o_{t+1})-V(o_t)$ là ước lượng lợi thế một bước (độ lệch lớn,
+phương sai nhỏ); tổng phần thưởng thực tế trừ $V$ là ước lượng Monte Carlo (không lệch, phương
+sai lớn). GAE~\cite{gae} lấy trung bình có trọng số mũ:
+\begin{equation}
+\hat A_t^{\mathrm{GAE}(\gamma,\lambda)}=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}.
+\end{equation}
+\begin{menhde}
+Với $\lambda=1$, $\hat A_t=\sum_{l\ge0}\gamma^lr_{t+l}-V(o_t)$ (Monte Carlo); với $\lambda=0$,
+$\hat A_t=\delta_t$. Ngoài ra $\hat A_t=\delta_t+\gamma\lambda\hat A_{t+1}$.
+\end{menhde}
+\begin{proof}
+Với $\lambda=1$: $\sum_l\gamma^l\delta_{t+l}=\sum_l\gamma^lr_{t+l}+\sum_l\big(\gamma^{l+1}V(o_{t+l+1})-\gamma^lV(o_{t+l})\big)$.
+Tổng thứ hai là tổng lồng nhau (telescoping), chỉ còn $-V(o_t)$ (số hạng cuối triệt tiêu vì
+$\gamma^l\to0$ hoặc episode kết thúc với $V=0$). Với $\lambda=0$ chỉ còn $l=0$. Công thức truy
+hồi có được bằng cách tách số hạng $l=0$ ra khỏi tổng. Mã nguồn (\texttt{mappo.py}) dùng
+chính công thức truy hồi này, tính ngược từ cuối episode.
+\end{proof}
+
+\subsection{So sánh off-policy và on-policy}
+MATD3/MADDPG tái sử dụng mỗi chuyển tiếp nhiều lần nhờ bộ nhớ phát lại (dung lượng $3\times10^5$),
+trong khi MAPPO dùng mỗi chuyển tiếp chỉ trong 10 epoch của một lượt. Với cùng 1000 episode,
+phương pháp off-policy khai thác dữ liệu hiệu quả hơn, giải thích vì sao trong bài báo MAPPO hội
+tụ chậm hơn nhiều (Hình~3 của bài báo và Hình~\ref{fig:fig3} của báo cáo này).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{so_do_on_off_policy.png}
+\caption[Off-policy và on-policy]{So sánh cách dùng dữ liệu. Trên (MAPPO, on-policy): thu thập 5 episode, cập nhật 10 epoch rồi bỏ toàn bộ dữ liệu. Dưới (MATD3/MADDPG, off-policy): mỗi bước tương tác được lưu vào bộ nhớ phát lại và được lấy mẫu lại nhiều lần.}
+\end{figure}
+
+\begin{tomtat}[Tóm tắt chương]
+Bài báo ghép ba khối lý thuyết: (1) mô hình MEC với chi phí tính toán $W/f$, năng lượng
+$\kappa Wf^2$ và tốc độ Shannon; (2) học tăng cường liên tục với gradient chính sách tất định;
+(3) TD3 để giảm ước lượng quá cao và CTDE để xử lý tính không dừng khi có nhiều UAV.
+\end{tomtat}

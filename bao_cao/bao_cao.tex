@@ -1,0 +1,171 @@
+% =====================================================================
+%  BÁO CÁO: Multi-Agent TD3 cho điện toán biên trên không nhiều UAV
+%           có HAPS hỗ trợ  –  lý thuyết, mô hình, chứng minh, mô phỏng
+%  Biên dịch:  xelatex bao_cao.tex  (chạy 2 lần để có mục lục)
+%  Trên Overleaf: Menu -> Compiler -> XeLaTeX
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Phông chữ và tiếng Việt ----------
+\usepackage{fontspec}
+\usepackage[vietnamese]{babel}
+\setmainfont{TeX Gyre Termes}
+
+% ---------- Toán học ----------
+\usepackage{amsmath,amssymb,amsthm,bm}
+
+% ---------- Trình bày ----------
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{pifont}
+\usepackage{tcolorbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+
+\graphicspath{{hinh/}}
+\setlength{\parskip}{4pt}
+\linespread{1.2}
+
+\titleformat{\chapter}[display]{\bfseries\Large}{CHƯƠNG \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small MATD3 cho điện toán biên trên không có HAPS hỗ trợ}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Định lý ----------
+\theoremstyle{plain}
+\newtheorem{menhde}{Mệnh đề}[chapter]
+\newtheorem{bode}[menhde]{Bổ đề}
+\newtheorem{dinhly}[menhde]{Định lý}
+\newtheorem{hequa}[menhde]{Hệ quả}
+\theoremstyle{definition}
+\newtheorem{dinhnghia}[menhde]{Định nghĩa}
+\theoremstyle{remark}
+\newtheorem{nhanxet}[menhde]{Nhận xét}
+\renewcommand{\proofname}{Chứng minh}
+
+\newtcolorbox{tomtat}[1][]{colback=blue!3,colframe=blue!45!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+
+\lstset{basicstyle=\ttfamily\small,frame=single,breaklines=true,
+  columns=fullflexible,backgroundcolor=\color{gray!6}}
+
+\algrenewcommand\algorithmicrequire{\textbf{Vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Ra:}}
+\floatname{algorithm}{Thuật toán}
+
+% ---------- Ký hiệu ----------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\xloc}{x^{\mathrm{loc}}}
+\newcommand{\xuav}{x^{\mathrm{uav}}}
+\newcommand{\xhap}{x^{\mathrm{haps}}}
+\newcommand{\Tmax}{T^{\max}}
+\newcommand{\Kset}{\mathcal{K}}
+\newcommand{\Mset}{\mathcal{M}}
+
+\begin{document}
+
+% =========================== TRANG BÌA ===============================
+\begin{titlepage}
+\centering
+{\large\bfseries TRƯỜNG ĐẠI HỌC ...........................................}\\[2pt]
+{\large KHOA ...........................................}\\[3cm]
+{\Large\bfseries BÁO CÁO MÔN HỌC}\\[1.2cm]
+{\LARGE\bfseries THUẬT TOÁN MULTI-AGENT TD3 CHO ĐIỆN TOÁN BIÊN\\[4pt]
+TRÊN KHÔNG NHIỀU UAV CÓ HAPS HỖ TRỢ}\\[0.8cm]
+{\large Cơ sở lý thuyết, mô hình hệ thống, chứng minh toán học\\
+và mô phỏng tái hiện}\\[2.5cm]
+\begin{tabular}{ll}
+Bài báo nghiên cứu: & T.-H. Nguyen, H. T. Nguyen, V. N. Q. Bao,\\
+ & L. V. Nguyen, L. Park, \emph{ICT Express} 12(6), 2026\\[6pt]
+Sinh viên thực hiện: & ...........................................\\
+Mã số sinh viên: & ...........................................\\
+Giảng viên hướng dẫn: & ...........................................\\
+\end{tabular}
+\vfill
+{\large Năm 2026}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Danh mục ký hiệu và chữ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục ký hiệu và chữ viết tắt}
+\begin{tabular}{p{3.2cm}p{11cm}}
+\toprule
+Ký hiệu & Ý nghĩa\\
+\midrule
+UAV & Máy bay không người lái (Unmanned Aerial Vehicle)\\
+HAPS & Trạm nền tảng trên tầng bình lưu (High-Altitude Platform Station)\\
+MEC & Điện toán biên di động (Mobile Edge Computing)\\
+MDP / POMDP & Quá trình quyết định Markov / quan sát được một phần\\
+DDPG, TD3 & Deep Deterministic Policy Gradient; Twin Delayed DDPG\\
+MADDPG, MATD3 & Phiên bản đa tác tử của DDPG và TD3\\
+MAPPO & Multi-Agent Proximal Policy Optimization\\
+CTDE & Huấn luyện tập trung, thực thi phi tập trung\\
+$\Kset,\ \Mset$ & Tập $K$ thiết bị IoT, tập $M$ UAV\\
+$D_k, c_k, \Tmax_k$ & Kích thước (bit), mật độ tính toán (chu kỳ/bit), hạn chót (s)\\
+$\mathbf q_m, \mathbf w_k$ & Vị trí ngang của UAV $m$, của thiết bị $k$\\
+$\rho_k, \eta_k$ & Tỉ lệ offload, tỉ lệ phần offload gửi lên HAPS\\
+$\xloc_k,\xuav_k,\xhap_k$ & Phần xử lý tại chỗ, tại UAV, tại HAPS\\
+$R_{k,n}, b_{k,n}, f_{k,n}$ & Tốc độ truyền, băng thông, CPU node $n$ cấp cho $k$\\
+$B_n, F_n$ & Tổng băng thông, tổng CPU của node $n$\\
+$T_k, E_k$ & Độ trễ đầu-cuối, năng lượng thiết bị\\
+$J(t)$ & Chi phí của slot $t$ (chỉ số đánh giá chính, càng nhỏ càng tốt)\\
+$g_m^+,\ \zeta_m$ & Số mũ ưu tiên CPU, hệ số quá tải của UAV $m$\\
+$\omega_0,\omega_1,\eta_{\max}$ & Hệ số chia HAPS và mức trần\\
+$\gamma_d,\ \tau$ & Hệ số chiết khấu, hệ số cập nhật mềm\\
+\bottomrule
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}
+
+\input{chuong/c1_gioi_thieu}
+\input{chuong/c2_ly_thuyet}
+\input{chuong/c3_mo_hinh}
+\input{chuong/c4_chung_minh}
+\input{chuong/c5_mo_phong}
+\input{chuong/c6_mo_rong}
+\input{chuong/c7_ket_luan}
+
+\appendix
+\input{chuong/pl_ma_nguon}
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibitem{goc} T.-H. Nguyen, H. T. Nguyen, V. N. Q. Bao, L. V. Nguyen, L. Park, ``Multi-Agent TD3 for HAPS-assisted multi-UAV aerial edge computing,'' \emph{ICT Express}, vol. 12, no. 6, pp. 1521--1526, 2026, doi: 10.1016/j.icte.2026.10.009.
+\bibitem{sutton} R. S. Sutton, A. G. Barto, \emph{Reinforcement Learning: An Introduction}, 2nd ed., MIT Press, 2018.
+\bibitem{dpg} D. Silver, G. Lever, N. Heess, T. Degris, D. Wierstra, M. Riedmiller, ``Deterministic policy gradient algorithms,'' in \emph{Proc. ICML}, 2014, pp. 387--395.
+\bibitem{ddpg} T. P. Lillicrap \emph{et al.}, ``Continuous control with deep reinforcement learning,'' in \emph{Proc. ICLR}, 2016.
+\bibitem{td3} S. Fujimoto, H. van Hoof, D. Meger, ``Addressing function approximation error in actor-critic methods,'' in \emph{Proc. ICML}, 2018, pp. 1587--1596.
+\bibitem{maddpg} R. Lowe, Y. Wu, A. Tamar, J. Harb, P. Abbeel, I. Mordatch, ``Multi-agent actor-critic for mixed cooperative-competitive environments,'' in \emph{Proc. NeurIPS}, 2017, pp. 6379--6390.
+\bibitem{matd3} J. Ackermann, V. Gabler, T. Osa, M. Sugiyama, ``Reducing overestimation bias in multi-agent domains using double centralized critics,'' arXiv:1910.01465, 2019.
+\bibitem{ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, O. Klimov, ``Proximal policy optimization algorithms,'' arXiv:1707.06347, 2017.
+\bibitem{gae} J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel, ``High-dimensional continuous control using generalized advantage estimation,'' in \emph{Proc. ICLR}, 2016.
+\bibitem{mappo} C. Yu \emph{et al.}, ``The surprising effectiveness of PPO in cooperative multi-agent games,'' in \emph{Proc. NeurIPS}, 2022, pp. 24611--24624.
+\bibitem{hourani} A. Al-Hourani, S. Kandeepan, S. Lardner, ``Optimal LAP altitude for maximum coverage,'' \emph{IEEE Wireless Commun. Lett.}, vol. 3, no. 6, pp. 569--572, 2014.
+\bibitem{jia} Z. Jia, Q. Wu, C. Dong, C. Yuen, Z. Han, ``Hierarchical aerial computing for internet of things via cooperation of HAPs and UAVs,'' \emph{IEEE Internet Things J.}, vol. 10, no. 7, pp. 5676--5688, 2023.
+\bibitem{mao} Y. Mao, C. You, J. Zhang, K. Huang, K. B. Letaief, ``A survey on mobile edge computing: The communication perspective,'' \emph{IEEE Commun. Surveys Tuts.}, vol. 19, no. 4, pp. 2322--2358, 2017.
+\bibitem{pham} Q.-V. Pham \emph{et al.}, ``Aerial computing: A new computing paradigm, applications, and challenges,'' \emph{IEEE Internet Things J.}, vol. 9, no. 11, pp. 8339--8363, 2022.
+\bibitem{welch} B. L. Welch, ``The generalization of `Student's' problem when several different population variances are involved,'' \emph{Biometrika}, vol. 34, pp. 28--35, 1947.
+\end{thebibliography}
+
+\end{document}

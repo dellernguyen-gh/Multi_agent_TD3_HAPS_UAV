@@ -7,6 +7,7 @@ import time
 from .registry import RULES
 
 def job_train(spec):
+    """Huấn luyện một run; bỏ qua nếu đã có best.pt (cho phép chạy tiếp khi bị ngắt)."""
     from ..training import train
     d = spec["dir"]
     if os.path.exists(os.path.join(d, "best.pt")) and not spec["force"]:
@@ -24,6 +25,8 @@ def job_eval(spec):
     from ..config import make_env_config
     from ..environment import HapsUavEnv
     from ..training import evaluate, load_policy, test_seeds
+    import torch
+    torch.set_num_threads(1)          # mỗi tiến trình 1 luồng, tránh tranh chấp CPU
     rows = []
     base = {"experiment": spec["exp"], "train_scenario": spec["train_scenario"],
             "eval_scenario": spec["eval_scenario"], "method": spec["method"]}

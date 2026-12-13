@@ -29,23 +29,29 @@ class MATD3:
         self.M, self.obs_dim, self.act_dim, self.cfg = M, obs_dim, act_dim, cfg
         self.dev = torch.device(device)
         torch.manual_seed(seed)
+        # Kích thước đầu vào critic: quan sát chung (M·37) + hành động chung (M·5)
         jo, ja = M * obs_dim, M * act_dim
+        # TD3 dùng hai critic cho mỗi UAV; MADDPG (twin_critics=False) chỉ một
         n_critics = 2 if cfg.twin_critics else 1
         self.actors = [Actor(obs_dim, act_dim, cfg.actor_hidden).to(self.dev) for _ in range(M)]
         self.critics = [[Critic(jo, ja, cfg.critic_hidden).to(self.dev) for _ in range(n_critics)]
                         for _ in range(M)]
+        # Mạng đích (target) khởi tạo bằng bản sao, sau đó bám chậm theo mạng chính
         self.actors_t = [copy.deepcopy(a) for a in self.actors]
         self.critics_t = [[copy.deepcopy(c) for c in cs] for cs in self.critics]
         self.opt_a = [torch.optim.Adam(a.parameters(), lr=cfg.lr) for a in self.actors]
+        # Một bộ tối ưu chung cho cả hai critic của cùng một UAV
         self.opt_c = [torch.optim.Adam([p for c in cs for p in c.parameters()], lr=cfg.lr)
                       for cs in self.critics]
         self.buffer = ReplayBuffer(cfg.buffer_size, M, obs_dim, act_dim, seed)
         self.rng = np.random.default_rng(seed + 12345)
-        self.n_updates = 0
+        self.n_updates = 0          # đếm số lần cập nhật critic (dùng cho cập nhật trễ)
 
     # ----------------------------------------------------------- hành động
     @torch.no_grad()
     def act(self, obs, noise_std=0.0):
+        """Thực thi phi tập trung: actor m chỉ nhận quan sát cục bộ o_m.
+        Khi huấn luyện cộng nhiễu Gauss để khám phá, rồi cắt về [-1, 1]."""
         o = torch.as_tensor(obs, dtype=torch.float32, device=self.dev)
         a = torch.stack([self.actors[m](o[m]) for m in range(self.M)]).cpu().numpy()
         if noise_std > 0:
@@ -53,6 +59,7 @@ class MATD3:
         return np.clip(a, -1, 1)
 
     def random_action(self):
+        # Dùng trong giai đoạn khởi động (warmup) để làm đầy bộ nhớ phát lại
         return self.rng.uniform(-1, 1, (self.M, self.act_dim))
 
     def store(self, o, a, r, o2, d):
@@ -61,11 +68,13 @@ class MATD3:
     # ----------------------------------------------------------- cập nhật
     def update(self):
         cfg = self.cfg
+        # Chưa đủ dữ liệu thì chưa học
         if self.buffer.size < max(cfg.batch_size, cfg.warmup_steps):
             return {}
         o, a, r, o2, d = (torch.as_tensor(x, device=self.dev)
                           for x in self.buffer.sample(cfg.batch_size))
         B = o.shape[0]
+        # Ghép quan sát/hành động của mọi UAV thành vector chung cho critic
         jo, jo2, ja = o.reshape(B, -1), o2.reshape(B, -1), a.reshape(B, -1)
 
         # Hành động đích (có thể làm mượt) của mọi UAV
@@ -112,6 +121,7 @@ class MATD3:
 
     @torch.no_grad()
     def _soft(self, net, target):
+        """Cập nhật mềm: θ' ← τθ + (1-τ)θ', giúp giá trị đích thay đổi chậm, ổn định."""
         tau = self.cfg.tau
         for p, pt in zip(net.parameters(), target.parameters()):
             pt.mul_(1 - tau).add_(tau * p)
