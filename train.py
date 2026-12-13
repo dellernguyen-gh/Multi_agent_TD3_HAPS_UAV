@@ -1,4 +1,4 @@
-"""Huấn luyện MỘT thuật toán trên MỘT kịch bản.
+
 
 Ví dụ:
     python train.py --algo matd3 --scenario nominal --episodes 1000 --seed 0
