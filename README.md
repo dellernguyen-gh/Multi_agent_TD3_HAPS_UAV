@@ -1,1 +1,195 @@
-# Multi_agent_TD3_HAPS_UAV
+# Mô phỏng MATD3 cho điện toán biên trên không nhiều UAV có HAPS hỗ trợ
+
+Mã nguồn Python (PyTorch) tái hiện bài báo:
+
+> T.-H. Nguyen, H. T. Nguyen, V. N. Q. Bao, L. V. Nguyen, L. Park,
+> "Multi-agent TD3 for HAPS-assisted Multi-UAV aerial edge computing",
+> *ICT Express* 12(6) (2026) 1521–1526. doi: [10.1016/j.icte.2026.10.009](https://doi.org/10.1016/j.icte.2026.10.009)
+
+Đây là bản **tái hiện độc lập** dựa trên nội dung bài báo, không phải mã gốc của tác giả.
+Những chỗ bài báo không nêu rõ đều được ghi lại trong [PARAMETERS.md](PARAMETERS.md).
+
+---
+
+## 1. Bài toán được mô phỏng
+
+Một vùng 1000 m × 1000 m có **K = 20 thiết bị IoT** di chuyển chậm, **M = 3 UAV** làm máy chủ
+biên (bay ở 100 m) và **1 HAPS** (trạm trên tầng bình lưu, 20 km) ở trên tâm vùng. Mỗi giây
+(một *slot*), mỗi thiết bị sinh một nhiệm vụ (kích thước D, số chu kỳ/bit c, hạn chót T_max)
+và **chia nhiệm vụ làm ba phần chạy song song**: tự xử lý, gửi lên UAV gần nhất, gửi lên HAPS.
+
+Mục tiêu là giảm **chi phí hệ thống** mỗi slot (công thức 10 của bài báo):
+
+```
+J(t) = (1/K) Σ_k [ 1·T_k/2s  +  0.08·E_k/1J  +  2·1{T_k > T_max} ]
+        độ trễ        năng lượng thiết bị    phạt trễ hạn
+```
+
+Mỗi UAV là một **tác tử** học tăng cường. Ở mỗi slot nó chỉ nhìn quan sát cục bộ
+(vị trí, pin, tải, 8 thiết bị gần nhất – 37 số) và chọn **5 số** trong [-1, 1]:
+
+| Hành động | Ý nghĩa |
+|---|---|
+| δx, δy | dịch chuyển UAV (tối đa 25 m/s) |
+| u | tỉ lệ offload ρ của các thiết bị thuộc UAV |
+| h | tỉ lệ phần offload gửi tiếp lên HAPS η |
+| g | số mũ ưu tiên CPU: g > 1 dồn CPU cho nhiệm vụ gấp |
+
+Một **bản đồ quyết định** tất định đổi 5 số đó thành vị trí hợp lệ (trong vùng, cách nhau ≥ 30 m,
+đủ pin), tỉ lệ offload của từng thiết bị, và cách chia CPU/băng thông tại UAV và HAPS theo nhu cầu.
+Nhờ vậy kích thước hành động không phụ thuộc K.
+
+**MATD3** = MADDPG (critic tập trung, actor phi tập trung) + 3 cơ chế của TD3:
+hai critic lấy min, làm mượt hành động đích bằng nhiễu, cập nhật actor trễ (mỗi 2 bước).
+
+Các phương án so sánh: **MADDPG**, **MAPPO**, và 3 luật cố định **Fixed position**,
+**Greedy centroid**, **HAPS-heavy**.
+
+## 2. Cấu trúc thư mục
+
+```
+matd3_haps/
+  config.py        Tham số (Bảng 2) + cú pháp kịch bản ("hard:D=0.8", ...)
+  env.py           Môi trường: kênh truyền, độ trễ, năng lượng, bản đồ quyết định, phần thưởng
+  networks.py      Mạng actor (2×128) và critic (2×256)
+  buffer.py        Bộ nhớ phát lại
+  agents/matd3.py  MATD3 (tắt 3 cơ chế TD3 => MADDPG)
+  agents/mappo.py  MAPPO
+  agents/rules.py  3 luật cố định
+  runner.py        Vòng lặp huấn luyện, kiểm định, đánh giá
+train.py           Huấn luyện 1 thuật toán trên 1 kịch bản
+evaluate.py        Đánh giá mô hình hoặc luật trên một kịch bản bất kỳ
+run_experiments.py Chạy hàng loạt mọi thí nghiệm của bài báo, song song
+plot_results.py    Vẽ Hình 3, Hình 4, hình quỹ đạo và lập Bảng 3–6
+tests/test_env.py  Kiểm tra ràng buộc và kích thước mạng
+docs/ket_qua_mau/  Hình và bảng mẫu từ một lần chạy ngắn
+PARAMETERS.md      Toàn bộ tham số và các giả định
+```
+
+## 3. Cài đặt
+
+Cần Python ≥ 3.9. Không cần GPU (bài báo cũng huấn luyện trên 1 lõi CPU).
+
+```bash
+git clone https://github.com/dellernguyen-gh/Multi_agent_TD3_HAPS_UAV.git
+cd Multi_agent_TD3_HAPS_UAV
+python -m venv .venv
+# Windows:  .venv\Scripts\activate        macOS/Linux:  source .venv/bin/activate
+pip install -r requirements.txt
+python tests/test_env.py          # in ra "Tất cả kiểm tra đều đạt."
+```
+
+## 4. Chạy mô phỏng
+
+### 4.1. Thử nhanh một thuật toán (khoảng 5–10 phút)
+
+```bash
+python train.py --algo matd3 --scenario nominal --episodes 150
+```
+
+Mỗi 25 episode chương trình in chi phí kiểm định (`val_cost`); cuối cùng in kết quả trên
+các seed kiểm tra. Mỗi episode mất khoảng 2–3 giây.
+
+### 4.2. Chạy các thí nghiệm của bài báo rồi vẽ hình
+
+```bash
+# Bản nhanh (60 episode, 1 seed) cho nhóm so sánh chính – vài chục phút
+python run_experiments.py --exp main --preset quick --workers 4
+python plot_results.py
+```
+
+Hình và bảng nằm trong thư mục `figures/`. `--workers` là số tiến trình chạy song song
+(nên bằng số lõi CPU trừ 1).
+
+Các nhóm thí nghiệm (`--exp`):
+
+| Nhóm | Tương ứng trong bài báo | Ghi chú |
+|---|---|---|
+| `main` | Hình 3, Hình 4(c) với M=3, các con số so sánh chính | tải danh định và tải khó |
+| `sweep` | Hình 4(a), 4(b) | quét D và c từ tải khó |
+| `swarm` | Hình 4(c) với M=5, Bảng 6 | 5 UAV, 40 thiết bị, vùng 1291 m |
+| `devices` | Hình 4(d) | đánh giá mô hình K=20 với K=10, 30, 40 |
+| `channel` | Bảng 3 | LoS/NLoS, giao thoa, HAPS 3 MHz |
+| `ablation` | Bảng 4 | bỏ từng thành phần của MATD3 |
+| `etacap` | Bảng 5 | η_max = 0.6 và 1 |
+| `all` | tất cả | |
+
+Có thể đặt số episode và seed tuỳ ý thay cho preset:
+
+```bash
+python run_experiments.py --exp main channel devices --episodes 300 --seeds 3 --workers 6
+```
+
+**Chạy đúng như bài báo** (1000 episode, 5 seed, 3 seed cho ablation) rất tốn thời gian:
+một run 1000 episode mất khoảng 40–60 phút trên một lõi, và `--exp all --preset full` có
+hơn 150 run. Với máy 8 lõi, `main` mất khoảng 4–5 giờ, `all` mất vài ngày.
+
+```bash
+python run_experiments.py --exp all --preset full --workers 8
+python plot_results.py
+```
+
+Nếu bị ngắt giữa chừng, chạy lại đúng lệnh cũ: các run đã có `best.pt` sẽ được bỏ qua.
+
+### 4.3. Lệnh lẻ hữu ích
+
+```bash
+# Huấn luyện ở tải khó, hoặc với một điểm quét
+python train.py --algo matd3 --scenario hard --episodes 300
+python train.py --algo maddpg --scenario "hard:D=0.8" --episodes 300
+
+# Biến thể cắt bỏ (Bảng 4)
+python train.py --algo matd3 --agent twin_critics=false --tag matd3_no_twin
+python train.py --algo matd3 --env equal_split=true --tag matd3_equal_split
+
+# Đánh giá một mô hình đã huấn luyện trên kịch bản khác
+python evaluate.py --run runs/nominal/matd3/seed0 --scenario "nominal:channel=los"
+python evaluate.py --run runs/nominal/matd3/seed0 --scenario "nominal:K=40"
+python evaluate.py --rule centroid --scenario hard
+```
+
+**Cú pháp kịch bản**: `nominal` hoặc `hard`, có thể thêm `:khoá=giá_trị,...` để ghi đè bất kỳ
+tham số nào trong `EnvConfig` (ví dụ `nominal:M=5,K=40,L=1291`, `hard:c=1000`,
+`nominal:B_h=3e6`, `nominal:channel=interference`). `D` tính bằng Mbit.
+
+## 5. Đầu ra
+
+```
+runs/<kịch_bản>/<phương_pháp>/seed<k>/
+    config.json   toàn bộ tham số của run
+    metrics.csv   mỗi episode: reward, cost, latency, energy, violation, projections, thời gian
+    val.csv       chi phí kiểm định mỗi 25 episode
+    best.pt       actor tốt nhất trên tập kiểm định (dùng để đánh giá)
+results/<nhóm>.csv  kết quả kiểm tra của từng phương pháp, từng seed
+figures/
+    fig3_training.png    phần thưởng và chi phí theo episode
+    fig4_cost.png        chi phí theo D, c, số UAV, số thiết bị
+    fig5_trajectory.png  quỹ đạo UAV của MATD3 trong 1 episode
+    tables.md            bảng so sánh (có % chênh lệch và Welch t-test), Bảng 3–6
+```
+
+Ý nghĩa các cột: `cost` = J(t) trung bình mỗi slot (chỉ số chính, càng thấp càng tốt);
+`latency` = độ trễ trung bình (s); `energy` = năng lượng thiết bị (J); `violation` = tỉ lệ
+nhiệm vụ trễ hạn; `projections` = số lần phải sửa vị trí UAV mỗi slot.
+
+## 6. Kết quả mẫu
+
+Thư mục [docs/ket_qua_mau](docs/ket_qua_mau) chứa hình và bảng từ một lần chạy **ngắn**
+(150 episode, 2 seed cho nhóm chính; 100 episode, 1 seed cho nhóm quét), chỉ để minh hoạ đầu ra.
+Muốn có số liệu đưa vào báo cáo, hãy chạy lại với nhiều episode và seed hơn.
+
+Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 ≈ 0.183–0.188,
+MADDPG ≈ 0.194, MAPPO ≈ 0.262; MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG
+2.3–7.5% (khác biệt với MADDPG nằm trong dao động giữa các lần chạy).
+
+## 7. Gợi ý khi trình bày với giảng viên
+
+1. **Mô hình hệ thống**: giải thích ba phần của nhiệm vụ (cục bộ / UAV / HAPS) chạy song song,
+   nên độ trễ là max của ba phần còn năng lượng là tổng (`env.py`, các công thức 5–9).
+2. **Ý tưởng chính**: hành động 5 chiều mỗi UAV + bản đồ quyết định, thay vì hành động
+   tăng theo số thiết bị; nhờ đó mô hình huấn luyện với K = 20 vẫn dùng được cho K = 40 (Hình 4d).
+3. **Vì sao MATD3**: hai critic giảm ước lượng Q quá cao của MADDPG; off-policy dùng lại dữ liệu
+   nên hội tụ nhanh hơn MAPPO (Hình 3).
+4. **Kết quả**: dùng `figures/tables.md` cho phần trăm cải thiện và p-value; nhấn mạnh rằng
+   chênh lệch MATD3–MADDPG nhỏ (bài báo cũng thừa nhận nằm trong dao động).
+5. **Giới hạn của bản tái hiện**: nêu các giả định trong PARAMETERS.md và số episode/seed đã dùng.
