@@ -19,9 +19,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from ..buffer import ReplayBuffer
+from .replay_buffer import ReplayBuffer
 from ..config import AgentConfig
-from ..networks import Actor, Critic
+from .networks import Actor, Critic
 
 
 class MATD3:

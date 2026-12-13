@@ -8,10 +8,10 @@ Ví dụ:
 """
 import argparse
 
-from matd3_haps.agents.rules import RulePolicy
-from matd3_haps.config import make_env_config
-from matd3_haps.env import HapsUavEnv
-from matd3_haps.runner import evaluate, load_policy, test_seeds
+from haps_uav.algorithms import RulePolicy
+from haps_uav.config import make_env_config
+from haps_uav.environment import HapsUavEnv
+from haps_uav.training import evaluate, load_policy, test_seeds
 
 
 def main():

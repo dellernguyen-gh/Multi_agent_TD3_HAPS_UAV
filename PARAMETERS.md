@@ -1,6 +1,6 @@
 # Tham số mô phỏng và các giả định
 
-Tất cả tham số trong **Bảng 2** của bài báo được dùng nguyên vẹn (xem `matd3_haps/config.py`).
+Tất cả tham số trong **Bảng 2** của bài báo được dùng nguyên vẹn (xem `haps_uav/config/params.py`).
 Bảng dưới đây liệt kê những điểm bài báo **không nêu rõ**, cùng giá trị mà mã nguồn này chọn.
 Khi báo cáo, nên nói rõ đây là lựa chọn của người tái hiện, không phải của tác giả.
 
@@ -42,23 +42,23 @@ Kiểm tra chéo: với N_o = 8 quan sát có 5 + 4·8 = **37** đầu vào và 
 
 ## 2. Giả định của người tái hiện
 
-| # | Điểm bài báo không nêu | Lựa chọn trong mã | Vị trí |
+| # | Điểm bài báo không nêu | Lựa chọn trong mã | Vị trí (trong `haps_uav/`) |
 |---|---|---|---|
-| 1 | Vị trí ban đầu của UAV | Cách đều trên đường tròn bán kính 0.25·L quanh tâm | `env.reset` |
-| 2 | Mô hình di chuyển thiết bị | Vận tốc ngẫu nhiên ≤ 1.5 m/s, đổi hướng với xác suất 0.1 mỗi slot, phản xạ ở biên | `env._move_users` |
-| 3 | Thứ tự di chuyển và phục vụ trong một slot | UAV di chuyển trước, sau đó phục vụ thiết bị ở vị trí mới | `env.step` |
-| 4 | Cách sửa vi phạm khoảng cách an toàn | Đẩy đối xứng hai UAV ra xa nhau dọc đường nối, lặp tối đa 20 lần | `env._move_uavs` |
-| 5 | Cách đếm N_rep | Số UAV bị cắt ở biên + số cặp UAV vi phạm d_min | `env._move_uavs` |
-| 6 | Thiết bị gây giao thoa (biến thể giao thoa) | Các thiết bị đang gửi dữ liệu tới UAV khác | `env._rates` |
-| 7 | Khởi động (warm-up) MATD3/MADDPG | 1000 bước đầu dùng hành động ngẫu nhiên đều, sau đó mới cập nhật | `AgentConfig.warmup_steps` |
-| 8 | Số bước gradient mỗi bước môi trường | 1 | `AgentConfig.updates_per_step` |
-| 9 | Cờ kết thúc d | d = 1 ở slot cuối của episode | `runner.train` |
-| 10 | Nhiễu khám phá | Gaussian, giảm tuyến tính 0.3 → 0.03 theo episode | `runner.train` |
-| 11 | MAPPO: số minibatch, độ lệch chuẩn ban đầu, hệ số entropy, giá trị, cắt gradient | 4; ≈ 0.5; 0; 0.5; 0.5 | `AgentConfig` |
-| 12 | Hành vi luật Greedy centroid | Bay thẳng (tối đa V_max·Δt) về tâm các thiết bị gần UAV đó nhất | `agents/rules.py` |
-| 13 | Các điểm quét ở Hình 4(a), 4(b) | D ∈ {0.4, 0.8, 1.2} Mb; c ∈ {600, 800, 1000, 1200, 1400} | `run_experiments.py` |
-| 14 | Tải khi đánh giá theo K (Hình 4d) | Tải danh định, mô hình huấn luyện với K = 20 | `run_experiments.py` |
-| 15 | Chuẩn hoá quan sát D, T_max | Chia cho đầu trên của khoảng (1.2 Mb, 2.0 s), cả khi quét | `env._obs` |
+| 1 | Vị trí ban đầu của UAV | Cách đều trên đường tròn bán kính 0.25·L quanh tâm | `environment/mobility.py` |
+| 2 | Mô hình di chuyển thiết bị | Vận tốc ngẫu nhiên ≤ 1.5 m/s, đổi hướng với xác suất 0.1 mỗi slot, phản xạ ở biên | `environment/mobility.py` |
+| 3 | Thứ tự di chuyển và phục vụ trong một slot | UAV di chuyển trước, sau đó phục vụ thiết bị ở vị trí mới | `environment/env.py` |
+| 4 | Cách sửa vi phạm khoảng cách an toàn | Đẩy đối xứng hai UAV ra xa nhau dọc đường nối, lặp tối đa 20 lần | `environment/mobility.py` |
+| 5 | Cách đếm N_rep | Số UAV bị cắt ở biên + số cặp UAV vi phạm d_min | `environment/mobility.py` |
+| 6 | Thiết bị gây giao thoa (biến thể giao thoa) | Các thiết bị đang gửi dữ liệu tới UAV khác | `environment/channel.py` |
+| 7 | Khởi động (warm-up) MATD3/MADDPG | 1000 bước đầu dùng hành động ngẫu nhiên đều, sau đó mới cập nhật | `config/params.py` (`warmup_steps`) |
+| 8 | Số bước gradient mỗi bước môi trường | 1 | `config/params.py` (`updates_per_step`) |
+| 9 | Cờ kết thúc d | d = 1 ở slot cuối của episode | `training/trainer.py` |
+| 10 | Nhiễu khám phá | Gaussian, giảm tuyến tính 0.3 → 0.03 theo episode | `training/trainer.py` |
+| 11 | MAPPO: số minibatch, độ lệch chuẩn ban đầu, hệ số entropy, giá trị, cắt gradient | 4; ≈ 0.5; 0; 0.5; 0.5 | `config/params.py` |
+| 12 | Hành vi luật Greedy centroid | Bay thẳng (tối đa V_max·Δt) về tâm các thiết bị gần UAV đó nhất | `algorithms/rule_based.py` |
+| 13 | Các điểm quét ở Hình 4(a), 4(b) | D ∈ {0.4, 0.8, 1.2} Mb; c ∈ {600, 800, 1000, 1200, 1400} | `experiments/registry.py` |
+| 14 | Tải khi đánh giá theo K (Hình 4d) | Tải danh định, mô hình huấn luyện với K = 20 | `experiments/registry.py` |
+| 15 | Chuẩn hoá quan sát D, T_max | Chia cho đầu trên của khoảng (1.2 Mb, 2.0 s), cả khi quét | `environment/observation.py` |
 
 Bài báo cũng quét tốc độ học {3e-4, 1e-4, 5e-5, 2e-5} rồi mới chọn. Mã này dùng luôn
 tốc độ học đã chọn; muốn quét lại thì chạy `train.py --lr ...` với từng giá trị.

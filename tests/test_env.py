@@ -6,9 +6,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from matd3_haps.config import make_env_config  # noqa: E402
-from matd3_haps.env import HapsUavEnv  # noqa: E402
-from matd3_haps.networks import Actor  # noqa: E402
+from haps_uav.config import make_env_config  # noqa: E402
+from haps_uav.environment import HapsUavEnv  # noqa: E402
+from haps_uav.algorithms.networks import Actor  # noqa: E402
 
 
 def test_dimensions_match_paper():
@@ -25,7 +25,6 @@ def test_constraints_hold_for_random_actions():
         env.reset(1)
         rng = np.random.default_rng(0)
         for _ in range(cfg.T):
-            q_old = env.q.copy()
             _, r, done, info = env.step(rng.uniform(-1, 1, (env.M, 5)))
             assert np.all(env.q >= 0) and np.all(env.q <= cfg.L)            # (16)
             for i in range(env.M):                                          # (17)

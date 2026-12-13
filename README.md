@@ -47,23 +47,49 @@ Các phương án so sánh: **MADDPG**, **MAPPO**, và 3 luật cố định **F
 
 ## 2. Cấu trúc thư mục
 
+Code được gom theo tính năng. Mỗi thư mục con trong `haps_uav/` là một khối của bài toán:
+
 ```
-matd3_haps/
-  config.py        Tham số (Bảng 2) + cú pháp kịch bản ("hard:D=0.8", ...)
-  env.py           Môi trường: kênh truyền, độ trễ, năng lượng, bản đồ quyết định, phần thưởng
-  networks.py      Mạng actor (2×128) và critic (2×256)
-  buffer.py        Bộ nhớ phát lại
-  agents/matd3.py  MATD3 (tắt 3 cơ chế TD3 => MADDPG)
-  agents/mappo.py  MAPPO
-  agents/rules.py  3 luật cố định
-  runner.py        Vòng lặp huấn luyện, kiểm định, đánh giá
-train.py           Huấn luyện 1 thuật toán trên 1 kịch bản
-evaluate.py        Đánh giá mô hình hoặc luật trên một kịch bản bất kỳ
-run_experiments.py Chạy hàng loạt mọi thí nghiệm của bài báo, song song
-plot_results.py    Vẽ Hình 3, Hình 4, hình quỹ đạo và lập Bảng 3–6
-tests/test_env.py  Kiểm tra ràng buộc và kích thước mạng
-docs/ket_qua_mau/  Hình và bảng mẫu từ một lần chạy ngắn
-PARAMETERS.md      Toàn bộ tham số và các giả định
+haps_uav/
+├── config/                 CẤU HÌNH
+│   ├── params.py             toàn bộ tham số Bảng 2 (EnvConfig, AgentConfig)
+│   └── scenarios.py          cú pháp kịch bản "hard:D=0.8", "nominal:M=5,K=40,L=1291"
+├── environment/            MÔ HÌNH HỆ THỐNG (Mục 2 của bài báo)
+│   ├── env.py                lớp HapsUavEnv: điều phối 1 time slot (reset/step)
+│   ├── tasks.py              sinh nhiệm vụ D, c, T_max
+│   ├── mobility.py           di chuyển UAV (1),(15)–(18) và thiết bị
+│   ├── decision_map.py       bản đồ quyết định (21)–(26): offload, chia CPU/băng thông
+│   ├── channel.py            tốc độ truyền (3)–(4), biến thể LoS/NLoS và giao thoa
+│   ├── computation.py        độ trễ, năng lượng (5)–(9), chi phí J (10), phần thưởng (27)
+│   └── observation.py        quan sát cục bộ 37 chiều (19)
+├── algorithms/             THUẬT TOÁN (Mục 3)
+│   ├── matd3.py              MATD3; tắt 3 cơ chế TD3 => MADDPG
+│   ├── mappo.py              MAPPO
+│   ├── rule_based.py         3 luật cố định
+│   ├── networks.py           mạng actor (2×128) và critic (2×256)
+│   ├── replay_buffer.py      bộ nhớ phát lại
+│   └── factory.py            tạo agent theo tên
+├── training/               HUẤN LUYỆN VÀ ĐÁNH GIÁ
+│   ├── trainer.py            vòng lặp huấn luyện, kiểm định, lưu best.pt
+│   ├── evaluator.py          đánh giá không nhiễu, tải mô hình
+│   └── seeds.py              tách seed huấn luyện / kiểm định / kiểm tra
+├── experiments/            THÍ NGHIỆM (Mục 4)
+│   ├── registry.py           các kịch bản, điểm quét, biến thể cắt bỏ
+│   ├── planner.py            lập danh sách công việc
+│   └── jobs.py               công việc huấn luyện / đánh giá trong từng tiến trình
+└── visualization/          HÌNH VÀ BẢNG
+    ├── style.py              màu, marker, nhãn tiếng Việt
+    ├── data.py               đọc results/*.csv, Welch t-test
+    ├── figures.py            Hình 3, Hình 4, hình quỹ đạo
+    └── tables.py             bảng so sánh, Bảng 3–6
+
+train.py            Lệnh: huấn luyện 1 thuật toán trên 1 kịch bản
+evaluate.py         Lệnh: đánh giá mô hình hoặc luật trên kịch bản bất kỳ
+run_experiments.py  Lệnh: chạy hàng loạt mọi thí nghiệm, song song
+plot_results.py     Lệnh: vẽ hình và lập bảng
+tests/test_env.py   Kiểm tra ràng buộc và kích thước mạng
+docs/ket_qua_mau/   Hình và bảng mẫu từ một lần chạy ngắn
+PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
 
 ## 3. Cài đặt

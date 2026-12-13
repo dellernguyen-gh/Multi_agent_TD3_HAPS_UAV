@@ -1,4 +1,8 @@
-"""Vòng lặp huấn luyện và đánh giá dùng chung cho mọi thuật toán."""
+"""Vòng lặp huấn luyện chung cho MATD3, MADDPG và MAPPO.
+
+Mỗi episode: khám phá với nhiễu giảm dần, lưu chỉ số vào metrics.csv; mỗi
+`eval_every` episode chạy kiểm định không nhiễu và giữ checkpoint tốt nhất (best.pt).
+"""
 from __future__ import annotations
 
 import csv
@@ -10,69 +14,13 @@ import time
 import numpy as np
 import torch
 
-from .agents.mappo import MAPPO
-from .agents.matd3 import MATD3
-from .agents.rules import RulePolicy
-from .config import AgentConfig, algo_defaults, make_env_config
-from .env import HapsUavEnv
-
-LEARNED = ("matd3", "maddpg", "mappo")
-RULES = ("fixed", "centroid", "haps_heavy")
-
-# ---- Quy ước hạt giống (seed) để huấn luyện / kiểm định / kiểm tra tách biệt
-def train_env_seed(run_seed, episode):
-    return 1_000_000 * (run_seed + 1) + episode
-
-VAL_SEEDS = [10_000_000 + i for i in range(3)]                 # 3 seed kiểm định
+from ..algorithms import build_agent_config, make_agent
+from ..config import make_env_config
+from ..environment import HapsUavEnv
+from .evaluator import evaluate
+from .seeds import VAL_SEEDS, train_env_seed
 
 
-def test_seeds(n_seeds=3, n_episodes=5):                       # 3 seed x 5 episode
-    return [20_000_000 + 100 * i + j for i in range(n_seeds) for j in range(n_episodes)]
-
-
-# ---------------------------------------------------------------- tạo agent
-def make_agent(algo, env, agent_cfg: AgentConfig, seed=0):
-    if algo in ("matd3", "maddpg"):
-        return MATD3(env.M, env.obs_dim, env.act_dim, agent_cfg, seed)
-    if algo == "mappo":
-        return MAPPO(env.M, env.obs_dim, env.act_dim, agent_cfg, seed)
-    if algo in RULES:
-        return RulePolicy(algo, env)
-    raise ValueError(algo)
-
-
-def build_agent_config(algo, lr=None, **over):
-    kw = algo_defaults(algo) if algo in LEARNED else {"algo": algo}
-    if lr is not None:
-        kw["lr"] = lr
-    kw.update(over)
-    return AgentConfig(**kw)
-
-
-# ---------------------------------------------------------------- đánh giá
-def evaluate(policy, env_cfg, seeds):
-    """Chạy policy không nhiễu trên các seed; trả về trung bình các chỉ số mỗi slot."""
-    env = HapsUavEnv(env_cfg)
-    if isinstance(policy, RulePolicy):
-        policy.env = env
-    keys = ("cost", "latency", "energy", "violation", "projections", "fly_energy", "reward")
-    acc = {k: [] for k in keys}
-    for s in seeds:
-        o = env.reset(seed=s)
-        done = False
-        ep = {k: 0.0 for k in keys}
-        while not done:
-            a = policy.act(o, 0.0)
-            o, r, done, info = env.step(a)
-            for k in keys[:-1]:
-                ep[k] += info[k]
-            ep["reward"] += r
-        for k in keys:
-            acc[k].append(ep[k] / env_cfg.T if k != "reward" else ep[k])
-    return {k: float(np.mean(v)) for k, v in acc.items()}
-
-
-# ---------------------------------------------------------------- huấn luyện
 def train(algo, scenario="nominal", seed=0, episodes=1000, out_dir="runs/tmp",
           lr=None, env_over=None, agent_over=None, eval_every=25, verbose=True):
     """Huấn luyện một thuật toán học trên một kịch bản. Lưu:
@@ -149,20 +97,3 @@ def train(algo, scenario="nominal", seed=0, episodes=1000, out_dir="runs/tmp",
     mf.close()
     vf.close()
     return best
-
-
-def load_policy(run_dir, eval_scenario=None, which="best", env_over=None):
-    """Tải actor đã huấn luyện. eval_scenario có thể khác kịch bản huấn luyện
-    (ví dụ đánh giá trên biến thể kênh hoặc số thiết bị K khác)."""
-    with open(os.path.join(run_dir, "config.json")) as f:
-        cfg = json.load(f)
-    scen = eval_scenario or cfg["scenario"]
-    over = dict(cfg.get("env_over", {}))
-    over.update(env_over or {})
-    env_cfg = make_env_config(scen, **over)
-    env = HapsUavEnv(env_cfg)
-    agent_cfg = AgentConfig(**{k: tuple(v) if isinstance(v, list) else v
-                               for k, v in cfg["agent"].items()})
-    agent = make_agent(cfg["algo"], env, agent_cfg, cfg["seed"])
-    agent.load_state_dict(torch.load(os.path.join(run_dir, f"{which}.pt"), weights_only=False))
-    return agent, env_cfg

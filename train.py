@@ -12,8 +12,8 @@ Kết quả lưu ở runs/<kịch_bản>/<tag>/seed<seed>/ (metrics.csv, val.csv
 import argparse
 import os
 
-from matd3_haps.config import scenario_slug
-from matd3_haps.runner import evaluate, load_policy, test_seeds, train
+from haps_uav.config import scenario_slug
+from haps_uav.training import evaluate, load_policy, test_seeds, train
 
 
 def kv_list(items):

@@ -11,7 +11,7 @@ import torch
 import torch.nn as nn
 
 from ..config import AgentConfig
-from ..networks import mlp
+from .networks import mlp
 
 
 class GaussianActor(nn.Module):
