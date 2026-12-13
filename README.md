@@ -198,15 +198,3 @@ Xem đầy đủ trong [tables.md](docs/ket_qua_mau/tables.md) và các hình
 Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 ≈ 0.183–0.188,
 MADDPG ≈ 0.194, MAPPO ≈ 0.262; MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG
 2.3–7.5% (khác biệt với MADDPG nằm trong dao động giữa các lần chạy).
-
-## 7. Gợi ý khi trình bày với giảng viên
-
-1. **Mô hình hệ thống**: giải thích ba phần của nhiệm vụ (cục bộ / UAV / HAPS) chạy song song,
-   nên độ trễ là max của ba phần còn năng lượng là tổng (`env.py`, các công thức 5–9).
-2. **Ý tưởng chính**: hành động 5 chiều mỗi UAV + bản đồ quyết định, thay vì hành động
-   tăng theo số thiết bị; nhờ đó mô hình huấn luyện với K = 20 vẫn dùng được cho K = 40 (Hình 4d).
-3. **Vì sao MATD3**: hai critic giảm ước lượng Q quá cao của MADDPG; off-policy dùng lại dữ liệu
-   nên hội tụ nhanh hơn MAPPO (Hình 3).
-4. **Kết quả**: dùng `figures/tables.md` cho phần trăm cải thiện và p-value; nhấn mạnh rằng
-   chênh lệch MATD3–MADDPG nhỏ (bài báo cũng thừa nhận nằm trong dao động).
-5. **Giới hạn của bản tái hiện**: nêu các giả định trong PARAMETERS.md và số episode/seed đã dùng.
