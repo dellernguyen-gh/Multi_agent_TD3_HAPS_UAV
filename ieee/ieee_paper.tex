@@ -37,12 +37,15 @@
 
 \title{Tái hiện và phân tích thuật toán Multi-Agent TD3 cho điện toán biên trên không nhiều UAV có HAPS hỗ trợ}
 
-\author{Sinh viên: ..........................................,~
-Giảng viên hướng dẫn: ..........................................%
-\thanks{Bài viết tóm tắt báo cáo môn học về bài báo của T.-H. Nguyen và cộng sự,
+\author{Nguyễn Hải Sơn (MSSV: 068206002816)\\
+Giảng viên hướng dẫn: Võ Tấn Sang\\
+Môn học: Mô phỏng hệ thống truyền thông\\
+Viện Đào tạo Chất lượng cao, Trường Đại học Giao thông Vận tải TP.HCM (UTH)%
+\thanks{Nguyễn Hải Sơn, sinh viên Trường Đại học Giao thông Vận tải Thành phố Hồ Chí Minh (UTH). Giảng viên hướng dẫn: Võ Tấn Sang, Trường Đại học Giao thông Vận tải Thành phố Hồ Chí Minh.}%
+\thanks{Bài viết tóm tắt báo cáo môn Mô phỏng hệ thống truyền thông về bài báo của T.-H. Nguyen và cộng sự,
 \emph{ICT Express} 12(6):1521--1526, 2026.}}
 
-\markboth{Báo cáo môn học, 2026}{Tái hiện và phân tích MATD3 cho điện toán biên trên không}
+\markboth{Báo cáo môn Mô phỏng hệ thống truyền thông, 2026}{Tái hiện và phân tích MATD3 cho điện toán biên trên không}
 
 \maketitle
 
@@ -81,6 +84,14 @@ phần, hợp tác, trong đó mỗi UAV là một tác tử, và giải bằng 
 chính là hành động năm số cho mỗi UAV, độc lập với số thiết bị $K$, cùng một bản đồ quyết định xác
 định luôn thỏa ràng buộc dung lượng.
 
+\textit{Công trình liên quan.} Các khảo sát về mạng truy nhập trên không và mạng phi mặt đất~\cite{dao,azari,kurt}
+cho thấy HAPS bổ sung vùng phủ và năng lực tính toán cho UAV; truyền thông UAV và tối ưu quỹ đạo tiết
+kiệm năng lượng được phân tích trong~\cite{zeng16,zeng17}. Với điện toán biên trên không phân cấp HAPS--UAV,
+các nghiên cứu tối ưu hóa offload và tài nguyên bằng phương pháp lồi hoặc lặp~\cite{jia,lakew,nguyen6,truong};
+các nghiên cứu dùng học tăng cường sâu cho offload và quỹ đạo UAV gồm DRL đa tác tử~\cite{zhao}, điều khiển
+quỹ đạo động~\cite{wangtraj}, MAPPO cho tính toán phân cấp~\cite{kang} và bầy UAV~\cite{yu11}. Khác với các
+nghiên cứu trên, bài báo gốc dùng hành động có kích thước cố định cùng bản đồ quyết định xác định~\cite{goc}.
+
 Bài viết này tóm tắt báo cáo môn học về bài báo trên, với bốn đóng góp:
 \begin{itemize}
 \item Trình bày cô đọng nền tảng lý thuyết: mô hình MEC, gradient chính sách tất định, TD3, CTDE, PPO.
@@ -106,8 +117,8 @@ và phân tích mở rộng. Nguồn: tác giả tổng hợp từ~\cite{goc}.}
 \label{sec:background}
 \subsection{Mô hình tính toán và truyền thông}
 Bộ xử lý tần số $f$ xử lý $W$ chu kỳ trong $W/f$ giây. Công suất động của mạch CMOS tỉ lệ $f^3$, nên
-năng lượng cho $W$ chu kỳ là $\kappa Wf^2$. Tốc độ đường lên với công suất $p$, băng thông $b$,
-khoảng cách $d$, số mũ suy hao $\alpha$ và mật độ nhiễu $N_0$ theo Shannon là
+năng lượng cho $W$ chu kỳ là $\kappa Wf^2$~\cite{burd}. Tốc độ đường lên với công suất $p$, băng thông $b$,
+khoảng cách $d$, số mũ suy hao $\alpha$ và mật độ nhiễu $N_0$ theo Shannon~\cite{shannon} là
 $R=b\log_2(1+p\beta_0d^{-\alpha}/(N_0b))$. Ở môi trường đô thị, xác suất tầm nhìn thẳng phụ thuộc góc
 ngẩng theo mô hình Al-Hourani~\cite{hourani}.
 
@@ -119,24 +130,23 @@ phần chạy song song, độ trễ là phần chậm nhất còn năng lượn
 lớn hơn khoảng $10^4$--$4\cdot10^4$ lần, đổi lại CPU lớn hơn 4,4 lần. Đây là đánh đổi cốt lõi giữa hai tầng.
 
 \subsection{Học tăng cường liên tục}
-Với MDP $(\mathcal S,\mathcal A,P,r,\gamma)$, hàm giá trị hành động thỏa phương trình Bellman
+Với MDP $(\mathcal S,\mathcal A,P,r,\gamma)$, hàm giá trị hành động thỏa phương trình Bellman~\cite{bellman,puterman,sutton}
 $Q^\pi(s,a)=r+\gamma\E[Q^\pi(s',a')]$. Toán tử Bellman tối ưu là ánh xạ co hệ số $\gamma$ nên có điểm
 bất động duy nhất: $\|\mathcal TQ_1-\mathcal TQ_2\|_\infty\le\gamma\|Q_1-Q_2\|_\infty$ do
-$|\max f-\max g|\le\max|f-g|$, và theo định lý Banach phép lặp hội tụ. Mọi mục tiêu dạng
+$|\max f-\max g|\le\max|f-g|$, và theo định lý Banach phép lặp hội tụ; đây cũng là cơ sở của Q-learning~\cite{watkins} và DQN~\cite{dqn}. Mọi mục tiêu dạng
 $y=r+\gamma Q'(s',a')$, kể cả mục tiêu của MATD3, đều là một bước lặp xấp xỉ của toán tử này. Trong bài
-toán nhiều UAV, mỗi tác tử chỉ thấy quan sát cục bộ $o_m$ và mọi tác tử nhận chung một phần thưởng, tạo
-thành một Dec-POMDP. Với hành động liên tục, định lý gradient chính sách tất định~\cite{dpg} cho
+toán nhiều UAV, mỗi tác tử chỉ thấy quan sát cục bộ $o_m$ và mọi tác tử nhận chung một phần thưởng, tạo thành một Dec-POMDP~\cite{bernstein}. Với hành động liên tục, định lý gradient chính sách tất định~\cite{dpg} cho
 \begin{equation}
 \nabla_\theta J=\E_{s}\big[\nabla_\theta\mu_\theta(s)\nabla_aQ(s,a)|_{a=\mu_\theta(s)}\big],
 \end{equation}
 trong đó phần đạo hàm qua sự thay đổi phân bố trạng thái được hấp thụ khi lấy kỳ vọng theo phân bố
-chiết khấu. Trực quan, actor dịch hành động theo hướng critic cho biết $Q$ tăng nhanh nhất; trong mã nguồn
+chiết khấu; đây là dạng tất định của phương pháp actor--critic~\cite{konda}. Trực quan, actor dịch hành động theo hướng critic cho biết $Q$ tăng nhanh nhất; trong mã nguồn
 điều này thực hiện bằng cực tiểu $-Q_\phi(s,\mu_\theta(s))$ và lan truyền ngược qua critic. Định lý này
 là nền tảng của DDPG~\cite{ddpg}: actor $\mu_\theta$, critic $Q_\phi$, bộ nhớ phát lại, mạng đích cập
 nhật mềm $\theta'\leftarrow\tau\theta+(1-\tau)\theta'$ và nhiễu khám phá.
 
 \subsection{TD3 và MATD3}
-Critic có nhiễu bị ước lượng quá cao vì actor chọn có hệ thống những chỗ sai số dương. TD3~\cite{td3}
+Critic có nhiễu bị ước lượng quá cao vì actor chọn có hệ thống những chỗ sai số dương~\cite{thrun,doubleq}. TD3~\cite{td3}
 dùng ba cơ chế (Hình~\ref{fig:td3}): lấy min của hai critic đích, cộng nhiễu cắt vào hành động đích,
 và cập nhật actor trễ $n_d$ bước. Trong bài toán đa tác tử, học độc lập làm môi trường không dừng; CTDE
 cho critic của mỗi tác tử thấy quan sát và hành động của mọi tác tử, $Q_m(\mathbf o,\mathbf a)$, còn
@@ -362,7 +372,7 @@ HAPS (1 thiết bị, 8 MHz) & 0 m & 32,4 & 180\\
 \end{tabular}}
 \end{table}
 
-\begin{proposition}[Chia tối ưu, mới]
+\begin{proposition}[Chia tối ưu, mới; xem~\cite{boyd,wangpartial}]
 \label{p:split}
 Với tài nguyên cố định, gọi $a_i$ là thời gian xử lý toàn bộ nhiệm vụ ở nơi $i$. Nghiệm của
 $\min_{x\in\Delta}\max_ix_ia_i$ là $x_i^*=a_i^{-1}/\sum_ja_j^{-1}$, $T^*=1/\sum_ja_j^{-1}$.
@@ -416,7 +426,7 @@ $\bar T\ge Dc/(f^{\mathrm{loc}}+(MF_m+F_h)/K)=1{,}68/3{,}55\approx0{,}473$~s, n�
 \end{proposition}
 \begin{proof}
 Thiết bị $k$ có tổng CPU $\phi_k$ nên $T_k\ge Dc/\phi_k$. Trung bình $\phi_k\le f^{\mathrm{loc}}+(MF_m+F_h)/K$
-theo Mệnh đề~\ref{p:feas}; áp dụng Jensen cho hàm lồi $1/\phi$.
+theo Mệnh đề~\ref{p:feas}; áp dụng bất đẳng thức Jensen~\cite{jensen} cho hàm lồi $1/\phi$.
 \end{proof}
 Như vậy chỉ riêng tính toán đã chiếm 0,473~s trong hạn chót 0,6~s, chỉ còn 0,127~s cho truyền dẫn,
 giải thích vì sao mọi phương pháp có chi phí trên 1,6 ở tải khó. Muốn mọi nhiệm vụ kịp hạn, tại chỗ chỉ xử
@@ -435,7 +445,7 @@ tính theo $M$.
 \section{Mô phỏng tái hiện}
 \label{sec:sim}
 \subsection{Thiết lập}
-Mã nguồn PyTorch~\cite{pytorch} cài đặt đầy đủ môi trường (Hình~\ref{fig:slot}), MATD3, MADDPG (MATD3 tắt ba cơ chế),
+Mã nguồn PyTorch~\cite{pytorch} (bộ tối ưu Adam~\cite{adam}) cài đặt đầy đủ môi trường (Hình~\ref{fig:slot}), MATD3, MADDPG (MATD3 tắt ba cơ chế),
 MAPPO và ba luật cố định của bài báo~\cite{goc} (Fixed position, Greedy centroid, HAPS-heavy). Tham số lấy nguyên
 Bảng~2 của bài báo: $M=3$, $K=20$, $L=1000$~m, $H_u=100$~m, $H_h=20$~km, $f^{\mathrm{loc}}=0{,}6$,
 $F_m=8$, $F_h=35$~GHz, $B_m=3$, $B_h=8$~MHz, $D\in[0{,}25;1{,}2]$~Mb, $c\in[600;1400]$,

@@ -17,6 +17,7 @@
 % ---------- Trình bày ----------
 \usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
 \usepackage{graphicx}
+\usepackage{eso-pic}
 \usepackage{booktabs,multirow,array}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{float}
@@ -82,23 +83,32 @@
 
 % =========================== TRANG BÌA ===============================
 \begin{titlepage}
+% Khung bìa (hoa văn bốn góc, viền kép, dải năm) đặt làm nền của riêng trang này
+\AddToShipoutPictureBG*{\AtPageLowerLeft{\includegraphics[width=\paperwidth,height=\paperheight]{khung_bia.png}}}
 \centering
-{\large\bfseries TRƯỜNG ĐẠI HỌC ...........................................}\\[2pt]
-{\large KHOA ...........................................}\\[3cm]
-{\Large\bfseries BÁO CÁO MÔN HỌC}\\[1.2cm]
-{\LARGE\bfseries THUẬT TOÁN MULTI-AGENT TD3 CHO ĐIỆN TOÁN BIÊN\\[4pt]
-TRÊN KHÔNG NHIỀU UAV CÓ HAPS HỖ TRỢ}\\[0.8cm]
-{\large Cơ sở lý thuyết, mô hình hệ thống, chứng minh toán học\\
-và mô phỏng tái hiện}\\[2.5cm]
+\vspace*{-0.6cm}
+{\large\bfseries BỘ XÂY DỰNG}\\[8pt]
+{\large\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP.HCM}\\[8pt]
+{\large\bfseries VIỆN ĐÀO TẠO CHẤT LƯỢNG CAO}\\[1.4cm]
+\includegraphics[width=0.78\linewidth]{logo_uth.png}\\[1.1cm]
+{\Large\bfseries BÁO CÁO MÔN HỌC}\\[6pt]
+{\large\bfseries MÔ PHỎNG HỆ THỐNG TRUYỀN THÔNG}\\[1.2cm]
+\begin{flushleft}
+\hspace*{0.6cm}{\large\bfseries\underline{Tên đề tài:}}
+\end{flushleft}
+\vspace{0.3cm}
+{\Large\bfseries THUẬT TOÁN MULTI-AGENT TD3\\[4pt]
+CHO ĐIỆN TOÁN BIÊN TRÊN KHÔNG\\[4pt]
+NHIỀU UAV CÓ HAPS HỖ TRỢ}\\[0.5cm]
+{\normalsize\itshape Cơ sở lý thuyết, mô hình hệ thống, chứng minh toán học và mô phỏng tái hiện}\\[1.6cm]
 \begin{tabular}{ll}
+Sinh viên thực hiện: & \textbf{Nguyễn Hải Sơn}\\[3pt]
+Mã số sinh viên: & \textbf{068206002816}\\[3pt]
+Giảng viên hướng dẫn: & \textbf{Võ Tấn Sang}\\[8pt]
 Bài báo nghiên cứu: & T.-H. Nguyen, H. T. Nguyen, V. N. Q. Bao,\\
- & L. V. Nguyen, L. Park, \emph{ICT Express} 12(6), 2026\\[6pt]
-Sinh viên thực hiện: & ...........................................\\
-Mã số sinh viên: & ...........................................\\
-Giảng viên hướng dẫn: & ...........................................\\
+ & L. V. Nguyen, L. Park, \emph{ICT Express} 12(6), 2026\\
 \end{tabular}
 \vfill
-{\large Năm 2026}
 \end{titlepage}
 
 \pagenumbering{roman}
