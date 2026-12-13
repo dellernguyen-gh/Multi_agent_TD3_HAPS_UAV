@@ -90,7 +90,7 @@ def fig3(runs, df, out):
                 axes[1].axhline(mu, color=COLOR[r], lw=1.5, ls="--", label=f"{LABEL[r]} (luật)")
     axes[0].set(title="(a) Phần thưởng mỗi episode", xlabel="Episode", ylabel="Tổng phần thưởng")
     axes[1].set(title="(b) Chi phí hệ thống J (TB mỗi slot)", xlabel="Episode", ylabel="Chi phí J")
-    axes[1].legend(fontsize=8, loc="upper right")
+    axes[1].legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
     fig.suptitle("Hình 3. Quá trình huấn luyện (tải danh định, M = 3, K = 20; TB trượt 20 episode)", fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig3_training.png"))

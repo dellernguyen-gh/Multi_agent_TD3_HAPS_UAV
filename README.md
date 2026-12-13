@@ -178,6 +178,23 @@ Thư mục [docs/ket_qua_mau](docs/ket_qua_mau) chứa hình và bảng từ m�
 (150 episode, 2 seed cho nhóm chính; 100 episode, 1 seed cho nhóm quét), chỉ để minh hoạ đầu ra.
 Muốn có số liệu đưa vào báo cáo, hãy chạy lại với nhiều episode và seed hơn.
 
+| Chi phí J (thấp hơn là tốt hơn) | Tải danh định | Tải khó |
+|---|---|---|
+| MATD3 | 0.188 ± 0.004 | 1.691 ± 0.009 |
+| MADDPG | 0.197 ± 0.005 | 1.838 ± 0.048 |
+| MAPPO | 0.307 ± 0.041 | 2.092 ± 0.099 |
+| Fixed position | 0.324 | 2.453 |
+| Greedy centroid | 0.295 | 2.424 |
+| HAPS-heavy | 0.307 | 2.402 |
+
+Xem đầy đủ trong [tables.md](docs/ket_qua_mau/tables.md) và các hình
+[fig3](docs/ket_qua_mau/fig3_training.png), [fig4](docs/ket_qua_mau/fig4_cost.png),
+[fig5](docs/ket_qua_mau/fig5_trajectory.png). MAPPO ở đây cao hơn bài báo vì chỉ huấn luyện
+150 episode (bài báo: 1000), trong khi MAPPO hội tụ chậm.
+
+![Hình 3](docs/ket_qua_mau/fig3_training.png)
+![Hình 4](docs/ket_qua_mau/fig4_cost.png)
+
 Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 ≈ 0.183–0.188,
 MADDPG ≈ 0.194, MAPPO ≈ 0.262; MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG
 2.3–7.5% (khác biệt với MADDPG nằm trong dao động giữa các lần chạy).
