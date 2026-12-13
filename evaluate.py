@@ -1,0 +1,38 @@
+"""Đánh giá một mô hình đã huấn luyện hoặc một phương án luật cố định.
+
+Ví dụ:
+    python evaluate.py --run runs/nominal/matd3/seed0
+    python evaluate.py --run runs/nominal/matd3/seed0 --scenario "nominal:channel=los"
+    python evaluate.py --run runs/nominal/matd3/seed0 --scenario "nominal:K=40"
+    python evaluate.py --rule centroid --scenario hard
+"""
+import argparse
+
+from matd3_haps.agents.rules import RulePolicy
+from matd3_haps.config import make_env_config
+from matd3_haps.env import HapsUavEnv
+from matd3_haps.runner import evaluate, load_policy, test_seeds
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--run", help="thư mục run đã huấn luyện")
+    g.add_argument("--rule", choices=list(RulePolicy.PARAMS))
+    p.add_argument("--scenario", default=None, help="kịch bản đánh giá (mặc định = kịch bản huấn luyện)")
+    p.add_argument("--which", default="best", choices=["best", "final"])
+    a = p.parse_args()
+
+    if a.run:
+        pol, env_cfg = load_policy(a.run, a.scenario, a.which)
+    else:
+        env_cfg = make_env_config(a.scenario or "nominal")
+        pol = RulePolicy(a.rule, HapsUavEnv(env_cfg))
+    res = evaluate(pol, env_cfg, test_seeds())
+    print(f"Kịch bản: {a.scenario or '(như lúc huấn luyện)'}")
+    for k, v in res.items():
+        print(f"  {k:12s}: {v:.4f}")
+
+
+if __name__ == "__main__":
+    main()
