@@ -13,7 +13,7 @@ import os
 from ..algorithms import RulePolicy
 from ..config import make_env_config
 from ..environment import HapsUavEnv
-from ..training import evaluate, load_policy, test_seeds
+from ..training import evaluate, is_trained, load_policy, test_seeds
 
 # Mỗi phép quét: tên -> (khóa trong EnvConfig, các giá trị, hệ số đổi đơn vị để vẽ, nhãn trục)
 SWEEPS = {
@@ -37,7 +37,7 @@ def sensitivity_jobs(runs_root, sweeps=None, methods=None, n_eps=2):
                     jobs.append({"sweep": name, "key": key, "value": v, "method": m, "run": None, "n_eps": n_eps})
                 else:
                     for d in sorted(glob.glob(os.path.join(runs_root, "nominal", m, "seed*"))):
-                        if os.path.exists(os.path.join(d, "best.pt")):
+                        if is_trained(d):
                             jobs.append({"sweep": name, "key": key, "value": v, "method": m, "run": d, "n_eps": n_eps})
     return jobs
 

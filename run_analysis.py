@@ -47,7 +47,10 @@ def main():
     # 2) Phân rã chi phí từ kết quả nhóm main
     df = load_results(a.results)
     if not df.empty and "latency" in df:
-        dec = cost_decomposition(df[df.eval_scenario.isin(["nominal", "hard"])])
+        # Bỏ dòng trùng: nhóm ablation/etacap đánh giá lại đúng các run MATD3 của nhóm main
+        sub = df[df.eval_scenario.isin(["nominal", "hard"])].drop_duplicates(
+            subset=["train_scenario", "eval_scenario", "method", "seed"])
+        dec = cost_decomposition(sub)
         dec.to_csv(os.path.join(a.results, "analysis_decomposition.csv"), index=False)
         print("Đã vẽ", plot_decomposition(dec, a.out))
 

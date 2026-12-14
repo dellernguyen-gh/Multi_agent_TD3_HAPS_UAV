@@ -35,6 +35,16 @@ def evaluate(policy, env_cfg, seeds):
     return {k: float(np.mean(v)) for k, v in acc.items()}
 
 
+def is_trained(run_dir):
+    """Run đã huấn luyện đủ số episode chưa.
+
+    best.pt được lưu ngay trong lúc huấn luyện nên run bị ngắt giữa chừng cũng có;
+    chỉ final.pt (ghi ở cuối hàm train) mới cho biết run đã chạy xong. Khi đánh giá
+    vẫn tải best.pt như bài báo."""
+    return (os.path.exists(os.path.join(run_dir, "final.pt"))
+            and os.path.exists(os.path.join(run_dir, "best.pt")))
+
+
 def load_policy(run_dir, eval_scenario=None, which="best", env_over=None):
     """Tải actor đã huấn luyện từ run_dir. eval_scenario có thể khác kịch bản huấn luyện
     (ví dụ biến thể kênh hoặc số thiết bị K khác). Trả về (policy, env_cfg)."""

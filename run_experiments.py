@@ -19,7 +19,7 @@ Ví dụ:
   python run_experiments.py --exp all --preset full --workers 8
   python run_experiments.py --exp main --episodes 300 --seeds 3 --workers 6
 Sau đó vẽ hình:  python plot_results.py
-Những run đã có best.pt sẽ được bỏ qua (chạy tiếp được nếu bị ngắt); dùng --force để chạy lại.
+Những run đã có final.pt sẽ được bỏ qua (chạy tiếp được nếu bị ngắt); dùng --force để chạy lại.
 """
 from __future__ import annotations
 

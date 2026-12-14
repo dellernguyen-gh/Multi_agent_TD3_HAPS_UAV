@@ -13,7 +13,7 @@ import pandas as pd
 from ..algorithms import RulePolicy
 from ..config import make_env_config
 from ..environment import HapsUavEnv
-from ..training import load_policy, test_seeds
+from ..training import is_trained, load_policy, test_seeds
 
 
 def cost_decomposition(df: pd.DataFrame, cfg=None) -> pd.DataFrame:
@@ -62,7 +62,7 @@ def behaviour_summary(runs_root, scenarios=("nominal", "hard"), n_eps=2):
         cfg = make_env_config(scen)
         methods = {}
         d = os.path.join(runs_root, scen, "matd3", "seed0")
-        if os.path.exists(os.path.join(d, "best.pt")):
+        if is_trained(d):
             methods["matd3"] = load_policy(d)[0]
         for r in RulePolicy.PARAMS:
             methods[r] = RulePolicy(r, HapsUavEnv(cfg))

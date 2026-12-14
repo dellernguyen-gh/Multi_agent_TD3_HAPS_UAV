@@ -117,9 +117,9 @@ def fig4(df, out):
 # ------------------------------------------------------------------ Hình 5
 def fig5(runs, out):
     from ..environment import HapsUavEnv
-    from ..training import load_policy, test_seeds
+    from ..training import is_trained, load_policy, test_seeds
     d = os.path.join(runs, "nominal", "matd3", "seed0")
-    if not os.path.exists(os.path.join(d, "best.pt")):
+    if not is_trained(d):
         return False
     pol, cfg = load_policy(d)
     env = HapsUavEnv(cfg)

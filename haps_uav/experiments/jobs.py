@@ -7,10 +7,13 @@ import time
 from .registry import RULES
 
 def job_train(spec):
-    """Huấn luyện một run; bỏ qua nếu đã có best.pt (cho phép chạy tiếp khi bị ngắt)."""
+    """Huấn luyện một run; bỏ qua nếu đã có final.pt (cho phép chạy tiếp khi bị ngắt).
+
+    best.pt được lưu ngay trong lúc huấn luyện, nên run bị ngắt giữa chừng cũng có best.pt;
+    chỉ final.pt mới cho biết run đã huấn luyện đủ số episode."""
     from ..training import train
     d = spec["dir"]
-    if os.path.exists(os.path.join(d, "best.pt")) and not spec["force"]:
+    if os.path.exists(os.path.join(d, "final.pt")) and not spec["force"]:
         return f"bỏ qua (đã có): {d}"
     t = time.time()
     train(spec["algo"], spec["scenario"], spec["seed"], spec["episodes"], d,
@@ -24,7 +27,7 @@ def job_eval(spec):
     from ..algorithms import RulePolicy
     from ..config import make_env_config
     from ..environment import HapsUavEnv
-    from ..training import evaluate, load_policy, test_seeds
+    from ..training import evaluate, is_trained, load_policy, test_seeds
     import torch
     torch.set_num_threads(1)          # mỗi tiến trình 1 luồng, tránh tranh chấp CPU
     rows = []
@@ -38,7 +41,7 @@ def job_eval(spec):
             seeds = [s for s in test_seeds(3, spec["test_eps"]) if (s // 100) % 100 == i]
             rows.append({**base, "seed": i, **evaluate(pol, env_cfg, seeds)})
     else:
-        if not os.path.exists(os.path.join(spec["dir"], "best.pt")):
+        if not is_trained(spec["dir"]):       # bỏ qua run chưa huấn luyện xong
             return []
         pol, env_cfg = load_policy(spec["dir"], spec["eval_scenario"])
         res = evaluate(pol, env_cfg, test_seeds(3, spec["test_eps"]))

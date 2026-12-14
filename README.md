@@ -164,7 +164,9 @@ python run_experiments.py --exp all --preset full --workers 8
 python plot_results.py
 ```
 
-Nếu bị ngắt giữa chừng, chạy lại đúng lệnh cũ: các run đã có `best.pt` sẽ được bỏ qua.
+Nếu bị ngắt giữa chừng, chạy lại đúng lệnh cũ: các run đã có `final.pt` (đã huấn luyện đủ
+số episode) sẽ được bỏ qua; run dở dang (chỉ có `best.pt`) được huấn luyện lại từ đầu và
+không được đưa vào đánh giá.
 
 ### 4.3. Lệnh lẻ hữu ích
 
