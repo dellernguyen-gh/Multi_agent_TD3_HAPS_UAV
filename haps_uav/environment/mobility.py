@@ -33,7 +33,11 @@ def move_uavs(q_old, energy, dx, dy, cfg: EnvConfig, rng):
     max_dist = energy / cfg.rho_fly
     scale = np.where(dist > max_dist, max_dist / np.maximum(dist, 1e-12), 1.0)
     q_new = q_old + disp * scale[:, None]
-    # Đếm số cặp vi phạm d_min, rồi sửa: đẩy đối xứng hai UAV ra xa nhau
+    # Đếm số cặp vi phạm d_min, rồi sửa: đẩy đối xứng hai UAV ra xa nhau.
+    # UAV đã hết pin không thể bay nên đứng yên; UAV còn lại tự né toàn bộ khoảng thiếu.
+    # (Với tham số Bảng 2, một episode tốn tối đa ϱ·V_max·T = 40 kJ < 250 kJ nên trường
+    # hợp hết pin không xảy ra; xử lý này chỉ để mô hình nhất quán khi đổi tham số.)
+    stuck = max_dist <= 1e-9
     viol = sum(np.linalg.norm(q_new[i] - q_new[j]) < cfg.d_min
                for i in range(M) for j in range(i + 1, M))
     for _ in range(20):
@@ -43,12 +47,19 @@ def move_uavs(q_old, energy, dx, dy, cfg: EnvConfig, rng):
                 diff = q_new[i] - q_new[j]
                 d = np.linalg.norm(diff)
                 if d < cfg.d_min - 1e-6:
+                    if stuck[i] and stuck[j]:
+                        continue                  # cả hai hết pin: không thể sửa
                     ok = False
                     u = diff / d if d > 1e-9 else rng.normal(size=2)
                     u = u / np.linalg.norm(u)
                     shift = (cfg.d_min - d) / 2 + 1e-3
-                    q_new[i] += u * shift
-                    q_new[j] -= u * shift
+                    if stuck[i]:
+                        q_new[j] -= u * (2 * shift)
+                    elif stuck[j]:
+                        q_new[i] += u * (2 * shift)
+                    else:                          # trường hợp thường: như trước, mỗi bên một nửa
+                        q_new[i] += u * shift
+                        q_new[j] -= u * shift
         q_new = np.clip(q_new, 0.0, cfg.L)
         if ok:
             break

@@ -29,7 +29,11 @@ def main():
         env_cfg = make_env_config(a.scenario or "nominal")
         pol = RulePolicy(a.rule, HapsUavEnv(env_cfg))
     res = evaluate(pol, env_cfg, test_seeds())
-    print(f"Kịch bản: {a.scenario or '(như lúc huấn luyện)'}")
+    if a.scenario:
+        shown = a.scenario
+    else:
+        shown = "(như lúc huấn luyện)" if a.run else "nominal"
+    print(f"Kịch bản: {shown}")
     for k, v in res.items():
         print(f"  {k:12s}: {v:.4f}")
 

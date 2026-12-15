@@ -60,14 +60,28 @@ def main():
     print(f"Thí nghiệm: {exps} | {a.episodes} episode | {a.seeds} seed | {len(trains)} run huấn luyện, "
           f"{len(evals)} lượt đánh giá | {a.workers} tiến trình")
     t0 = time.time()
+    failed = []          # một run lỗi không làm dừng các run khác; liệt kê lại ở cuối
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        futs = [ex.submit(job_train, t) for t in trains]
+        futs = {ex.submit(job_train, t): t for t in trains}
         for i, f in enumerate(as_completed(futs), 1):
-            print(f"[huấn luyện {i}/{len(futs)}] {f.result()}  ({(time.time() - t0) / 60:.1f} phút)", flush=True)
+            try:
+                msg = f.result()
+            except Exception as err:  # noqa: BLE001 – ghi lại rồi chạy tiếp
+                msg = f"LỖI {futs[f]['dir']}: {type(err).__name__}: {err}"
+                failed.append(msg)
+            print(f"[huấn luyện {i}/{len(futs)}] {msg}  ({(time.time() - t0) / 60:.1f} phút)", flush=True)
+        # Run huấn luyện lỗi không có final.pt nên job_eval tự bỏ qua
         rows = []
-        futs = [ex.submit(job_eval, e) for e in evals]
+        futs = {ex.submit(job_eval, e): e for e in evals}
         for f in as_completed(futs):
-            rows += f.result()
+            try:
+                rows += f.result()
+            except Exception as err:  # noqa: BLE001
+                e = futs[f]
+                msg = (f"LỖI đánh giá {e['method']} @ {e['eval_scenario']} "
+                       f"(seed {e.get('seed', '-')}): {type(err).__name__}: {err}")
+                failed.append(msg)
+                print(msg, flush=True)
     os.makedirs(a.results, exist_ok=True)
     for exp in exps:
         sub = [r for r in rows if r["experiment"] == exp]
@@ -80,6 +94,11 @@ def main():
             w.writerows(sorted(sub, key=lambda r: (r["eval_scenario"], r["method"], r["seed"])))
         print(f"Đã ghi {path} ({len(sub)} dòng)")
     print(f"Tổng thời gian: {(time.time() - t0) / 60:.1f} phút. Tiếp theo: python plot_results.py")
+    if failed:
+        print(f"\n{len(failed)} công việc bị lỗi (chạy lại đúng lệnh này để thử lại):")
+        for msg in failed:
+            print("  " + msg)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

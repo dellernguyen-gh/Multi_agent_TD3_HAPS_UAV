@@ -38,7 +38,10 @@ def tables(df, runs, out):
                 row += [f"{mu:.3f} ± {sd:.3f}", diff, "" if np.isnan(p) else f"{p:.3f}"]
             lines.append("| " + " | ".join(row) + " |")
         lines += ["", "Chênh lệch = (J_phương_pháp − J_MATD3) / J_phương_pháp. "
-                  "p < 0.05 nghĩa là khác biệt có ý nghĩa thống kê (cần ≥ 2 seed).", ""]
+                  "p < 0.05 nghĩa là khác biệt có ý nghĩa thống kê (cần ≥ 2 seed).",
+                  "Lưu ý: với MATD3/MADDPG/MAPPO, ± là độ lệch chuẩn qua các seed huấn luyện; "
+                  "với luật cố định (không huấn luyện), ± là độ lệch chuẩn qua 3 seed kiểm tra, "
+                  "nên hai loại ± không so sánh trực tiếp với nhau.", ""]
 
         # --- Bảng 3: biến thể kênh
         ch = [("LoS/NLoS", "nominal:channel=los"), ("Giao thoa", "nominal:channel=interference"),

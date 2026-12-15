@@ -13,7 +13,7 @@ def kv_list(items):
             out[k] = v.lower() == "true"
         else:
             try:
-                out[k] = int(v) if v.isdigit() else float(v)
+                out[k] = int(v) if v.lstrip("+-").isdigit() else float(v)   # "-1" -> int
             except ValueError:
                 out[k] = v
     return out
