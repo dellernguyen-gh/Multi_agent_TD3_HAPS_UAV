@@ -47,54 +47,60 @@ Các phương án so sánh: **MADDPG**, **MAPPO**, và 3 luật cố định **F
 
 ## 2. Cấu trúc thư mục
 
-Code được gom theo tính năng. Mỗi thư mục con trong `haps_uav/` là một khối của bài toán:
+Toàn bộ mã nguồn nằm trong thư mục `code/`, gom theo tính năng. Mỗi thư mục con trong
+`code/haps_uav/` là một khối của bài toán. Mọi lệnh ở mục 3–4 chạy **từ bên trong `code/`**.
 
 ```
-haps_uav/
-├── config/                 CẤU HÌNH
-│   ├── params.py             toàn bộ tham số Bảng 2 (EnvConfig, AgentConfig)
-│   └── scenarios.py          cú pháp kịch bản "hard:D=0.8", "nominal:M=5,K=40,L=1291"
-├── environment/            MÔ HÌNH HỆ THỐNG (Mục 2 của bài báo)
-│   ├── env.py                lớp HapsUavEnv: điều phối 1 time slot (reset/step)
-│   ├── tasks.py              sinh nhiệm vụ D, c, T_max
-│   ├── mobility.py           di chuyển UAV (1),(15)–(18) và thiết bị
-│   ├── decision_map.py       bản đồ quyết định (21)–(26): offload, chia CPU/băng thông
-│   ├── channel.py            tốc độ truyền (3)–(4), biến thể LoS/NLoS và giao thoa
-│   ├── computation.py        độ trễ, năng lượng (5)–(9), chi phí J (10), phần thưởng (27)
-│   └── observation.py        quan sát cục bộ 37 chiều (19)
-├── algorithms/             THUẬT TOÁN (Mục 3)
-│   ├── matd3.py              MATD3; tắt 3 cơ chế TD3 => MADDPG
-│   ├── mappo.py              MAPPO
-│   ├── rule_based.py         3 luật cố định
-│   ├── networks.py           mạng actor (2×128) và critic (2×256)
-│   ├── replay_buffer.py      bộ nhớ phát lại
-│   └── factory.py            tạo agent theo tên
-├── training/               HUẤN LUYỆN VÀ ĐÁNH GIÁ
-│   ├── trainer.py            vòng lặp huấn luyện, kiểm định, lưu best.pt
-│   ├── evaluator.py          đánh giá không nhiễu, tải mô hình
-│   └── seeds.py              tách seed huấn luyện / kiểm định / kiểm tra
-├── experiments/            THÍ NGHIỆM (Mục 4)
-│   ├── registry.py           các kịch bản, điểm quét, biến thể cắt bỏ
-│   ├── planner.py            lập danh sách công việc
-│   └── jobs.py               công việc huấn luyện / đánh giá trong từng tiến trình
-├── visualization/          HÌNH VÀ BẢNG
-│   ├── style.py              màu, marker, nhãn tiếng Việt
-│   ├── data.py               đọc results/*.csv, Welch t-test
-│   ├── figures.py            Hình 3, Hình 4, hình quỹ đạo
-│   └── tables.py             bảng so sánh, Bảng 3–6
-└── analysis/               PHÂN TÍCH MỞ RỘNG (ngoài bài báo)
-    ├── sensitivity.py        quét CPU UAV, băng thông HAPS, CPU thiết bị, độ cao HAPS, vận tốc
-    ├── behaviour.py          phân rã chi phí, ghi hành vi chính sách từng slot
-    └── plots.py              hình A1–A4
+code/                     TOÀN BỘ MÃ NGUỒN
+├── haps_uav/
+│   ├── config/                 CẤU HÌNH
+│   │   ├── params.py             toàn bộ tham số Bảng 2 (EnvConfig, AgentConfig)
+│   │   └── scenarios.py          cú pháp kịch bản "hard:D=0.8", "nominal:M=5,K=40,L=1291"
+│   ├── environment/            MÔ HÌNH HỆ THỐNG (Mục 2 của bài báo)
+│   │   ├── env.py                lớp HapsUavEnv: điều phối 1 time slot (reset/step)
+│   │   ├── tasks.py              sinh nhiệm vụ D, c, T_max
+│   │   ├── mobility.py           di chuyển UAV (1),(15)–(18) và thiết bị
+│   │   ├── decision_map.py       bản đồ quyết định (21)–(26): offload, chia CPU/băng thông
+│   │   ├── channel.py            tốc độ truyền (3)–(4), biến thể LoS/NLoS và giao thoa
+│   │   ├── computation.py        độ trễ, năng lượng (5)–(9), chi phí J (10), phần thưởng (27)
+│   │   └── observation.py        quan sát cục bộ 37 chiều (19)
+│   ├── algorithms/             THUẬT TOÁN (Mục 3)
+│   │   ├── matd3.py              MATD3; tắt 3 cơ chế TD3 => MADDPG
+│   │   ├── mappo.py              MAPPO
+│   │   ├── rule_based.py         3 luật cố định
+│   │   ├── networks.py           mạng actor (2×128) và critic (2×256)
+│   │   ├── replay_buffer.py      bộ nhớ phát lại
+│   │   └── factory.py            tạo agent theo tên
+│   ├── training/               HUẤN LUYỆN VÀ ĐÁNH GIÁ
+│   │   ├── trainer.py            vòng lặp huấn luyện, kiểm định, lưu best.pt
+│   │   ├── evaluator.py          đánh giá không nhiễu, tải mô hình
+│   │   └── seeds.py              tách seed huấn luyện / kiểm định / kiểm tra
+│   ├── experiments/            THÍ NGHIỆM (Mục 4)
+│   │   ├── registry.py           các kịch bản, điểm quét, biến thể cắt bỏ
+│   │   ├── planner.py            lập danh sách công việc
+│   │   └── jobs.py               công việc huấn luyện / đánh giá trong từng tiến trình
+│   ├── visualization/          HÌNH VÀ BẢNG
+│   │   ├── style.py              màu, marker, nhãn tiếng Việt
+│   │   ├── data.py               đọc results/*.csv, Welch t-test
+│   │   ├── figures.py            Hình 3, Hình 4, hình quỹ đạo
+│   │   └── tables.py             bảng so sánh, Bảng 3–6
+│   └── analysis/               PHÂN TÍCH MỞ RỘNG (ngoài bài báo)
+│       ├── sensitivity.py        quét CPU UAV, băng thông HAPS, CPU thiết bị, độ cao HAPS, vận tốc
+│       ├── behaviour.py          phân rã chi phí, ghi hành vi chính sách từng slot
+│       └── plots.py              hình A1–A4
+├── train.py              Lệnh: huấn luyện 1 thuật toán trên 1 kịch bản
+├── evaluate.py           Lệnh: đánh giá mô hình hoặc luật trên kịch bản bất kỳ
+├── run_experiments.py    Lệnh: chạy hàng loạt mọi thí nghiệm, song song
+├── plot_results.py       Lệnh: vẽ hình và lập bảng
+├── run_analysis.py       Lệnh: phân tích mở rộng (độ nhạy, phân rã chi phí, phân bố độ trễ, hành vi)
+├── tests/test_env.py     Kiểm tra ràng buộc và kích thước mạng
+├── ve_so_do/             Vẽ sơ đồ, mindmap, hình minh hoạ chứng minh (ghi PNG vào docs/so_do/)
+│   ├── ve_so_do.py
+│   └── ve_hinh_chung_minh.py
+└── requirements.txt      Thư viện cần cài
 
-train.py            Lệnh: huấn luyện 1 thuật toán trên 1 kịch bản
-evaluate.py         Lệnh: đánh giá mô hình hoặc luật trên kịch bản bất kỳ
-run_experiments.py  Lệnh: chạy hàng loạt mọi thí nghiệm, song song
-plot_results.py     Lệnh: vẽ hình và lập bảng
-run_analysis.py     Lệnh: phân tích mở rộng (độ nhạy, phân rã chi phí, phân bố độ trễ, hành vi)
-tests/test_env.py   Kiểm tra ràng buộc và kích thước mạng
 docs/ket_qua_mau/   Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
-docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ve_so_do.py, ve_hinh_chung_minh.py)
+docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ảnh PNG)
 docs/tai_lieu/      Tong_hop_toan_bo.docx: giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ
 bao_cao/            Báo cáo đầy đủ bằng LaTeX: lý thuyết, mô hình, chứng minh, mô phỏng (bao_cao.pdf, tai_lieu.bib)
 ieee/               Bài tóm tắt 10–12 trang theo chuẩn IEEE (ieee_paper.pdf)
@@ -107,7 +113,7 @@ Cần Python ≥ 3.9. Không cần GPU (bài báo cũng huấn luyện trên 1 l
 
 ```bash
 git clone https://github.com/dellernguyen-gh/Multi_agent_TD3_HAPS_UAV.git
-cd Multi_agent_TD3_HAPS_UAV
+cd Multi_agent_TD3_HAPS_UAV/code
 python -m venv .venv
 # Windows:  .venv\Scripts\activate        macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
@@ -203,13 +209,15 @@ Dùng lại các mô hình trong `runs/nominal/` (không huấn luyện lại), 
 Cả hai tài liệu dùng XeLaTeX (hỗ trợ tiếng Việt) và BibTeX cho tài liệu tham khảo (`tai_lieu.bib`, kiểu `IEEEtran`). Trên Overleaf: Menu → Compiler → XeLaTeX; Overleaf tự chạy BibTeX.
 
 ```bash
-cd bao_cao && xelatex bao_cao.tex && bibtex bao_cao && xelatex bao_cao.tex && xelatex bao_cao.tex
+cd ../bao_cao && xelatex bao_cao.tex && bibtex bao_cao && xelatex bao_cao.tex && xelatex bao_cao.tex
 cd ../ieee && xelatex ieee_paper.tex && bibtex ieee_paper && xelatex ieee_paper.tex && xelatex ieee_paper.tex
 ```
 
 Mỗi mục, hình và bảng đều có trích dẫn; chú thích hình/bảng ghi rõ "Nguồn:" (bài báo gốc, tài liệu nền tảng, hoặc mô phỏng của tác giả).
 
 ## 5. Đầu ra
+
+Các thư mục dưới đây được tạo bên trong `code/` khi chạy lệnh.
 
 ```
 runs/<kịch_bản>/<phương_pháp>/seed<k>/

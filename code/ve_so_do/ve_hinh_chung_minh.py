@@ -1,6 +1,6 @@
 """Vẽ hình minh họa cho các mệnh đề toán học (Chương 4 của báo cáo) và vài sơ đồ tổng hợp.
 
-    python docs/so_do/ve_hinh_chung_minh.py      # ghi các file PNG vào docs/so_do/
+    python ve_so_do/ve_hinh_chung_minh.py      # (chạy trong code/) ghi các file PNG vào docs/so_do/
 
 Mọi con số được tính trực tiếp từ tham số Bảng 2 của bài báo; số liệu MATD3 và các luật
 lấy từ docs/ket_qua_mau/ (lần chạy mẫu).

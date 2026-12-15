@@ -1,6 +1,6 @@
 # Tham số mô phỏng và các giả định
 
-Tất cả tham số trong **Bảng 2** của bài báo được dùng nguyên vẹn (xem `haps_uav/config/params.py`).
+Tất cả tham số trong **Bảng 2** của bài báo được dùng nguyên vẹn (xem `code/haps_uav/config/params.py`).
 Bảng dưới đây liệt kê những điểm bài báo **không nêu rõ**, cùng giá trị mà mã nguồn này chọn.
 Khi báo cáo, nên nói rõ đây là lựa chọn của người tái hiện, không phải của tác giả.
 
@@ -42,7 +42,7 @@ Kiểm tra chéo: với N_o = 8 quan sát có 5 + 4·8 = **37** đầu vào và 
 
 ## 2. Giả định của người tái hiện
 
-| # | Điểm bài báo không nêu | Lựa chọn trong mã | Vị trí (trong `haps_uav/`) |
+| # | Điểm bài báo không nêu | Lựa chọn trong mã | Vị trí (trong `code/haps_uav/`) |
 |---|---|---|---|
 | 1 | Vị trí ban đầu của UAV | Cách đều trên đường tròn bán kính 0.25·L quanh tâm | `environment/mobility.py` |
 | 2 | Mô hình di chuyển thiết bị | Vận tốc ngẫu nhiên ≤ 1.5 m/s, đổi hướng với xác suất 0.1 mỗi slot, phản xạ ở biên | `environment/mobility.py` |
