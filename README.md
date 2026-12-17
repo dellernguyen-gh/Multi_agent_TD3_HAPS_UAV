@@ -99,11 +99,15 @@ code/                     TOÀN BỘ MÃ NGUỒN
 │   └── ve_hinh_chung_minh.py
 └── requirements.txt      Thư viện cần cài
 
+results/            KẾT QUẢ ĐẦY ĐỦ: CSV kết quả kiểm tra của mọi nhóm thí nghiệm (1000 episode)
+figures/            Hình 3–5 và tables.md (Bảng so sánh, Bảng 3–6) từ kết quả đầy đủ
+runs/               Mô hình đã huấn luyện (config, metrics, val, best.pt, final.pt) của từng run
+_luu_tru_ngoai_github/  Lưu trữ: chạy thử nhanh, chạy rút gọn Bảng 4–5 (250 episode, 1 seed), sao lưu
 docs/ket_qua_mau/   Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
 docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ảnh PNG)
 docs/tai_lieu/      Tong_hop_toan_bo.docx: giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ
-bao_cao/            Báo cáo đầy đủ bằng LaTeX: lý thuyết, mô hình, chứng minh, mô phỏng (bao_cao.pdf, tai_lieu.bib)
-ieee/               Bài tóm tắt 10–12 trang theo chuẩn IEEE (ieee_paper.pdf)
+bao_cao/            Báo cáo (bao_cao.docx, bao_cao.pdf) với số liệu đầy đủ; nguồn LaTeX từng chương trong chuong/
+ieee/               Bài tóm tắt theo chuẩn IEEE (ieee_paper.tex, ieee_paper.pdf) với số liệu đầy đủ
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
 
@@ -162,8 +166,8 @@ python run_experiments.py --exp main channel devices --episodes 300 --seeds 3 --
 ```
 
 **Chạy đúng như bài báo** (1000 episode, 5 seed, 3 seed cho ablation) rất tốn thời gian:
-một run 1000 episode mất khoảng 40–60 phút trên một lõi, và `--exp all --preset full` có
-hơn 150 run. Với máy 8 lõi, `main` mất khoảng 4–5 giờ, `all` mất vài ngày.
+`--exp all --preset full` có 195 run huấn luyện. Trên laptop 4 nhân (Intel i7-1065G7) chạy
+7 tiến trình song song, mỗi run mất khoảng 2,5–3 giờ và cả bộ mất khoảng 3,5 ngày.
 
 ```bash
 python run_experiments.py --exp all --preset full --workers 8
@@ -206,10 +210,9 @@ Dùng lại các mô hình trong `runs/nominal/` (không huấn luyện lại), 
 
 ### 4.5. Biên dịch báo cáo LaTeX
 
-Cả hai tài liệu dùng XeLaTeX (hỗ trợ tiếng Việt) và BibTeX cho tài liệu tham khảo (`tai_lieu.bib`, kiểu `IEEEtran`). Trên Overleaf: Menu → Compiler → XeLaTeX; Overleaf tự chạy BibTeX.
+Bài IEEE dùng XeLaTeX (hỗ trợ tiếng Việt) và BibTeX cho tài liệu tham khảo (`tai_lieu.bib`, kiểu `IEEEtran`). Trên Overleaf: Menu → Compiler → XeLaTeX; Overleaf tự chạy BibTeX.
 
 ```bash
-cd ../bao_cao && xelatex bao_cao.tex && bibtex bao_cao && xelatex bao_cao.tex && xelatex bao_cao.tex
 cd ../ieee && xelatex ieee_paper.tex && bibtex ieee_paper && xelatex ieee_paper.tex && xelatex ieee_paper.tex
 ```
 
@@ -237,29 +240,32 @@ figures/
 `latency` = độ trễ trung bình (s); `energy` = năng lượng thiết bị (J); `violation` = tỉ lệ
 nhiệm vụ trễ hạn; `projections` = số lần phải sửa vị trí UAV mỗi slot.
 
-## 6. Kết quả mẫu
+## 6. Kết quả
 
-Thư mục [docs/ket_qua_mau](docs/ket_qua_mau) chứa hình và bảng từ một lần chạy **ngắn**
-(150 episode, 2 seed cho nhóm chính; 100 episode, 1 seed cho nhóm quét), chỉ để minh hoạ đầu ra.
-Muốn có số liệu đưa vào báo cáo, hãy chạy lại với nhiều episode và seed hơn.
+Kết quả đầy đủ nằm trong [results/](results) và [figures/](figures) (xem [tables.md](figures/tables.md)).
+Nhóm so sánh chính, quét tham số, 5 UAV, số thiết bị và biến thể kênh chạy **đúng quy mô bài báo**
+(1000 episode, 5 seed huấn luyện, đánh giá trên 3 seed kiểm tra × 5 episode).
 
 | Chi phí J (thấp hơn là tốt hơn) | Tải danh định | Tải khó |
 |---|---|---|
-| MATD3 | 0.188 ± 0.004 | 1.691 ± 0.009 |
-| MADDPG | 0.197 ± 0.005 | 1.838 ± 0.048 |
-| MAPPO | 0.307 ± 0.041 | 2.092 ± 0.099 |
-| Fixed position | 0.324 | 2.453 |
-| Greedy centroid | 0.295 | 2.424 |
-| HAPS-heavy | 0.307 | 2.402 |
+| **MATD3** | **0.190 ± 0.005** | **1.767 ± 0.081** |
+| MADDPG | 0.193 ± 0.003 | 1.814 ± 0.135 |
+| MAPPO | 0.210 ± 0.011 | 2.019 ± 0.073 |
+| Fixed position | 0.309 ± 0.021 | 2.375 ± 0.074 |
+| Greedy centroid | 0.288 ± 0.009 | 2.388 ± 0.039 |
+| HAPS-heavy | 0.298 ± 0.006 | 2.310 ± 0.067 |
 
-Xem đầy đủ trong [tables.md](docs/ket_qua_mau/tables.md) và các hình
-[fig3](docs/ket_qua_mau/fig3_training.png), [fig4](docs/ket_qua_mau/fig4_cost.png),
-[fig5](docs/ket_qua_mau/fig5_trajectory.png). MAPPO ở đây cao hơn bài báo vì chỉ huấn luyện
-150 episode (bài báo: 1000), trong khi MAPPO hội tụ chậm.
+- MATD3 thấp hơn MAPPO 9.8% và 12.5%, thấp hơn các luật cố định 24–39% (Welch, p < 0.01).
+- MATD3 chỉ thấp hơn MADDPG 2.0% và 2.6%, **không có ý nghĩa thống kê** (p = 0.21 và 0.53), giống nhận xét của bài báo.
+- Với 5 UAV, 40 thiết bị, MATD3 vẫn thấp nhất (0.269). Kênh LoS/NLoS và giao thoa chỉ tăng chi phí MATD3 1.6% và 3.7%; thu hẹp băng HAPS còn 3 MHz tăng 16%.
+- Bảng 4–5 (cắt bỏ, η_max): bản đang có trong `results/` gồm một số cấu hình rút gọn 250 episode, 1 seed (đánh dấu * trong báo cáo); bản đầy đủ 1000 episode, 3 seed đang được chạy lại và sẽ cập nhật sau.
 
-![Hình 3](docs/ket_qua_mau/fig3_training.png)
-![Hình 4](docs/ket_qua_mau/fig4_cost.png)
+![Hình 3](figures/fig3_training.png)
+![Hình 4](figures/fig4_cost.png)
 
 Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 ≈ 0.183–0.188,
 MADDPG ≈ 0.194, MAPPO ≈ 0.262; MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG
 2.3–7.5% (khác biệt với MADDPG nằm trong dao động giữa các lần chạy).
+
+Thư mục [docs/ket_qua_mau](docs/ket_qua_mau) giữ kết quả của một lần chạy **ngắn** trước đó
+(150 episode, 2 seed), chỉ để minh hoạ đầu ra.
