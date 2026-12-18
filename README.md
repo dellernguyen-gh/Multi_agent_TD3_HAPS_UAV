@@ -258,7 +258,7 @@ Nhóm so sánh chính, quét tham số, 5 UAV, số thiết bị và biến th�
 - MATD3 thấp hơn MAPPO 9.8% và 12.5%, thấp hơn các luật cố định 24–39% (Welch, p < 0.01).
 - MATD3 chỉ thấp hơn MADDPG 2.0% và 2.6%, **không có ý nghĩa thống kê** (p = 0.21 và 0.53), giống nhận xét của bài báo.
 - Với 5 UAV, 40 thiết bị, MATD3 vẫn thấp nhất (0.269). Kênh LoS/NLoS và giao thoa chỉ tăng chi phí MATD3 1.6% và 3.7%; thu hẹp băng HAPS còn 3 MHz tăng 16%.
-- Bảng 4–5 (cắt bỏ, η_max): bản đang có trong `results/` gồm một số cấu hình rút gọn 250 episode, 1 seed (đánh dấu * trong báo cáo); bản đầy đủ 1000 episode, 3 seed đang được chạy lại và sẽ cập nhật sau.
+- Bảng 4–5 (cắt bỏ, η_max; 1000 episode, 3 seed): chia đều tài nguyên làm chi phí tăng 32% và 18% (p < 0.01), là thành phần quan trọng nhất; cố định số mũ ở tải khó cho kết quả trùng khớp bản đầy đủ, đúng như chứng minh trong báo cáo.
 
 ![Hình 3](figures/fig3_training.png)
 ![Hình 4](figures/fig4_cost.png)

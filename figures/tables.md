@@ -1,6 +1,6 @@
 # Kết quả mô phỏng
 
-Sinh tự động bởi plot_results.py lúc 2026-12-16 21:46. Chi phí J là trung bình mỗi slot (càng thấp càng tốt), trung bình qua các seed kiểm tra và seed huấn luyện; ± là độ lệch chuẩn qua seed.
+Sinh tự động bởi plot_results.py lúc 2026-12-18 15:49. Chi phí J là trung bình mỗi slot (càng thấp càng tốt), trung bình qua các seed kiểm tra và seed huấn luyện; ± là độ lệch chuẩn qua seed.
 
 ## So sánh chính (tải danh định và tải khó, M = 3, K = 20)
 
@@ -29,28 +29,28 @@ Lưu ý: với MATD3/MADDPG/MAPPO, ± là độ lệch chuẩn qua các seed hu�
 | Biến thể | Tải danh định | Tải khó | Số lần chiếu/slot (danh định) |
 |---|---|---|---|
 | MATD3 (đầy đủ) | 0.189 | 1.804 | 1.927 |
-| Bỏ twin critics | 0.193 | 1.925 | 2.119 |
-| Bỏ làm mượt hành động đích | 0.192 | 1.670 | 2.012 |
-| Bỏ cập nhật trễ | 0.197 | 1.745 | 1.908 |
-| Bỏ số hạng quá tải (ω1 = 0) | 0.193 | 1.761 | 1.387 |
-| Số mũ cố định (g+ ≡ 1) | 0.201 | 1.959 | 2.013 |
-| Chia đều tài nguyên | 0.242 | 2.122 | 1.057 |
-| Phần thưởng chỉ −J(t) | 0.193 | 1.665 | 2.391 |
-| Bỏ phạt sửa vị trí (λC = 0) | 0.198 | 1.783 | 2.603 |
+| Bỏ twin critics | 0.193 | 1.640 | 2.119 |
+| Bỏ làm mượt hành động đích | 0.192 | 1.677 | 2.012 |
+| Bỏ cập nhật trễ | 0.197 | 1.799 | 1.908 |
+| Bỏ số hạng quá tải (ω1 = 0) | 0.193 | 1.818 | 1.387 |
+| Số mũ cố định (g+ ≡ 1) | 0.201 | 1.804 | 2.081 |
+| Chia đều tài nguyên | 0.250 | 2.122 | 1.529 |
+| Phần thưởng chỉ −J(t) | 0.191 | 1.788 | 2.459 |
+| Bỏ phạt sửa vị trí (λC = 0) | 0.192 | 1.802 | 2.388 |
 
 ## Bảng 5. MATD3 khi thay đổi giới hạn η_max
 
 | Biến thể | Tải danh định | Tải khó | Số lần chiếu/slot (danh định) |
 |---|---|---|---|
 | MATD3 (đầy đủ) | 0.189 | 1.804 | 1.927 |
-| η_max = 0.6 | 0.197 | 1.829 | 1.095 |
-| η_max = 1 (không giới hạn) | 0.201 | 1.973 | 1.646 |
+| η_max = 0.6 | 0.193 | 1.869 | 1.186 |
+| η_max = 1 (không giới hạn) | 0.189 | 1.804 | 1.974 |
 
 ## Bảng 6. Mở rộng MATD3 từ 3 lên 5 UAV (actor: 22,021 tham số, 37 đầu vào)
 
 | Đại lượng (M, K) | 3, 20 | 5, 40 |
 |---|---|---|
-| Thời gian suy luận mỗi quyết định (ms) | 0.111 | 0.090 |
+| Thời gian suy luận mỗi quyết định (ms) | 0.077 | 0.082 |
 | Số giá trị gửi về trainer mỗi slot | 129 | 215 |
 | Thời gian huấn luyện mỗi episode (s) | 9.63 | 17.31 |
 | Số lần chiếu mỗi slot | 1.52 | 1.52 |

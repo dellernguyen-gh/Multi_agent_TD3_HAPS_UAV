@@ -1,3 +1,9 @@
+"""Huấn luyện một thuật toán (MATD3, MADDPG, MAPPO) trên một kịch bản rồi đánh giá trên seed kiểm tra.
+
+Ví dụ:
+    python train.py --algo matd3 --scenario nominal --episodes 150
+    python train.py --algo matd3 --scenario hard --agent twin_critics=false --tag matd3_no_twin
+"""
 import argparse
 import os
 

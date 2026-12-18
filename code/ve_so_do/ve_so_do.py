@@ -21,7 +21,11 @@ plt.rcParams.update({"font.family": FONT, "savefig.dpi": 200, "savefig.bbox": "t
 def dot(name, src, engine="dot"):
     """Biên dịch mã Graphviz thành PNG."""
     path = os.path.join(OUT, name + ".png")
-    subprocess.run([engine, "-Tpng", "-Gdpi=170", "-o", path], input=src.encode("utf-8"), check=True)
+    try:
+        subprocess.run([engine, "-Tpng", "-Gdpi=170", "-o", path], input=src.encode("utf-8"), check=True)
+    except FileNotFoundError:
+        raise SystemExit(f"Không tìm thấy lệnh '{engine}' của Graphviz. Cài Graphviz "
+                         "(https://graphviz.org/download/) và thêm vào PATH rồi chạy lại.") from None
     return path
 
 

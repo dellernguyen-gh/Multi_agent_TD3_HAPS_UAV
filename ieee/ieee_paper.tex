@@ -61,8 +61,8 @@ làm số mũ ưu tiên mất tác dụng, cận dưới độ trễ ở tải k
 bằng PyTorch, và (iv)~phân tích các khía cạnh bài báo chưa đề cập. Kết quả xác nhận MATD3 có chi
 phí thấp nhất (0,190 ở tải danh định, 1,767 ở tải khó; 1000 episode, 5 seed), chỉ thấp hơn MADDPG 2--3\% (chưa có ý nghĩa thống kê) và thấp hơn các luật cố định
 24--39\%. Các khác biệt cắt bỏ so với bài báo được giải thích bằng chứng minh. Phân tích mở rộng cho
-thấy hệ thống nhạy nhất với CPU của UAV và băng thông HAPS, và phạt trễ hạn dạng chỉ báo khiến chính
-sách hy sinh có chọn lọc một số nhiệm vụ.
+thấy hệ thống nhạy nhất với CPU của UAV, sau đó là CPU thiết bị và băng thông HAPS, và phạt trễ hạn dạng
+chỉ báo tạo đuôi độ trễ dài ở tải khó.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -382,7 +382,7 @@ $x_i\le T/a_i$ với mọi $i$; cộng lại $1\le T\sum_ja_j^{-1}$. $x^*$ đạ
 phải có mọi bất đẳng thức là đẳng thức nên duy nhất.
 \end{proof}
 Với nhiệm vụ trung bình ở tải danh định, $a\approx(1{,}21;0{,}72;0{,}63)$~s cho $\rho^*=0{,}78$,
-$\eta^*=0{,}53$; chính sách MATD3 học được có $\rho=0{,}86$, $\eta=0{,}49$.
+$\eta^*=0{,}53$; chính sách MATD3 học được có $\rho=0{,}84$, $\eta=0{,}47$.
 
 \begin{proposition}[Số mũ ưu tiên, mới]
 \label{p:exp}
@@ -450,7 +450,7 @@ MAPPO và ba luật cố định của bài báo~\cite{goc} (Fixed position, Gre
 Bảng~2 của bài báo: $M=3$, $K=20$, $L=1000$~m, $H_u=100$~m, $H_h=20$~km, $f^{\mathrm{loc}}=0{,}6$,
 $F_m=8$, $F_h=35$~GHz, $B_m=3$, $B_h=8$~MHz, $D\in[0{,}25;1{,}2]$~Mb, $c\in[600;1400]$,
 $\Tmax\in[0{,}6;2]$~s, $\alpha,\beta,\gamma=1;0{,}08;2$, 200 slot/episode. Tải khó cố định
-$(1{,}2;1400;0{,}6)$. So sánh chính, quét tham số, 5 UAV, số thiết bị và biến thể kênh dùng đúng 1000 episode và 5 seed như bài báo; do giới hạn thời gian, một số cấu hình cắt bỏ (đánh dấu * ở Bảng~\ref{tab:abl}) chỉ huấn luyện 250 episode, 1 seed; đánh giá trên 3 seed kiểm tra $\times$ 5
+$(1{,}2;1400;0{,}6)$. So sánh chính, quét tham số, 5 UAV, số thiết bị và biến thể kênh dùng đúng 1000 episode và 5 seed như bài báo; các biến thể cắt bỏ dùng 1000 episode, 3 seed; đánh giá trên 3 seed kiểm tra $\times$ 5
 episode, kiểm định Welch.
 
 \begin{figure}[t]
@@ -597,12 +597,12 @@ HAPS 3 MHz & \textbf{0,220} & 0,233 & 0,275 & 0,290\\
 \end{table}
 
 \subsection{Cắt bỏ thành phần}
-Bảng~\ref{tab:abl}: chia đều tài nguyên gây hại lớn nhất (+28\% và +18\%), xác nhận phép chia theo nhu cầu
-(\ref{eq:alloc}) là thành phần quan trọng nhất. Ở tải danh định (1000 episode), các biến thể còn lại chỉ tăng chi phí 2--6\%. Các ô tải khó và các ô có dấu * chỉ huấn luyện 250 episode, 1 seed nên chỉ mang tính tham khảo: chẳng hạn bỏ làm mượt hoặc chỉ thưởng $-J$ cho chi phí thấp hơn bản đầy đủ, điều không thể kết luận từ một lần chạy rút gọn. Theo Mệnh đề~\ref{p:exp}(a), cố định $g^+$ không có tác dụng ở tải khó, nên chênh lệch quan sát được (1,959 so với 1,804) chỉ do dao động huấn luyện.
+Bảng~\ref{tab:abl}: chia đều tài nguyên gây hại lớn nhất (+32\% và +18\%, $p<0{,}01$), xác nhận phép chia theo nhu cầu
+(\ref{eq:alloc}) là thành phần quan trọng nhất. Ở tải danh định, các biến thể còn lại chỉ tăng chi phí 1--6\%; chỉ cố định $g^+$ (+6\%, $p=0{,}04$) có ý nghĩa thống kê. Ở tải khó, cố định $g^+$ cho kết quả trùng khớp hoàn toàn với bản đầy đủ (1,804), đúng như Mệnh đề~\ref{p:exp}(a): khi mọi nhiệm vụ giống nhau, $g^+$ không ảnh hưởng tới phân bổ nên quá trình huấn luyện giống hệt; $\eta_{\max}=1$ cũng trùng vì ở tải khó tỉ lệ gửi HAPS không bao giờ chạm giới hạn mặc định 0,85. Khác bài báo, bỏ twin critics hoặc làm mượt đích làm chi phí tải khó giảm 7--9\%, nhưng với 3 seed chênh lệch này không có ý nghĩa thống kê ($p\approx0{,}07$--$0{,}09$).
 
 \begin{table}[t]
 \centering
-\caption{Cắt bỏ: danh định / tải khó; bài báo trong ngoặc. Ô không dấu: 1000 episode, 2--3 seed; *: 250 episode, 1 seed. Nguồn: mô phỏng của tác giả; Bảng~4--5 của~\cite{goc}.}
+\caption{Cắt bỏ: danh định / tải khó; bài báo trong ngoặc. 1000 episode, 3 seed. Nguồn: mô phỏng của tác giả; Bảng~4--5 của~\cite{goc}.}
 \label{tab:abl}
 \footnotesize
 \begin{tabular}{lcc}
@@ -610,16 +610,16 @@ Bảng~\ref{tab:abl}: chia đều tài nguyên gây hại lớn nhất (+28\% v�
 Biến thể & Danh định & Tải khó\\
 \midrule
 MATD3 đầy đủ & 0,189 (0,183) & 1,804 (1,779)\\
-Bỏ twin critics & 0,193 (0,193) & 1,925* (2,042)\\
-Bỏ làm mượt đích & 0,192 (0,182) & 1,670* (1,824)\\
-Bỏ cập nhật trễ & 0,197 (0,182) & 1,745* (2,011)\\
-$\omega_1=0$ & 0,193 (0,179) & 1,761* (1,877)\\
-Cố định $g^+\equiv1$ & 0,201 (0,184) & 1,959* (2,038)\\
-Chia đều & 0,242* (0,217) & 2,122* (2,218)\\
-Chỉ thưởng $-J$ & 0,193* (0,189) & 1,665* (1,986)\\
-$\lambda_C=0$ & 0,198* (0,187) & 1,783* (2,092)\\
-$\eta_{\max}=0{,}6$ & 0,197* (0,180) & 1,829* (1,799)\\
-$\eta_{\max}=1$ & 0,201* (0,181) & 1,973* (1,802)\\
+Bỏ twin critics & 0,193 (0,193) & 1,640 (2,042)\\
+Bỏ làm mượt đích & 0,192 (0,182) & 1,677 (1,824)\\
+Bỏ cập nhật trễ & 0,197 (0,182) & 1,799 (2,011)\\
+$\omega_1=0$ & 0,193 (0,179) & 1,818 (1,877)\\
+Cố định $g^+\equiv1$ & 0,201 (0,184) & 1,804 (2,038)\\
+Chia đều & 0,250 (0,217) & 2,122 (2,218)\\
+Chỉ thưởng $-J$ & 0,191 (0,189) & 1,788 (1,986)\\
+$\lambda_C=0$ & 0,192 (0,187) & 1,802 (2,092)\\
+$\eta_{\max}=0{,}6$ & 0,193 (0,180) & 1,869 (1,799)\\
+$\eta_{\max}=1$ & 0,189 (0,181) & 1,804 (1,802)\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -632,15 +632,15 @@ episode khi chạy 7 tiến trình song song trên CPU laptop (bài báo~\cite{g
 % =====================================================================
 \section{Phân tích mở rộng}
 \label{sec:ext}
-Các kết quả trong mục này được tính trên mô hình huấn luyện 150 episode ở lần chạy trước, chưa chạy lại với mô hình 1000 episode.
+Các kết quả trong mục này dùng mô hình MATD3, MADDPG huấn luyện 1000 episode ở tải danh định, không huấn luyện lại.
 \subsection{Độ nhạy tham số}
 Ngoài các thí nghiệm của~\cite{goc}, Hình~\ref{fig:sens} thay đổi lần lượt năm tham số với chính sách huấn luyện ở cấu hình danh định. CPU của
-UAV nhạy nhất: giảm $F_m$ từ 8 xuống 4~GHz làm chi phí MATD3 tăng 73\% (0,326) nhưng luật tăng 3,5 lần
-(trên 1,0) vì chúng gửi cố định một phần lên UAV quá tải; tăng lên 12~GHz chỉ giảm 12\%, đúng dạng lợi ích
-giảm dần $1/\sum a_i^{-1}$. Băng thông HAPS quan trọng với MATD3 (0,264 ở 2~MHz, 0,177 ở 16~MHz, bão hòa
+UAV nhạy nhất: giảm $F_m$ từ 8 xuống 4~GHz làm chi phí MATD3 tăng 95\% (0,369) nhưng luật tăng 3,5 lần
+(trên 1,0) vì chúng gửi cố định một phần lên UAV quá tải; tăng lên 12~GHz chỉ giảm 13\%, đúng dạng lợi ích
+giảm dần $1/\sum a_i^{-1}$. Băng thông HAPS quan trọng với MATD3 (0,253 ở 2~MHz, 0,180 ở 16~MHz, bão hòa
 theo Mệnh đề Shannon) nhưng không với luật vì chúng ít dùng HAPS. CPU thiết bị 0,3~GHz làm luật Fixed
-position tăng 2,4 lần, MATD3 chỉ 35\%. Độ cao HAPS 15--30~km (0,186--0,193) và tốc độ thiết bị 0--10~m/s
-(0,188--0,194) gần như không ảnh hưởng.
+position tăng 2,4 lần, MATD3 tăng 50\%. Độ cao HAPS 15--30~km (0,187--0,193) và tốc độ thiết bị 0--10~m/s
+(0,187--0,189) gần như không ảnh hưởng.
 
 \begin{figure*}[t]
 \centering
@@ -658,23 +658,23 @@ position tăng 2,4 lần, MATD3 chỉ 35\%. Độ cao HAPS 15--30~km (0,186--0,1
 \toprule
 Tham số & Giá trị & MATD3 / luật tốt nhất\\
 \midrule
-$F_m$ (GHz) & 4 / 6 / \textbf{8} / 10 / 12 & 0,326 / 0,218 / 0,188 / 0,174 / 0,166\\
+$F_m$ (GHz) & 4 / 6 / \textbf{8} / 10 / 12 & 0,369 / 0,224 / 0,189 / 0,173 / 0,165\\
 & & 1,047 / 0,436 / 0,295 / 0,243 / 0,212\\
-$B_h$ (MHz) & 2 / 4 / \textbf{8} / 12 / 16 & 0,264 / 0,212 / 0,188 / 0,181 / 0,177\\
+$B_h$ (MHz) & 2 / 4 / \textbf{8} / 12 / 16 & 0,253 / 0,209 / 0,189 / 0,183 / 0,180\\
 & & 0,298 / 0,296 / 0,295 / 0,294 / 0,294\\
-$f^{\mathrm{loc}}$ (GHz) & 0,3 / \textbf{0,6} / 1,0 / 1,5 & 0,254 / 0,188 / 0,185 / 0,186\\
+$f^{\mathrm{loc}}$ (GHz) & 0,3 / \textbf{0,6} / 1,0 / 1,5 & 0,284 / 0,189 / 0,184 / 0,185\\
 & & 0,310 / 0,295 / 0,277 / 0,275\\
-$H_h$ (km) & 15 / \textbf{20} / 25 / 30 & 0,186 / 0,188 / 0,190 / 0,193\\
-Vận tốc (m/s) & 0 / \textbf{1,5} / 5 / 10 & 0,193 / 0,188 / 0,191 / 0,194\\
+$H_h$ (km) & 15 / \textbf{20} / 25 / 30 & 0,187 / 0,189 / 0,191 / 0,193\\
+Vận tốc (m/s) & 0 / \textbf{1,5} / 5 / 10 & 0,189 / 0,189 / 0,187 / 0,188\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \subsection{Phân rã chi phí và phân bố độ trễ}
-Ở tải danh định, gần như toàn bộ chi phí (\ref{eq:J}) theo~\cite{goc} là độ trễ (MATD3: 0,1855 độ trễ, 0,0022 năng lượng, 0,0004 trễ hạn),
+Ở tải danh định, gần như toàn bộ chi phí (\ref{eq:J}) theo~\cite{goc} là độ trễ (MATD3: 0,186 độ trễ, 0,002 năng lượng, 0,001 trễ hạn),
 nên mục tiêu thực chất là giảm độ trễ trung bình và năng lượng thiết bị hầu như không ảnh hưởng quyết định
-(Hình~\ref{fig:dec}). Ở tải khó, phạt trễ hạn chiếm 76\% chi phí; MATD3 thắng vì 36\% nhiệm vụ kịp hạn so với
-5\% của luật tốt nhất. Phần độ trễ 0,406 của MATD3 gấp 1,7 lần cận dưới của Mệnh đề~\ref{p:lb}.
+(Hình~\ref{fig:dec}). Ở tải khó, phạt trễ hạn chiếm 75\% chi phí; MATD3 thắng vì 33\% nhiệm vụ kịp hạn so với
+9\% của luật tốt nhất. Phần độ trễ 0,432 của MATD3 gấp 1,8 lần cận dưới của Mệnh đề~\ref{p:lb}.
 
 \begin{figure*}[t]
 \centering
@@ -683,8 +683,8 @@ nên mục tiêu thực chất là giảm độ trễ trung bình và năng lư�
 \label{fig:dec}
 \end{figure*}
 
-Hình~\ref{fig:cdf}: ở tải danh định, phân vị 95\% độ trễ của MATD3 là 0,65~s so với 1,11--1,20~s của luật.
-Ở tải khó, MATD3 có đuôi dài hơn luật (tới 2~s): vì phạt trễ hạn là hằng số bất kể trễ bao nhiêu, chính sách
+Hình~\ref{fig:cdf}: ở tải danh định, phân vị 95\% độ trễ của MATD3 là 0,68~s so với 1,11--1,20~s của luật.
+Ở tải khó, trung vị của MATD3 thấp hơn nhiều (0,71~s so với 1,0--1,1~s) nhưng phân vị 95\% (1,30~s) lại cao hơn HAPS-heavy (1,20~s): vì phạt trễ hạn là hằng số bất kể trễ bao nhiêu, chính sách
 hy sinh những nhiệm vụ đã chắc chắn trễ để cứu nhiệm vụ còn kịp. Phạt tăng theo mức trễ,
 $\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$, sẽ khắc phục điều này.
 
@@ -696,11 +696,11 @@ $\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$, sẽ khắc phục điều này.
 \end{figure*}
 
 \subsection{Hành vi chính sách}
-Hình~\ref{fig:beh}: MATD3 gửi HAPS nhiều hơn mọi luật của~\cite{goc} ($\eta\approx0{,}49$, tăng dần trong episode khi UAV tách
-xa), gần điểm cân bằng của Mệnh đề~\ref{p:split}. Số mũ $g^+\approx0{,}83$ ở tải danh định (ưu tiên công
-bằng) và 1,58 ở tải khó, nhưng giá trị sau không có tác dụng theo Mệnh đề~\ref{p:exp}. MATD3 chỉ phủ 59--66\%
+Hình~\ref{fig:beh}: MATD3 gửi HAPS nhiều hơn mọi luật của~\cite{goc} ($\eta\approx0{,}47$, tăng dần trong episode khi UAV tách
+xa), gần điểm cân bằng của Mệnh đề~\ref{p:split}. Số mũ $g^+\approx0{,}80$ ở tải danh định (ưu tiên công
+bằng) và 1,10 ở tải khó, nhưng giá trị sau không có tác dụng theo Mệnh đề~\ref{p:exp}. MATD3 chỉ phủ 61--63\%
 thiết bị (luật 95--98\%), chấp nhận để HAPS phục vụ phần còn lại nhằm giảm số thiết bị mỗi UAV; UAV chỉ dùng
-khoảng 8~kJ mỗi episode.
+khoảng 7--12~kJ mỗi episode.
 
 \begin{table}[t]
 \centering
@@ -711,12 +711,12 @@ khoảng 8~kJ mỗi episode.
 \toprule
 Tải & PP & $\rho$ & $\eta$ & $g^+$ & Phủ & p95 (s)\\
 \midrule
-\multirow{4}{*}{Danh định} & MATD3 & 0,86 & 0,49 & 0,83 & 66\% & 0,65\\
+\multirow{4}{*}{Danh định} & MATD3 & 0,84 & 0,47 & 0,80 & 63\% & 0,68\\
 & Fixed & 0,68 & 0,15 & 1,25 & 95\% & 1,11\\
 & Centroid & 0,83 & 0,24 & 1,25 & 98\% & 1,14\\
 & HAPS-h. & 0,97 & 0,39 & 1,40 & 95\% & 1,20\\
 \midrule
-\multirow{2}{*}{Tải khó} & MATD3 & 0,81 & 0,46 & 1,58 & 59\% & 1,37\\
+\multirow{2}{*}{Tải khó} & MATD3 & 0,80 & 0,43 & 1,10 & 61\% & 1,30\\
 & HAPS-h. & 0,97 & 0,40 & 1,40 & 95\% & 1,20\\
 \bottomrule
 \end{tabular}
@@ -738,18 +738,18 @@ và giao thoa, tác động lớn của băng HAPS hẹp; vai trò quyết đị
 độ phức tạp (129, 215 giá trị). Chi phí MATD3 danh định (0,190) sát khoảng 0,183--0,188 của bài báo.
 
 Các khác biệt định lượng có ba nguồn. Thứ nhất, MAPPO hội tụ chậm nhất nên kết quả của nó nhạy với chi tiết cài đặt; với 1000 episode, khoảng cách MATD3--MAPPO (9,8\%) nhỏ hơn bài báo. Thứ hai, các giả định về mô hình di chuyển và
-vị trí ban đầu làm UAV có xu hướng bay ra biên, tăng số lần chiếu. Thứ ba, kết quả cố định số mũ ở tải khó được giải thích bằng chứng minh: với cấu hình bài báo mô tả, nó phải trùng với bản đầy đủ, nên chênh lệch (ở bài báo và trong cấu hình rút gọn của chúng tôi) nhiều khả năng phản ánh dao động huấn luyện.
+vị trí ban đầu làm UAV có xu hướng bay ra biên, tăng số lần chiếu. Thứ ba, kết quả cố định số mũ ở tải khó được giải thích bằng chứng minh: với cấu hình bài báo mô tả, nó phải trùng với bản đầy đủ, và mô phỏng của chúng tôi cho kết quả trùng khớp đúng như vậy, nên chênh lệch 14,6\% ở bài báo nhiều khả năng phản ánh dao động huấn luyện.
 
 \subsection{Ý nghĩa thiết kế}
 Ba bài học rút ra cho người thiết kế hệ thống aerial MEC~\cite{pham,jia}: (i) đầu tư CPU cho UAV mang lại lợi ích lớn nhất nhưng giảm dần
 theo dạng $1/\sum a_i^{-1}$; (ii) băng thông HAPS là nút thắt khi chính sách dựa nhiều vào HAPS, nên khi băng HAPS
 hẹp, chính sách nên được huấn luyện lại; (iii) hàm chi phí quyết định hành vi: trọng số năng lượng $\beta=0{,}08$
-làm năng lượng thiết bị gần như bị bỏ qua, và phạt trễ hạn dạng chỉ báo khiến chính sách hy sinh nhiệm vụ đã
-trễ. Ngoài ra, việc MATD3 giảm vùng phủ xuống 59--66\% mà vẫn đạt chi phí thấp nhất cho thấy ``phủ hết thiết
+làm năng lượng thiết bị gần như bị bỏ qua, và phạt trễ hạn dạng chỉ báo làm chính sách bỏ mặc nhiệm vụ đã
+chắc chắn trễ. Ngoài ra, việc MATD3 giảm vùng phủ xuống 61--63\% mà vẫn đạt chi phí thấp nhất cho thấy ``phủ hết thiết
 bị'' không phải mục tiêu đúng khi HAPS có thể phục vụ trực tiếp.
 
 \subsection{Hạn chế}
-Các thí nghiệm chính đã dùng đủ 1000 episode, 5 seed như~\cite{goc}, nhưng một số cấu hình cắt bỏ và $\eta_{\max}$ chỉ huấn luyện 250 episode, 1 seed, và phân tích mở rộng (Mục~\ref{sec:ext}) dùng mô hình 150 episode; một số
+Mọi thí nghiệm đã dùng đủ 1000 episode như~\cite{goc}; các biến thể cắt bỏ chỉ có 3 seed nên chênh lệch dưới 10\% chưa đủ cơ sở kết luận; một số
 chi tiết bài báo không nêu được tự chọn (Bảng~\ref{tab:param}); cận dưới Mệnh đề~\ref{p:lb} bỏ qua truyền dẫn
 nên còn lỏng. Mã nguồn cho phép chạy đúng quy mô bài báo bằng một lệnh.
 
@@ -783,7 +783,7 @@ Các chứng minh xác nhận bản đồ quyết định luôn khả thi, P2 l�
 kết quả mới cho thấy phân chia tối ưu cân bằng độ trễ, số mũ ưu tiên vô tác dụng khi nhu cầu bằng nhau và tải
 khó có cận dưới 0,473~s. Mô phỏng xác nhận MATD3 có chi phí thấp nhất, chỉ thấp hơn MADDPG 2--3\% (chưa có ý nghĩa thống kê) và thấp hơn luật cố định
 24--39\%, với phép chia theo nhu cầu là thành phần quan trọng nhất. Phân tích mở rộng chỉ ra hệ thống nhạy nhất với
-CPU của UAV và băng thông HAPS, và hàm phạt chỉ báo tạo đuôi độ trễ dài. Hạn chế chính là một số cấu hình cắt bỏ và phân tích mở rộng chưa chạy đủ quy mô bài báo. Hướng tiếp theo gồm phạt trễ theo mức độ, khuyến khích vùng phủ, điều khiển độ cao và cận dưới
+CPU của UAV, CPU thiết bị và băng thông HAPS, và hàm phạt chỉ báo tạo đuôi độ trễ dài. Hạn chế chính là các biến thể cắt bỏ chỉ có 3 seed. Hướng tiếp theo gồm phạt trễ theo mức độ, khuyến khích vùng phủ, điều khiển độ cao và cận dưới
 có tính thời gian truyền.
 
 \appendices

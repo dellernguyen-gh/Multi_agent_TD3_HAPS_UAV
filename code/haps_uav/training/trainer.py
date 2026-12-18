@@ -48,6 +48,19 @@ def train(algo, scenario="nominal", seed=0, episodes=1000, out_dir="runs/tmp",
     vw = csv.DictWriter(vf, fieldnames=["episode", "val_cost"])
     vw.writeheader()
 
+    try:
+        best = _train_loop(algo, scenario, seed, episodes, out_dir, env, env_cfg, agent, agent_cfg,
+                           eval_every, verbose, mw, mf, vw, vf)
+    finally:              # luôn đóng file nhật ký, kể cả khi bị lỗi hoặc ngắt giữa chừng
+        mf.close()
+        vf.close()
+    torch.save(agent.state_dict(), os.path.join(out_dir, "final.pt"))
+    return best
+
+
+def _train_loop(algo, scenario, seed, episodes, out_dir, env, env_cfg, agent, agent_cfg,
+                eval_every, verbose, mw, mf, vw, vf):
+    """Các episode huấn luyện; trả về chi phí kiểm định tốt nhất."""
     best = np.inf
     steps = 0
     for ep in range(episodes):
@@ -99,7 +112,5 @@ def train(algo, scenario="nominal", seed=0, episodes=1000, out_dir="runs/tmp",
                 print(f"[{algo} | {scenario} | seed {seed}] ep {ep + 1}/{episodes} "
                       f"reward {row['reward']:.2f} cost {row['cost']:.3f} "
                       f"val_cost {val:.3f} (best {best:.3f}) {row['time_s']:.1f}s/ep", flush=True)
-    torch.save(agent.state_dict(), os.path.join(out_dir, "final.pt"))
-    mf.close()
-    vf.close()
     return best
+

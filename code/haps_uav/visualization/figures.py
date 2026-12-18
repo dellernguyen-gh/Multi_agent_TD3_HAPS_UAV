@@ -40,7 +40,7 @@ def fig3(runs, df, out):
     axes[0].set(title="(a) Phần thưởng mỗi episode", xlabel="Episode", ylabel="Tổng phần thưởng")
     axes[1].set(title="(b) Chi phí hệ thống J (TB mỗi slot)", xlabel="Episode", ylabel="Chi phí J")
     axes[1].legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
-    fig.suptitle("Hình 3. Quá trình huấn luyện (tải danh định, M = 3, K = 20; TB trượt 20 episode)", fontsize=10)
+    fig.suptitle("Quá trình huấn luyện (tải danh định, M = 3, K = 20; TB trượt 20 episode)", fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig3_training.png"))
     plt.close(fig)
@@ -106,7 +106,7 @@ def fig4(df, out):
                 h.append(hh)
                 l.append(ll)
     fig.legend(h, l, loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.06))
-    fig.suptitle("Hình 4. Chi phí hệ thống theo tham số nhiệm vụ, số UAV và số thiết bị "
+    fig.suptitle("Chi phí hệ thống theo tham số nhiệm vụ, số UAV và số thiết bị "
                  "(thanh lỗi = độ lệch chuẩn qua các seed)", fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig4_cost.png"))
