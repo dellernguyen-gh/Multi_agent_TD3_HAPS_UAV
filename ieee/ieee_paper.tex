@@ -524,13 +524,14 @@ Source: author; Welch's test~\cite{welch}.}
 \subsection{Training and main comparison}
 Fig.~\ref{fig:train} shows that MATD3 and MADDPG converge within a few tens of episodes, whereas MAPPO is
 slow and fluctuates strongly, as in the article~\cite{goc}. After 1000 episodes the test cost of MATD3 is
-0.190, close to the 0.183--0.188 of the article. Table~\ref{tab:main} confirms that MATD3 is the best under
+0.190, close to the article's 0.183 (test) and 0.188 (training mean). Table~\ref{tab:main} confirms that MATD3 is the best under
 both loads; its advantage over MADDPG is only 2.0\% and 2.6\% and not statistically significant
 ($p=0.21$ and $0.53$, as stated in the article), while its advantage over MAPPO (9.8\% and 12.5\%) and over
-the rules (23.5--38.7\%) is significant ($p<0.01$). Our MAPPO (0.210) is better than the article's 0.262;
-since MAPPO converges most slowly, its final cost depends most on unreported implementation details
-(minibatches, initial policy standard deviation, entropy and value coefficients, Table~\ref{tab:param}),
-whereas the off-policy methods are insensitive to them.
+the rules (23.5--38.7\%) is significant ($p<0.01$). The article gives the MADDPG and MAPPO test costs only as
+percentages relative to MATD3, which imply about 0.187 and 0.216 (nominal); ours (0.193, 0.210) are at the same
+level (its 0.194 and 0.262 are training means, not test costs). MAPPO converges most slowly, so it depends most on
+unreported details (Table~\ref{tab:param}). Under hard load our rules are worse than the article's (2.310 vs.\
+about 1.96), hence our larger margin over them (23.5\% vs.\ 9.4\%).
 
 \begin{figure*}[t]
 \centering
@@ -547,23 +548,24 @@ seeds. Source: author's simulation, corresponding to Fig.~3 of~\cite{goc}.}
 article values from~\cite{goc}.}
 \label{tab:main}
 \footnotesize
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
 \toprule
-& \multicolumn{2}{c}{Nominal load} & Hard load\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-4}
-Method & Ours & Article~\cite{goc} & Ours\\
+& \multicolumn{2}{c}{Nominal load} & \multicolumn{2}{c}{Hard load}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Ours & Article & Ours & Article\\
 \midrule
-\textbf{MATD3} & \textbf{0.190$\pm$0.005} & 0.183--0.188 & \textbf{1.767$\pm$0.081}\\
-MADDPG & 0.193$\pm$0.003 & 0.194 & 1.814$\pm$0.135\\
-MAPPO & 0.210$\pm$0.011 & 0.262 & 2.019$\pm$0.073\\
-Fixed position & 0.309$\pm$0.021 & -- & 2.375$\pm$0.074\\
-Greedy centroid & 0.288$\pm$0.009 & -- & 2.388$\pm$0.039\\
-HAPS-heavy & 0.298$\pm$0.006 & -- & 2.310$\pm$0.067\\
+\textbf{MATD3} & \textbf{0.190$\pm$0.005} & 0.183 & \textbf{1.767$\pm$0.081} & 1.779\\
+MADDPG & 0.193$\pm$0.003 & $\approx$0.187 & 1.814$\pm$0.135 & $\approx$1.923\\
+MAPPO & 0.210$\pm$0.011 & $\approx$0.216 & 2.019$\pm$0.073 & $\approx$2.141\\
+Fixed position & 0.309$\pm$0.021 & \multirow{3}{*}{$>$0.26} & 2.375$\pm$0.074 & \multirow{3}{*}{$\approx$1.96$^{*}$}\\
+Greedy centroid & 0.288$\pm$0.009 & & 2.388$\pm$0.039 & \\
+HAPS-heavy & 0.298$\pm$0.006 & & 2.310$\pm$0.067 & \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\linewidth}{\scriptsize --: the article reports no numbers for the rule-based baselines. Learned methods: 1000 episodes; every entry is evaluated on 3 test seeds $\times$ 5 episodes.}
+\parbox{\linewidth}{\scriptsize Article: MATD3 from its Table~4; $\approx$: derived from its percentages relative to MATD3; $^{*}$best rule. Learned methods: 1000 episodes; every entry is evaluated on 3 test seeds $\times$ 5 episodes.}
 \end{table}
 
 \subsection{Task parameters, number of UAVs and number of devices}
@@ -827,10 +829,10 @@ All qualitative conclusions of the article~\cite{goc} are reproduced: the rankin
 and the rules under nominal and hard load; an MATD3--MADDPG gap (2--3\%) within the seed-to-seed variation; the
 small impact of the LoS/NLoS and interference channels and the large impact of a narrow HAPS band; the decisive
 role of the demand-aware allocation; and the complexity figures (129 and 215 values). The nominal MATD3 cost
-(0.190) is close to the article's 0.183--0.188.
+(0.190) is close to the article's 0.183; MADDPG and MAPPO match its implied 0.187 and 0.216.
 
 The quantitative differences have three sources. First, MAPPO converges most slowly, so its result is sensitive
-to implementation details; with 1000 episodes the MATD3--MAPPO gap (9.8\%) is smaller than in the article.
+to implementation details; with 1000 episodes the MATD3--MAPPO gap (9.8\%) is smaller than in the article (15.4\%).
 Second, the assumptions on device mobility and initial positions make the UAVs tend to fly towards the border,
 which increases the number of projections. Third, the fixed-exponent result under hard load is explained by a
 proof: with the configuration the article describes, it must coincide with the full method, and our simulation

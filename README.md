@@ -273,9 +273,10 @@ Nhóm so sánh chính, quét tham số, 5 UAV, số thiết bị và biến th�
 ![Hình 3](code/figures/fig3_training.png)
 ![Hình 4](code/figures/fig4_cost.png)
 
-Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 ≈ 0.183–0.188,
-MADDPG ≈ 0.194, MAPPO ≈ 0.262; MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG
-2.3–7.5% (khác biệt với MADDPG nằm trong dao động giữa các lần chạy).
+Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 0.183 (tải khó 1.779);
+MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG 2.3–7.5% (khác biệt với MADDPG nằm trong dao động
+giữa các lần chạy), tức MADDPG ≈ 0.187 và MAPPO ≈ 0.216 ở tải danh định. Các số 0.188, 0.194, 0.262 trong
+Hình 3 của bài báo là trung bình 20 episode huấn luyện cuối, không phải chi phí kiểm tra.
 
 Thư mục [code/ket_qua_mau](code/ket_qua_mau) giữ kết quả của một lần chạy **ngắn** trước đó
 (150 episode, 2 seed), chỉ để minh hoạ đầu ra.
