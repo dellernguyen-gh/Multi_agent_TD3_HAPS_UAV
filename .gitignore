@@ -1,10 +1,12 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
-runs/
-results/
-figures/
 .pytest_cache/
+
+# Kết quả (code/results, code/figures, code/runs) được đưa lên GitHub có chủ ý nên không bỏ qua ở đây.
+
+# LaTeX
 *.aux
 *.log
 *.out
@@ -14,3 +16,11 @@ figures/
 *.synctex.gz
 *.bbl
 *.blg
+*.fls
+*.fdb_latexmk
+*.xdv
+
+# Word / hệ điều hành
+~$*
+.DS_Store
+Thumbs.db

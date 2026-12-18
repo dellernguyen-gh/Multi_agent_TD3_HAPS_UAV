@@ -100,7 +100,7 @@ code/                     TOÀN BỘ MÃ NGUỒN
 ├── requirements.txt      Thư viện cần cài
 ├── results/              KẾT QUẢ ĐẦY ĐỦ: CSV kết quả kiểm tra của mọi nhóm thí nghiệm (1000 episode)
 ├── figures/              Hình 3–5 và tables.md (Bảng so sánh, Bảng 3–6) từ kết quả đầy đủ
-├── runs/                 Mô hình đã huấn luyện (config, metrics, val, best.pt, final.pt) của từng run
+├── runs/                 Mô hình đã huấn luyện của lần chạy đầy đủ (config, metrics, val, best.pt, final.pt)
 └── ket_qua_mau/          Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
 
 sao_luu_tien_trinh/ Sao lưu tiến trình: nhật ký chạy đầy đủ (run_log.txt), chạy thử nhanh, chạy rút gọn Bảng 4–5
@@ -168,11 +168,12 @@ python run_experiments.py --exp main channel devices --episodes 300 --seeds 3 --
 ```
 
 **Chạy đúng như bài báo** (1000 episode, 5 seed, 3 seed cho ablation) rất tốn thời gian:
-`--exp all --preset full` có 195 run huấn luyện. Trên laptop 4 nhân (Intel i7-1065G7) chạy
-7 tiến trình song song, mỗi run mất khoảng 2,5–3 giờ và cả bộ mất khoảng 3,5 ngày.
+`--exp all --preset full` có 195 run huấn luyện. Trên laptop 4 nhân (Intel i7-1065G7), mỗi run
+mất khoảng 2–3 giờ và cả bộ mất khoảng 4–5 ngày (kết quả trong `code/results/` được chạy như vậy,
+nhật ký ở `sao_luu_tien_trinh/run_log.txt`).
 
 ```bash
-python run_experiments.py --exp all --preset full --workers 8
+python run_experiments.py --exp all --preset full --workers 4
 python plot_results.py
 ```
 
