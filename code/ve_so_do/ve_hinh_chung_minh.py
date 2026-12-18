@@ -70,7 +70,12 @@ def shannon():
 
 # ------------------------------------------------ Mệnh đề chia tối ưu (cân bằng độ trễ)
 def optimal_split():
-    a = np.array([1.208, 0.721, 0.633])          # thời gian xử lý toàn bộ nhiệm vụ: tại chỗ, UAV, HAPS
+    # Thời gian nếu xử lý TOÀN BỘ nhiệm vụ trung bình (D = 0,725 Mb, c = 1000) tại mỗi nơi, gồm cả
+    # thời gian truyền: UAV chia 3 MHz, 8 GHz cho 8 thiết bị (cách 200 m), HAPS chia 8 MHz, 35 GHz cho 20.
+    D, c = 0.725e6, 1000
+    a = np.array([D * c / 0.6e9,
+                  D / rate(3e6 / 8, np.hypot(200, 100), 2.2) + D * c / (8e9 / 8),
+                  D / rate(8e6 / 20, 20e3, 2.0) + D * c / (35e9 / 20)])     # ≈ (1,21; 0,82; 0,63) s
     inv = 1 / a
     x_star = inv / inv.sum()
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
