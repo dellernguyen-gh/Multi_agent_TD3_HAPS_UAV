@@ -108,7 +108,7 @@ sao_luu_tien_trinh/ Sao lưu tiến trình: nhật ký chạy đầy đủ (run_
                     các chương LaTeX của bản báo cáo dài 13-12 (bao_cao_day_du_13-12/, số liệu chạy mẫu 150 episode)
 bao_cao/            BÁO CÁO: bao_cao.docx, bao_cao.pdf (số liệu đầy đủ), tai_lieu.bib;
                     hinh/ (hình trong báo cáo), so_do/ (sơ đồ, mindmap; bản tiếng Anh trong so_do/en/),
-                    tai_lieu/Tong_hop_toan_bo.docx (giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ; số liệu của lần chạy mẫu 13-12)
+                    tai_lieu/Tong_hop_toan_bo.docx (giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ; số liệu lần chạy đầy đủ)
 ieee/               Bài tóm tắt theo chuẩn IEEE bằng tiếng Anh (ieee_paper.tex, ieee_paper.pdf), hình chữ tiếng Anh trong ieee/hinh/
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
