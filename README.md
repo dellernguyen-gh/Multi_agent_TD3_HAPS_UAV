@@ -4,7 +4,7 @@ Mã nguồn Python (PyTorch) tái hiện bài báo:
 
 > T.-H. Nguyen, H. T. Nguyen, V. N. Q. Bao, L. V. Nguyen, L. Park,
 > "Multi-agent TD3 for HAPS-assisted Multi-UAV aerial edge computing",
-> *ICT Express* 12(6) (2026) 1521–1526. doi: [10.1016/j.icte.2026.10.009](https://doi.org/10.1016/j.icte.2026.10.009)
+> *ICT Express* 12 (2026) 1521–1526. doi: [10.1016/j.icte.2026.10.009](https://doi.org/10.1016/j.icte.2026.10.009)
 
 Đây là bản **tái hiện độc lập** dựa trên nội dung bài báo, không phải mã gốc của tác giả.
 Những chỗ bài báo không nêu rõ đều được ghi lại trong [PARAMETERS.md](PARAMETERS.md).
