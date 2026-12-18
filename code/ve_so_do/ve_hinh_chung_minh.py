@@ -3,7 +3,7 @@
     python ve_so_do/ve_hinh_chung_minh.py      # (chạy trong code/) ghi các file PNG vào bao_cao/so_do/
 
 Mọi con số được tính trực tiếp từ tham số Bảng 2 của bài báo; số liệu MATD3 và các luật
-lấy từ code/ket_qua_mau/ (lần chạy mẫu).
+lấy từ kết quả đầy đủ trong code/results/ (1000 episode).
 """
 import os
 
@@ -83,7 +83,7 @@ def optimal_split():
         best.append(T.min())
     ax.plot(rho, best, color=BLUE, lw=2)
     ax.axvline(x_star[1] + x_star[2], color=GREEN, ls="--", label=f"ρ* = {x_star[1] + x_star[2]:.2f} (tính tay)")
-    ax.axvline(0.858, color=ORANGE, ls=":", lw=2, label="ρ = 0,86 (MATD3 học được)")
+    ax.axvline(0.840, color=ORANGE, ls=":", lw=2, label="ρ = 0,84 (MATD3 học được)")
     ax.set_xlabel("Tỉ lệ offload ρ")
     ax.set_ylabel("Độ trễ tốt nhất max(ba phần) (s)")
     ax.set_title("(a) Độ trễ theo ρ (đã chọn η tốt nhất)")
@@ -154,7 +154,7 @@ def overestimation():
 # ------------------------------------------------ Mệnh đề cận dưới ở tải khó
 def lower_bound():
     names = ["Cận dưới\n(lý thuyết)", "MATD3", "MADDPG", "MAPPO", "HAPS-heavy", "Centroid", "Fixed"]
-    vals = [0.473, 0.812, 0.928, 1.102, 1.001, 1.077, 1.101]   # độ trễ trung bình ở tải khó (s)
+    vals = [0.473, 0.863, 0.887, 1.002, 0.986, 1.057, 1.030]   # độ trễ trung bình ở tải khó (s), results/main.csv
     cols = [GREEN, BLUE, ORANGE, "#13b5a8", "#2d8f2d", "#ef7fae", "#f2a900"]
     fig, ax = plt.subplots(figsize=(8, 3.8))
     ax.bar(names, vals, color=cols)

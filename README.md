@@ -104,10 +104,11 @@ code/                     TOÀN BỘ MÃ NGUỒN
 └── ket_qua_mau/          Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
 
 sao_luu_tien_trinh/ Sao lưu tiến trình: nhật ký chạy đầy đủ (run_log.txt), chạy thử nhanh, chạy rút gọn Bảng 4–5
-                    (250 episode, 1 seed), bản báo cáo/bài IEEE trước khi cập nhật (gồm bản IEEE tiếng Việt)
-bao_cao/            BÁO CÁO: bao_cao.docx, bao_cao.pdf (số liệu đầy đủ); nguồn LaTeX từng chương trong chuong/;
+                    (250 episode, 1 seed), bản báo cáo/bài IEEE trước khi cập nhật (gồm bản IEEE tiếng Việt),
+                    các chương LaTeX của bản báo cáo dài 13-12 (bao_cao_day_du_13-12/, số liệu chạy mẫu 150 episode)
+bao_cao/            BÁO CÁO: bao_cao.docx, bao_cao.pdf (số liệu đầy đủ), tai_lieu.bib;
                     hinh/ (hình trong báo cáo), so_do/ (sơ đồ, mindmap; bản tiếng Anh trong so_do/en/),
-                    tai_lieu/Tong_hop_toan_bo.docx (giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ)
+                    tai_lieu/Tong_hop_toan_bo.docx (giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ; số liệu của lần chạy mẫu 13-12)
 ieee/               Bài tóm tắt theo chuẩn IEEE bằng tiếng Anh (ieee_paper.tex, ieee_paper.pdf), hình chữ tiếng Anh trong ieee/hinh/
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
@@ -264,9 +265,9 @@ Nhóm so sánh chính, quét tham số, 5 UAV, số thiết bị và biến th�
 | Greedy centroid | 0.288 ± 0.009 | 2.388 ± 0.039 |
 | HAPS-heavy | 0.298 ± 0.006 | 2.310 ± 0.067 |
 
-- MATD3 thấp hơn MAPPO 9.8% và 12.5%, thấp hơn các luật cố định 24–39% (Welch, p < 0.01).
+- MATD3 thấp hơn MAPPO 9.8% và 12.5%, thấp hơn các luật cố định 23.5–38.7% (Welch, p < 0.01).
 - MATD3 chỉ thấp hơn MADDPG 2.0% và 2.6%, **không có ý nghĩa thống kê** (p = 0.21 và 0.53), giống nhận xét của bài báo.
-- Với 5 UAV, 40 thiết bị, MATD3 vẫn thấp nhất (0.269). Kênh LoS/NLoS và giao thoa chỉ tăng chi phí MATD3 1.6% và 3.7%; thu hẹp băng HAPS còn 3 MHz tăng 16%.
+- Với 5 UAV, 40 thiết bị, MATD3 vẫn thấp nhất (0.269). Kênh LoS/NLoS và giao thoa chỉ tăng chi phí MATD3 1.8% và 3.9%; thu hẹp băng HAPS còn 3 MHz tăng 16%.
 - Bảng 4–5 (cắt bỏ, η_max; 1000 episode, 3 seed): chia đều tài nguyên làm chi phí tăng 32% và 18% (p < 0.01), là thành phần quan trọng nhất; cố định số mũ ở tải khó cho kết quả trùng khớp bản đầy đủ, đúng như chứng minh trong báo cáo.
 
 ![Hình 3](code/figures/fig3_training.png)
