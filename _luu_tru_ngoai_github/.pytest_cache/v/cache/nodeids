@@ -1,9 +1,0 @@
-[
-  "tests/test_env.py::test_all_local_has_no_offload_energy",
-  "tests/test_env.py::test_constraints_hold_for_random_actions",
-  "tests/test_env.py::test_dimensions_match_paper",
-  "tests/test_env.py::test_seeds",
-  "tests/test_env.py::test_seeds_never_overlap",
-  "tests/test_env.py::test_stuck_uav_is_not_pushed",
-  "tests/test_env.py::test_u_minus_one_keeps_covered_devices_local"
-]

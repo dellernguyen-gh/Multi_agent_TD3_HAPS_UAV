@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .data import agg
+from .lang import tr
 from .style import COLOR, LABEL, MARKER, METHODS, plt
 
 # ------------------------------------------------------------------ Hình 3
@@ -26,7 +27,7 @@ def fig3(runs, df, out):
             Y = pd.DataFrame(Y.T).rolling(20, min_periods=1).mean().values.T   # TB 20 episode
             mu, sd = Y.mean(0), Y.std(0)
             x = np.arange(1, n + 1)
-            ax.plot(x, mu, color=COLOR[m], lw=2, label=f"{LABEL[m]} ({len(files)} seed)")
+            ax.plot(x, mu, color=COLOR[m], lw=2, label=f"{tr(LABEL[m])} ({len(files)} seed)")
             if len(files) > 1:
                 ax.fill_between(x, mu - sd, mu + sd, color=COLOR[m], alpha=0.18, lw=0)
     if not any_data:
@@ -36,11 +37,11 @@ def fig3(runs, df, out):
         for r in ["fixed", "centroid", "haps_heavy"]:
             mu, _, k = agg(df, "nominal", r)
             if k:
-                axes[1].axhline(mu, color=COLOR[r], lw=1.5, ls="--", label=f"{LABEL[r]} (luật)")
-    axes[0].set(title="(a) Phần thưởng mỗi episode", xlabel="Episode", ylabel="Tổng phần thưởng")
-    axes[1].set(title="(b) Chi phí hệ thống J (TB mỗi slot)", xlabel="Episode", ylabel="Chi phí J")
+                axes[1].axhline(mu, color=COLOR[r], lw=1.5, ls="--", label=f"{tr(LABEL[r])} {tr('(luật)')}")
+    axes[0].set(title=tr("(a) Phần thưởng mỗi episode"), xlabel="Episode", ylabel=tr("Tổng phần thưởng"))
+    axes[1].set(title=tr("(b) Chi phí hệ thống J (TB mỗi slot)"), xlabel="Episode", ylabel=tr("Chi phí J"))
     axes[1].legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
-    fig.suptitle("Quá trình huấn luyện (tải danh định, M = 3, K = 20; TB trượt 20 episode)", fontsize=10)
+    fig.suptitle(tr("Quá trình huấn luyện (tải danh định, M = 3, K = 20; TB trượt 20 episode)"), fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig3_training.png"))
     plt.close(fig)
@@ -61,8 +62,8 @@ def _line_panel(ax, df, xs, scens, xlabel, title):
             continue
         ok = True
         ax.errorbar(xs, mu, yerr=sd, color=COLOR[m], marker=MARKER[m], ms=7, lw=2, capsize=3,
-                    label=LABEL[m], markeredgecolor="white", markeredgewidth=1)
-    ax.set(xlabel=xlabel, ylabel="Chi phí hệ thống J", title=title)
+                    label=tr(LABEL[m]), markeredgecolor="white", markeredgewidth=1)
+    ax.set(xlabel=xlabel, ylabel=tr("Chi phí hệ thống J"), title=title)
     return ok
 
 
@@ -72,10 +73,10 @@ def fig4(df, out):
     fig, axes = plt.subplots(1, 4, figsize=(17, 4))
     ok = []
     ok.append(_line_panel(axes[0], df, [0.4, 0.8, 1.2], ["hard:D=0.4", "hard:D=0.8", "hard"],
-                          "Kích thước nhiệm vụ D (Mbit)", "(a) Theo kích thước nhiệm vụ"))
+                          tr("Kích thước nhiệm vụ D (Mbit)"), tr("(a) Theo kích thước nhiệm vụ")))
     ok.append(_line_panel(axes[1], df, [600, 800, 1000, 1200, 1400],
                           ["hard:c=600", "hard:c=800", "hard:c=1000", "hard:c=1200", "hard"],
-                          "Mật độ chu kỳ c (chu kỳ/bit)", "(b) Theo mật độ chu kỳ"))
+                          tr("Mật độ chu kỳ c (chu kỳ/bit)"), tr("(b) Theo mật độ chu kỳ")))
     # (c) số UAV: cột nhóm
     ax = axes[2]
     groups = [("M=3, K=20", "nominal"), ("M=5, K=40", "nominal:M=5,K=40,L=1291")]
@@ -88,14 +89,14 @@ def fig4(df, out):
             continue
         okc = True
         x = np.arange(len(groups)) + (i - 2.5) * w
-        ax.bar(x, mu, width=w * 0.9, yerr=[v[1] for v in vals], color=COLOR[m], label=LABEL[m],
+        ax.bar(x, mu, width=w * 0.9, yerr=[v[1] for v in vals], color=COLOR[m], label=tr(LABEL[m]),
                capsize=2, error_kw={"lw": 1})
     ax.set_xticks(range(len(groups)), [g for g, _ in groups])
-    ax.set(ylabel="Chi phí hệ thống J", title="(c) Theo số UAV (tải danh định)")
+    ax.set(ylabel=tr("Chi phí hệ thống J"), title=tr("(c) Theo số UAV (tải danh định)"))
     ok.append(okc)
     ok.append(_line_panel(axes[3], df, [10, 20, 30, 40],
                           ["nominal:K=10", "nominal", "nominal:K=30", "nominal:K=40"],
-                          "Số thiết bị K", "(d) Theo số thiết bị (huấn luyện với K = 20)"))
+                          tr("Số thiết bị K"), tr("(d) Theo số thiết bị (huấn luyện với K = 20)")))
     if not any(ok):
         plt.close(fig)
         return False
@@ -106,8 +107,8 @@ def fig4(df, out):
                 h.append(hh)
                 l.append(ll)
     fig.legend(h, l, loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.06))
-    fig.suptitle("Chi phí hệ thống theo tham số nhiệm vụ, số UAV và số thiết bị "
-                 "(thanh lỗi = độ lệch chuẩn qua các seed)", fontsize=10)
+    fig.suptitle(tr("Chi phí hệ thống theo tham số nhiệm vụ, số UAV và số thiết bị "
+                    "(thanh lỗi = độ lệch chuẩn qua các seed)"), fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig4_cost.png"))
     plt.close(fig)
@@ -132,9 +133,9 @@ def fig5(runs, out):
         path.append(env.q.copy())
     path = np.array(path)
     fig, ax = plt.subplots(figsize=(5.6, 5.6))
-    ax.scatter(w0[:, 0], w0[:, 1], s=18, color="#9c9c9c", label="Thiết bị (đầu episode)", zorder=2)
+    ax.scatter(w0[:, 0], w0[:, 1], s=18, color="#9c9c9c", label=tr("Thiết bị (đầu episode)"), zorder=2)
     ax.scatter(env.w[:, 0], env.w[:, 1], s=18, facecolor="none", edgecolor="#555555",
-               label="Thiết bị (cuối episode)", zorder=2)
+               label=tr("Thiết bị (cuối episode)"), zorder=2)
     uav_cols = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
     for m in range(env.M):
         c = uav_cols[m % len(uav_cols)]
@@ -142,9 +143,9 @@ def fig5(runs, out):
         ax.scatter(*path[0, m], marker="o", s=60, color=c, edgecolor="white", zorder=4)
         ax.scatter(*path[-1, m], marker="X", s=90, color=c, edgecolor="white", zorder=4)
         ax.add_patch(plt.Circle(path[-1, m], cfg.coverage, color=c, fill=False, ls=":", lw=1))
-    ax.scatter(*env.haps_xy, marker="*", s=220, color="#333333", label="HAPS (hình chiếu)", zorder=5)
+    ax.scatter(*env.haps_xy, marker="*", s=220, color="#333333", label=tr("HAPS (hình chiếu)"), zorder=5)
     ax.set(xlim=(0, cfg.L), ylim=(0, cfg.L), xlabel="x (m)", ylabel="y (m)", aspect="equal",
-           title="Quỹ đạo UAV do MATD3 điều khiển trong 1 episode\n(● đầu, ✕ cuối, nét chấm = vùng phủ 420 m)")
+           title=tr("Quỹ đạo UAV do MATD3 điều khiển trong 1 episode\n(● đầu, ✕ cuối, nét chấm = vùng phủ 420 m)"))
     ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1))
     fig.savefig(os.path.join(out, "fig5_trajectory.png"))
     plt.close(fig)

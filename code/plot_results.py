@@ -2,6 +2,7 @@
 
     python plot_results.py                      # đọc runs/ và results/, ghi vào figures/
     python plot_results.py --runs runs --results results --out figures
+    python plot_results.py --lang en --out figures/en   # chữ tiếng Anh (cho bài IEEE)
 
 Sinh ra (chỉ những gì đã có dữ liệu):
   figures/fig3_training.png      – Hình 3: phần thưởng và chi phí theo episode
@@ -13,6 +14,7 @@ import argparse
 import os
 
 from haps_uav.visualization import fig3, fig4, fig5, load_results, tables
+from haps_uav.visualization.lang import set_lang
 
 
 def main():
@@ -20,7 +22,9 @@ def main():
     p.add_argument("--runs", default="runs")
     p.add_argument("--results", default="results")
     p.add_argument("--out", default="figures")
+    p.add_argument("--lang", default="vi", choices=["vi", "en"], help="ngôn ngữ chữ trên hình")
     a = p.parse_args()
+    set_lang(a.lang)
     os.makedirs(a.out, exist_ok=True)
     df = load_results(a.results)
     for name, ok in [("fig3_training.png", fig3(a.runs, df, a.out)),

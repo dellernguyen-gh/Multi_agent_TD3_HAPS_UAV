@@ -35,7 +35,8 @@ def move_uavs(q_old, energy, dx, dy, cfg: EnvConfig, rng):
     q_new = q_old + disp * scale[:, None]
     # Đếm số cặp vi phạm d_min, rồi sửa: đẩy đối xứng hai UAV ra xa nhau.
     # UAV đã hết pin không thể bay nên đứng yên; UAV còn lại tự né toàn bộ khoảng thiếu.
-    # (Với tham số Bảng 2, một episode tốn tối đa ϱ·V_max·T = 40 kJ < 250 kJ nên trường
+    # (Với tham số Bảng 2, mỗi trục dời tối đa V_max·Δt nên một slot bay tối đa 25√2 ≈ 35,4 m,
+    # một episode tốn tối đa ϱ·25√2·T ≈ 56,6 kJ < 250 kJ nên trường
     # hợp hết pin không xảy ra; xử lý này chỉ để mô hình nhất quán khi đổi tham số.)
     stuck = max_dist <= 1e-9
     viol = sum(np.linalg.norm(q_new[i] - q_new[j]) < cfg.d_min

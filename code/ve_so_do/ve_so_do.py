@@ -1,9 +1,13 @@
 """Vẽ các sơ đồ minh họa dùng trong báo cáo (cần graphviz và matplotlib).
 
-    python ve_so_do/ve_so_do.py      # (chạy trong code/) ghi các file PNG vào docs/so_do/
+    python ve_so_do/ve_so_do.py            # (chạy trong code/) ghi các file PNG vào docs/so_do/
+    python ve_so_do/ve_so_do.py --lang en  # chữ tiếng Anh, ghi vào docs/so_do/en/ (cho bài IEEE)
 """
+import argparse
 import os
+import re
 import subprocess
+import sys
 
 import matplotlib
 
@@ -15,6 +19,21 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
                    "docs", "so_do")
 os.makedirs(OUT, exist_ok=True)
 FONT = "DejaVu Sans"
+LANG = "vi"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ban_dich_en import EN  # noqa: E402
+
+
+def T(s):
+    """Chữ trên hình theo ngôn ngữ đã chọn."""
+    return EN.get(s, s) if LANG == "en" else s
+
+
+def _dich_dot(src):
+    """Dịch mọi nhãn label="..." trong mã Graphviz."""
+    if LANG != "en":
+        return src
+    return re.sub(r'label="((?:[^"\\]|\\.)*)"', lambda m: 'label="' + EN.get(m.group(1), m.group(1)) + '"', src)
 plt.rcParams.update({"font.family": FONT, "savefig.dpi": 200, "savefig.bbox": "tight"})
 
 
@@ -22,7 +41,8 @@ def dot(name, src, engine="dot"):
     """Biên dịch mã Graphviz thành PNG."""
     path = os.path.join(OUT, name + ".png")
     try:
-        subprocess.run([engine, "-Tpng", "-Gdpi=170", "-o", path], input=src.encode("utf-8"), check=True)
+        subprocess.run([engine, "-Tpng", "-Gdpi=170", "-o", path], input=_dich_dot(src).encode("utf-8"),
+                       check=True)
     except FileNotFoundError:
         raise SystemExit(f"Không tìm thấy lệnh '{engine}' của Graphviz. Cài Graphviz "
                          "(https://graphviz.org/download/) và thêm vào PATH rồi chạy lại.") from None
@@ -40,7 +60,7 @@ def system_model():
     fig, ax = plt.subplots(figsize=(9, 5.6))
     ax.set_xlim(0, 10); ax.set_ylim(0, 6.4); ax.axis("off")
     ax.add_patch(Rectangle((0.3, 0.2), 9.4, 0.5, color="#e8efe3"))
-    ax.text(9.6, 0.35, "Mặt đất – vùng 1000 m × 1000 m", ha="right", fontsize=9, color="#4b6b3a")
+    ax.text(9.6, 0.35, T("Mặt đất – vùng 1000 m × 1000 m"), ha="right", fontsize=9, color="#4b6b3a")
     # HAPS
     ax.add_patch(Rectangle((4.2, 5.4), 1.6, 0.45, color="#1f3864"))
     ax.text(5.0, 5.62, "HAPS", color="white", ha="center", va="center", fontweight="bold")
@@ -54,7 +74,7 @@ def system_model():
         ax.add_patch(Circle((x, 1.0), 1.45, color=c, alpha=0.08))
         ax.plot([x - 0.35, x + 0.35], [y, y], color=c, lw=4)
         ax.plot([x], [y + 0.12], marker="o", color=c, ms=10)
-    ax.text(0.3, 3.75, "UAV: 100 m · CPU 8 GHz · 3 MHz · bán kính phủ 420 m", fontsize=9,
+    ax.text(0.3, 3.75, T("UAV: 100 m · CPU 8 GHz · 3 MHz · bán kính phủ 420 m"), fontsize=9,
             bbox=dict(fc="white", ec="none", alpha=0.9))
     for i, ((x, y), a) in enumerate(zip(devs, assign)):
         ax.add_patch(Rectangle((x - 0.1, y - 0.1), 0.2, 0.2, color="#555555"))
@@ -65,11 +85,11 @@ def system_model():
         if i in (3, 6, 10):
             ax.add_patch(FancyArrowPatch((x, y + 0.12), (5.0, 5.35), arrowstyle="-|>", mutation_scale=8,
                                          color="#1f3864", lw=1, ls="--"))
-    ax.text(9.4, 1.55, "ngoài vùng phủ:\nchỉ dùng HAPS", fontsize=8, ha="center",
+    ax.text(9.4, 1.55, T("ngoài vùng phủ:\nchỉ dùng HAPS"), fontsize=8, ha="center",
             bbox=dict(fc="white", ec="none", alpha=0.9))
-    ax.text(0.4, 1.55, "Thiết bị IoT", fontsize=9)
-    ax.text(0.3, 6.25, "→ nét liền: gửi phần việc lên UAV gần nhất\n⇢ nét đứt: gửi phần việc lên HAPS\n"
-            "Phần còn lại xử lý tại thiết bị (0,6 GHz).\nBa phần chạy SONG SONG.", fontsize=9, va="top",
+    ax.text(0.4, 1.55, T("Thiết bị IoT"), fontsize=9)
+    ax.text(0.3, 6.25, T("→ nét liền: gửi phần việc lên UAV gần nhất\n⇢ nét đứt: gửi phần việc lên HAPS\n"
+                         "Phần còn lại xử lý tại thiết bị (0,6 GHz).\nBa phần chạy SONG SONG."), fontsize=9, va="top",
             bbox=dict(fc="white", ec="#cccccc"))
     p = os.path.join(OUT, "so_do_mo_hinh_he_thong.png")
     fig.savefig(p); plt.close(fig)
@@ -87,15 +107,15 @@ def task_split():
         x = 0
         for name, w, c in segs:
             ax.barh(y, w, left=x, color=c, edgecolor="white", height=0.6)
-            ax.text(x + w / 2, y, name, ha="center", va="center", fontsize=9, color="white")
+            ax.text(x + w / 2, y, T(name), ha="center", va="center", fontsize=9, color="white")
             x += w
-        ax.text(-0.05, y, lab, ha="right", va="center", fontsize=10)
+        ax.text(-0.05, y, T(lab), ha="right", va="center", fontsize=10)
     ax.axvline(1.1, color="#e24d4d", ls="--")
-    ax.text(1.12, 2.45, "T_k = max của ba phần", color="#e24d4d", fontsize=9)
+    ax.text(1.12, 2.45, T("T_k = max của ba phần"), color="#e24d4d", fontsize=9)
     ax.axvline(1.3, color="#333333", ls=":")
-    ax.text(1.32, -0.45, "hạn chót T_max", fontsize=9)
+    ax.text(1.32, -0.45, T("hạn chót T_max"), fontsize=9)
     ax.set_xlim(-0.02, 1.8); ax.set_ylim(-0.7, 2.7)
-    ax.set_yticks([]); ax.set_xlabel("thời gian trong slot (minh họa)")
+    ax.set_yticks([]); ax.set_xlabel(T("thời gian trong slot (minh họa)"))
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     p = os.path.join(OUT, "so_do_chia_nhiem_vu.png")
@@ -117,7 +137,7 @@ b -> {b1 [label="Kênh truyền (3)–(4)"]; b2 [label="Tính toán (5)–(9)"];
 c -> {c1 [label="MATD3 (đề xuất)"]; c2 [label="MADDPG"]; c3 [label="MAPPO"]; c4 [label="3 luật cố định"]};
 d -> {d1 [label="haps_uav/environment"]; d2 [label="haps_uav/algorithms"]; d3 [label="training · experiments"]; d4 [label="visualization · analysis"]};
 e -> {e1 [label="Danh định / Tải khó"]; e2 [label="Quét D, c, M, K"]; e3 [label="Biến thể kênh"]; e4 [label="Cắt bỏ (ablation)"]};
-f -> {f1 [label="MATD3 thấp nhất\\nJ = 0,188"]; f2 [label="Gần MADDPG,\\nvượt MAPPO và luật"]};
+f -> {f1 [label="MATD3 thấp nhất\\nJ = 0,190"]; f2 [label="Gần MADDPG,\\nvượt MAPPO và luật"]};
 g -> {g1 [label="Độ nhạy tham số"]; g2 [label="Phân rã chi phí"]; g3 [label="Phân bố độ trễ"]; g4 [label="Cận dưới lý thuyết"]};
 '''
 
@@ -228,6 +248,13 @@ i -> t -> q -> e -> p -> a;
 
 
 def main():
+    global LANG, OUT
+    p = argparse.ArgumentParser(description="Vẽ các sơ đồ minh họa")
+    p.add_argument("--lang", default="vi", choices=["vi", "en"])
+    LANG = p.parse_args().lang
+    if LANG == "en":
+        OUT = os.path.join(OUT, "en")
+        os.makedirs(OUT, exist_ok=True)
     out = [system_model(), task_split(),
            dot("so_do_tu_duy_du_an", "digraph G {" + MINDMAP + "}", engine="twopi"),
            dot("so_do_mot_slot", "digraph G {" + SLOT + "}"),

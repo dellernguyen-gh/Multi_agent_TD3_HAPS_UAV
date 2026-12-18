@@ -1,14 +1,14 @@
 % =====================================================================
-%  Bài tóm tắt chuẩn IEEE (IEEEtran, hai cột)
-%  Biên dịch: xelatex ieee_paper.tex (2 lần). Overleaf: Compiler = XeLaTeX
+%  IEEE-format summary paper (IEEEtran, two columns, English)
+%  Build: xelatex -> bibtex -> xelatex -> xelatex. Overleaf: Compiler = XeLaTeX
 % =====================================================================
 \documentclass[journal,10pt]{IEEEtran}
 \usepackage{fontspec}
-\usepackage[vietnamese]{babel}
+\usepackage[english]{babel}
 \setmainfont{TeX Gyre Termes}[NFSSFamily=ptm]
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
-\usepackage{booktabs,multirow}
+\usepackage{booktabs,multirow,array}
 \usepackage{cite}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
@@ -17,14 +17,10 @@
 \graphicspath{{hinh/}}
 \setlength{\tabcolsep}{3.5pt}
 
-\newtheorem{proposition}{Mệnh đề}
-\newtheorem{lemma}{Bổ đề}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
 \theoremstyle{remark}
-\newtheorem{remark}{Nhận xét}
-\renewcommand{\proofname}{Chứng minh}
-\floatname{algorithm}{Thuật toán}
-\algrenewcommand\algorithmicrequire{\textbf{Vào:}}
-\algrenewcommand\algorithmicensure{\textbf{Ra:}}
+\newtheorem{remark}{Remark}
 
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\ind}{\mathbf{1}}
@@ -35,458 +31,483 @@
 
 \begin{document}
 
-\title{Tái hiện và phân tích thuật toán Multi-Agent TD3 cho điện toán biên trên không nhiều UAV có HAPS hỗ trợ}
+\title{Reproduction and Analysis of Multi-Agent TD3 for HAPS-Assisted Multi-UAV Aerial Edge Computing}
 
-\author{Nguyễn Hải Sơn (MSSV: 068206002816)\\
-Giảng viên hướng dẫn: Võ Tấn Sang\\
-Môn học: Mô phỏng hệ thống truyền thông\\
-Viện Đào tạo Chất lượng cao, Trường Đại học Giao thông Vận tải TP.HCM (UTH)%
-\thanks{Nguyễn Hải Sơn, sinh viên Trường Đại học Giao thông Vận tải Thành phố Hồ Chí Minh (UTH). Giảng viên hướng dẫn: Võ Tấn Sang, Trường Đại học Giao thông Vận tải Thành phố Hồ Chí Minh.}%
-\thanks{Bài viết tóm tắt báo cáo môn Mô phỏng hệ thống truyền thông về bài báo của T.-H. Nguyen và cộng sự,
+\author{Nguyễn Hải Sơn (Student ID: 068206002816)\\
+Supervisor: Võ Tấn Sang\\
+Course: Communication Systems Simulation\\
+Institute of High-Quality Training, Ho Chi Minh City University of Transport (UTH)%
+\thanks{Nguyễn Hải Sơn is a student at Ho Chi Minh City University of Transport (UTH). Supervisor: Võ Tấn Sang, Ho Chi Minh City University of Transport.}%
+\thanks{This paper summarises a course report for Communication Systems Simulation on the article by T.-H. Nguyen \emph{et al.},
 \emph{ICT Express} 12(6):1521--1526, 2026.}}
 
-\markboth{Báo cáo môn Mô phỏng hệ thống truyền thông, 2026}{Tái hiện và phân tích MATD3 cho điện toán biên trên không}
+\markboth{Course report, Communication Systems Simulation, 2026}{Reproduction and analysis of MATD3 for aerial edge computing}
 
 \maketitle
 
 \begin{abstract}
-Bài viết tóm tắt một nghiên cứu tái hiện bài báo đề xuất thuật toán Multi-Agent Twin Delayed
-DDPG (MATD3) cho mạng điện toán biên trên không, trong đó nhiều UAV làm máy chủ biên và một trạm
-tầng bình lưu (HAPS) làm tầng hỗ trợ. Mỗi UAV là một tác tử chỉ quan sát cục bộ và đưa ra hành
-động năm chiều; một bản đồ quyết định xác định biến hành động thành quỹ đạo, tỉ lệ offload ba phần
-và phân bổ CPU, băng thông. Chúng tôi (i)~trình bày cơ sở lý thuyết của các kỹ thuật, (ii)~chứng
-minh chặt chẽ các tính chất bài báo chỉ nêu (tính khả thi của bản đồ, quan hệ giữa hai bài toán,
-các cận của phần thưởng) và bổ sung các kết quả mới (phân chia tối ưu cân bằng độ trễ, điều kiện
-làm số mũ ưu tiên mất tác dụng, cận dưới độ trễ ở tải khó), (iii)~xây dựng lại toàn bộ mô phỏng
-bằng PyTorch, và (iv)~phân tích các khía cạnh bài báo chưa đề cập. Kết quả xác nhận MATD3 có chi
-phí thấp nhất (0,190 ở tải danh định, 1,767 ở tải khó; 1000 episode, 5 seed), chỉ thấp hơn MADDPG 2--3\% (chưa có ý nghĩa thống kê) và thấp hơn các luật cố định
-24--39\%. Các khác biệt cắt bỏ so với bài báo được giải thích bằng chứng minh. Phân tích mở rộng cho
-thấy hệ thống nhạy nhất với CPU của UAV, sau đó là CPU thiết bị và băng thông HAPS, và phạt trễ hạn dạng
-chỉ báo tạo đuôi độ trễ dài ở tải khó.
+This paper summarises a reproduction study of an article that proposes Multi-Agent Twin Delayed
+DDPG (MATD3) for aerial edge computing networks, in which several UAVs act as edge servers and a
+high-altitude platform station (HAPS) provides a supporting tier. Each UAV is an agent that observes
+only local information and outputs a five-dimensional action; a deterministic decision map turns the
+action into a trajectory, a three-way offloading split and CPU and bandwidth allocations. We (i)~present
+the theoretical background of the techniques involved, (ii)~give rigorous proofs of properties that the
+article only states (feasibility of the map, the relation between the two problems, bounds on the
+reward) and add new results (a latency-balancing optimal split, a condition under which the priority
+exponent has no effect, and a latency lower bound under hard load), (iii)~rebuild the whole simulation
+in PyTorch, and (iv)~analyse aspects the article does not cover. The results confirm that MATD3 attains
+the lowest cost (0.190 under nominal load and 1.767 under hard load; 1000 episodes, 5 seeds); it is only
+2--3\% below MADDPG (not statistically significant) and 23.5--38.7\% below the rule-based baselines.
+The differences from the article in the ablation study are explained by proofs. The extended analysis
+shows that the system is most sensitive to the UAV CPU, followed by the device CPU and the HAPS
+bandwidth, and that the indicator-type deadline penalty creates a long latency tail under hard load.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Điện toán biên, UAV, HAPS, học tăng cường đa tác tử, MATD3, offload từng phần, phân bổ tài nguyên.
+Edge computing, UAV, HAPS, multi-agent reinforcement learning, MATD3, partial offloading, resource allocation.
 \end{IEEEkeywords}
 
 % =====================================================================
-\section{Giới thiệu}
-Các thiết bị IoT có bộ xử lý yếu và pin hạn chế nhưng phải chạy các ứng dụng tính
-toán nặng với hạn chót chặt. Điện toán biên di động (MEC) cho phép thiết bị chuyển một phần công việc
-sang máy chủ gần người dùng~\cite{mao}. Ở nơi thiếu hạ tầng mặt đất, máy chủ có thể được đặt trên UAV
-bay thấp (kênh tốt, năng lực hạn chế) hoặc trên HAPS ở độ cao khoảng 20~km (năng lực lớn, vùng phủ
-rộng, đường truyền dài)~\cite{pham,jia}. Kết hợp hai tầng đòi hỏi đồng thời điều khiển quỹ đạo UAV,
-tỉ lệ chia nhiệm vụ giữa thiết bị, UAV, HAPS, và phân bổ CPU, băng thông của mỗi máy chủ. Các quyết
-định này liên tục, ràng buộc lẫn nhau và thay đổi theo từng giây.
+\section{Introduction}
+IoT devices have weak processors and limited batteries, yet they must run computation-heavy
+applications under tight deadlines. Mobile edge computing (MEC) lets a device move part of its work
+to a server close to the user~\cite{mao}. Where terrestrial infrastructure is lacking, the server can be
+placed on a low-altitude UAV (good channel, limited capacity) or on a HAPS at about 20~km (large
+capacity, wide coverage, long links)~\cite{pham,jia}. Combining the two tiers requires the joint control
+of the UAV trajectories, the split of each task among the device, the UAV and the HAPS, and the CPU and
+bandwidth allocation at every server. These decisions are continuous, coupled and change every second.
 
-Bài báo gốc~\cite{goc} mô hình hóa bài toán như một quá trình quyết định Markov quan sát được một
-phần, hợp tác, trong đó mỗi UAV là một tác tử, và giải bằng MATD3~\cite{matd3}. Đóng góp thiết kế
-chính là hành động năm số cho mỗi UAV, độc lập với số thiết bị $K$, cùng một bản đồ quyết định xác
-định luôn thỏa ràng buộc dung lượng.
+The original article~\cite{goc} models the problem as a cooperative, partially observable Markov
+decision process in which every UAV is an agent, and solves it with MATD3~\cite{matd3}. Its main design
+contribution is a five-number action per UAV, independent of the number of devices $K$, together with a
+deterministic decision map that always satisfies the capacity constraints.
 
-\textit{Công trình liên quan.} Các khảo sát về mạng truy nhập trên không và mạng phi mặt đất~\cite{dao,azari,kurt}
-cho thấy HAPS bổ sung vùng phủ và năng lực tính toán cho UAV; truyền thông UAV và tối ưu quỹ đạo tiết
-kiệm năng lượng được phân tích trong~\cite{zeng16,zeng17}. Với điện toán biên trên không phân cấp HAPS--UAV,
-các nghiên cứu tối ưu hóa offload và tài nguyên bằng phương pháp lồi hoặc lặp~\cite{jia,lakew,nguyen6,truong};
-các nghiên cứu dùng học tăng cường sâu cho offload và quỹ đạo UAV gồm DRL đa tác tử~\cite{zhao}, điều khiển
-quỹ đạo động~\cite{wangtraj}, MAPPO cho tính toán phân cấp~\cite{kang} và bầy UAV~\cite{yu11}. Khác với các
-nghiên cứu trên, bài báo gốc dùng hành động có kích thước cố định cùng bản đồ quyết định xác định~\cite{goc}.
+\textit{Related work.} Surveys of aerial access networks and non-terrestrial networks~\cite{dao,azari,kurt}
+show that HAPS add coverage and computing capacity to UAVs; UAV communications and energy-efficient
+trajectory design are analysed in~\cite{zeng16,zeng17}. For hierarchical HAPS--UAV aerial edge computing,
+offloading and resources have been optimised with convex or iterative methods~\cite{jia,lakew,nguyen6,truong};
+deep reinforcement learning for offloading and UAV trajectories includes multi-agent DRL~\cite{zhao},
+dynamic trajectory control~\cite{wangtraj}, MAPPO for hierarchical computing~\cite{kang} and UAV
+swarms~\cite{yu11}. Unlike these works, the original article uses a fixed-size action together with a
+deterministic decision map~\cite{goc}.
 
-Bài viết này tóm tắt báo cáo môn học về bài báo trên, với bốn đóng góp:
+This paper summarises a course report on that article, with four contributions:
 \begin{itemize}
-\item Trình bày cô đọng nền tảng lý thuyết: mô hình MEC, gradient chính sách tất định, TD3, CTDE, PPO.
-\item Chứng minh đầy đủ các khẳng định của bài báo và bổ sung năm kết quả mới (Mục~\ref{sec:theory}).
-\item Tái hiện toàn bộ thí nghiệm bằng mã nguồn mở tự xây dựng (Mục~\ref{sec:sim}).
-\item Phân tích độ nhạy theo năm tham số hệ thống, phân rã chi phí, phân bố độ trễ và hành vi chính
-sách (Mục~\ref{sec:ext}).
+\item A concise account of the theoretical foundations: the MEC model, deterministic policy gradients, TD3, CTDE and PPO.
+\item Complete proofs of the article's claims plus five new results (Section~\ref{sec:theory}).
+\item A full reproduction of all experiments with our own open-source code (Section~\ref{sec:sim}).
+\item Sensitivity analysis over five system parameters, cost decomposition, latency distribution and
+policy behaviour (Section~\ref{sec:ext}).
 \end{itemize}
-Hình~\ref{fig:mind} tóm tắt cấu trúc nghiên cứu. Phần còn lại gồm: Mục~\ref{sec:background} cơ sở lý
-thuyết, Mục~\ref{sec:model} mô hình hệ thống, Mục~\ref{sec:theory} phân tích lý thuyết,
-Mục~\ref{sec:sim} mô phỏng tái hiện, Mục~\ref{sec:ext} phân tích mở rộng, sau đó là thảo luận và kết luận.
+Fig.~\ref{fig:mind} outlines the study. The rest of the paper is organised as follows: Section~\ref{sec:background}
+gives the background, Section~\ref{sec:model} the system model, Section~\ref{sec:theory} the theoretical analysis,
+Section~\ref{sec:sim} the reproduction, Section~\ref{sec:ext} the extended analysis, followed by the
+discussion and conclusion.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{so_do_tu_duy_du_an.png}
-\caption{Sơ đồ tư duy của nghiên cứu: bài toán, mô hình hệ thống, thuật toán, mã nguồn, thí nghiệm, kết quả
-và phân tích mở rộng. Nguồn: tác giả tổng hợp từ~\cite{goc}.}
+\caption{Mind map of the study: problem, system model, algorithms, source code, experiments, results
+and extended analysis. Source: compiled by the author from~\cite{goc}.}
 \label{fig:mind}
 \end{figure*}
 
 % =====================================================================
-\section{Cơ sở lý thuyết}
+\section{Background}
 \label{sec:background}
-\subsection{Mô hình tính toán và truyền thông}
-Bộ xử lý tần số $f$ xử lý $W$ chu kỳ trong $W/f$ giây. Công suất động của mạch CMOS tỉ lệ $f^3$, nên
-năng lượng cho $W$ chu kỳ là $\kappa Wf^2$~\cite{burd}. Tốc độ đường lên với công suất $p$, băng thông $b$,
-khoảng cách $d$, số mũ suy hao $\alpha$ và mật độ nhiễu $N_0$ theo Shannon~\cite{shannon} là
-$R=b\log_2(1+p\beta_0d^{-\alpha}/(N_0b))$. Ở môi trường đô thị, xác suất tầm nhìn thẳng phụ thuộc góc
-ngẩng theo mô hình Al-Hourani~\cite{hourani}.
+\subsection{Computing and communication models}
+A processor running at frequency $f$ executes $W$ cycles in $W/f$ seconds. The dynamic power of CMOS
+circuits scales as $f^3$, so the energy for $W$ cycles is $\kappa Wf^2$~\cite{burd}. By Shannon~\cite{shannon},
+the uplink rate with transmit power $p$, bandwidth $b$, distance $d$, path-loss exponent $\alpha$ and noise
+density $N_0$ is $R=b\log_2(1+p\beta_0d^{-\alpha}/(N_0b))$. In urban environments the line-of-sight
+probability depends on the elevation angle according to the Al-Hourani model~\cite{hourani}.
 
-\subsection{Offload từng phần}
-Nhiệm vụ $\tau_k=\{D_k,c_k,\Tmax_k\}$ cần $D_kc_k$ chu kỳ. Offload nhị phân chỉ cho phép chạy toàn bộ tại
-chỗ hoặc gửi toàn bộ đi; offload từng phần chia dữ liệu thành các phần độc lập xử lý song song~\cite{mao,wangpartial}. Khi các
-phần chạy song song, độ trễ là phần chậm nhất còn năng lượng là tổng, nên bài toán chia có dạng minimax
-(Mục~\ref{sec:theory}). UAV gần thiết bị nên SNR cao nhưng CPU nhỏ; HAPS xa hơn khoảng 100--200 lần nên suy hao
-lớn hơn khoảng $10^4$--$4\cdot10^4$ lần, đổi lại CPU lớn hơn 4,4 lần. Đây là đánh đổi cốt lõi giữa hai tầng.
+\subsection{Partial offloading}
+A task $\tau_k=\{D_k,c_k,\Tmax_k\}$ requires $D_kc_k$ cycles. Binary offloading either runs the whole task
+locally or sends all of it away; partial offloading splits the data into independent parts processed in
+parallel~\cite{mao,wangpartial}. When the parts run in parallel, the latency is that of the slowest part
+while the energy is the sum, so the split problem has a minimax form (Section~\ref{sec:theory}). A UAV is
+close to the device and therefore enjoys a high SNR but has a small CPU; the HAPS is about 100--200 times
+farther away, so its path loss is about $10^4$--$4\cdot10^4$ times larger, in exchange for a CPU that is
+4.4 times larger. This is the core trade-off between the two tiers.
 
-\subsection{Học tăng cường liên tục}
-Với MDP $(\mathcal S,\mathcal A,P,r,\gamma)$, hàm giá trị hành động thỏa phương trình Bellman~\cite{bellman,puterman,sutton}
-$Q^\pi(s,a)=r+\gamma\E[Q^\pi(s',a')]$. Toán tử Bellman tối ưu là ánh xạ co hệ số $\gamma$ nên có điểm
-bất động duy nhất: $\|\mathcal TQ_1-\mathcal TQ_2\|_\infty\le\gamma\|Q_1-Q_2\|_\infty$ do
-$|\max f-\max g|\le\max|f-g|$, và theo định lý Banach phép lặp hội tụ; đây cũng là cơ sở của Q-learning~\cite{watkins} và DQN~\cite{dqn}. Mọi mục tiêu dạng
-$y=r+\gamma Q'(s',a')$, kể cả mục tiêu của MATD3, đều là một bước lặp xấp xỉ của toán tử này. Trong bài
-toán nhiều UAV, mỗi tác tử chỉ thấy quan sát cục bộ $o_m$ và mọi tác tử nhận chung một phần thưởng, tạo thành một Dec-POMDP~\cite{bernstein}. Với hành động liên tục, định lý gradient chính sách tất định~\cite{dpg} cho
+\subsection{Reinforcement learning with continuous actions}
+For an MDP $(\mathcal S,\mathcal A,P,r,\gamma)$ the action-value function satisfies the Bellman
+equation~\cite{bellman,puterman,sutton} $Q^\pi(s,a)=r+\gamma\E[Q^\pi(s',a')]$. The optimal Bellman operator
+is a $\gamma$-contraction and hence has a unique fixed point:
+$\|\mathcal TQ_1-\mathcal TQ_2\|_\infty\le\gamma\|Q_1-Q_2\|_\infty$ because $|\max f-\max g|\le\max|f-g|$,
+and by Banach's theorem the iteration converges; this is also the basis of Q-learning~\cite{watkins} and
+DQN~\cite{dqn}. Every target of the form $y=r+\gamma Q'(s',a')$, including the MATD3 target, is one
+approximate iteration of this operator. In the multi-UAV problem each agent sees only its local
+observation $o_m$ and all agents share one reward, which forms a Dec-POMDP~\cite{bernstein}. For continuous
+actions, the deterministic policy gradient theorem~\cite{dpg} gives
 \begin{equation}
 \nabla_\theta J=\E_{s}\big[\nabla_\theta\mu_\theta(s)\nabla_aQ(s,a)|_{a=\mu_\theta(s)}\big],
 \end{equation}
-trong đó phần đạo hàm qua sự thay đổi phân bố trạng thái được hấp thụ khi lấy kỳ vọng theo phân bố
-chiết khấu; đây là dạng tất định của phương pháp actor--critic~\cite{konda}. Trực quan, actor dịch hành động theo hướng critic cho biết $Q$ tăng nhanh nhất; trong mã nguồn
-điều này thực hiện bằng cực tiểu $-Q_\phi(s,\mu_\theta(s))$ và lan truyền ngược qua critic. Định lý này
-là nền tảng của DDPG~\cite{ddpg}: actor $\mu_\theta$, critic $Q_\phi$, bộ nhớ phát lại, mạng đích cập
-nhật mềm $\theta'\leftarrow\tau\theta+(1-\tau)\theta'$ và nhiễu khám phá.
+where the derivative through the change of the state distribution is absorbed by taking the expectation
+under the discounted state distribution; this is the deterministic form of actor--critic
+methods~\cite{konda}. Intuitively, the actor moves its action in the direction in which the critic says
+$Q$ increases fastest; in code this is done by minimising $-Q_\phi(s,\mu_\theta(s))$ and back-propagating
+through the critic. The theorem underlies DDPG~\cite{ddpg}: an actor $\mu_\theta$, a critic $Q_\phi$, a replay
+buffer, target networks with soft updates $\theta'\leftarrow\tau\theta+(1-\tau)\theta'$ and exploration noise.
 
-\subsection{TD3 và MATD3}
-Critic có nhiễu bị ước lượng quá cao vì actor chọn có hệ thống những chỗ sai số dương~\cite{thrun,doubleq}. TD3~\cite{td3}
-dùng ba cơ chế (Hình~\ref{fig:td3}): lấy min của hai critic đích, cộng nhiễu cắt vào hành động đích,
-và cập nhật actor trễ $n_d$ bước. Trong bài toán đa tác tử, học độc lập làm môi trường không dừng; CTDE
-cho critic của mỗi tác tử thấy quan sát và hành động của mọi tác tử, $Q_m(\mathbf o,\mathbf a)$, còn
-actor chỉ dùng quan sát cục bộ~\cite{maddpg}. MATD3 là MADDPG cộng ba cơ chế TD3~\cite{matd3}.
+\subsection{TD3 and MATD3}
+A noisy critic is overestimated because the actor systematically selects actions with positive
+errors~\cite{thrun,doubleq}. TD3~\cite{td3} uses three mechanisms (Fig.~\ref{fig:td3}): the minimum of two
+target critics, clipped noise added to the target action, and actor updates delayed by $n_d$ steps. In the
+multi-agent setting independent learning makes the environment non-stationary; CTDE lets the critic of
+each agent see the observations and actions of all agents, $Q_m(\mathbf o,\mathbf a)$, while the actor
+uses only the local observation~\cite{maddpg}. MATD3 is MADDPG plus the three TD3 mechanisms~\cite{matd3}.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{so_do_td3.png}
-\caption{Ba cơ chế của TD3: vấn đề ước lượng quá cao (trái) được xử lý bởi twin critics, làm mượt
-hành động đích và cập nhật trễ; ghép vào MADDPG cho MATD3 (phải). Nguồn: tác giả vẽ theo~\cite{td3,matd3}.}
+\caption{The three mechanisms of TD3: the overestimation problem (left) is addressed by twin critics,
+target policy smoothing and delayed updates; adding them to MADDPG yields MATD3 (right). Source: drawn by
+the author after~\cite{td3,matd3}.}
 \label{fig:td3}
 \end{figure}
 
-\subsection{PPO và GAE}
-Phương pháp so sánh MAPPO~\cite{mappo} dựa trên PPO~\cite{ppo}, cực đại mục tiêu cắt
-$\E[\min(r_t\hat A_t,\mathrm{clip}(r_t,1\pm\epsilon)\hat A_t)]$ với tỉ số xác suất $r_t$ và lợi thế
-GAE $\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$~\cite{gae}. PPO là on-policy: mỗi chuyển tiếp chỉ
-dùng cho một lượt cập nhật, trong khi MATD3 tái sử dụng dữ liệu qua bộ nhớ phát lại. Lợi thế GAE thỏa
-truy hồi $\hat A_t=\delta_t+\gamma\lambda\hat A_{t+1}$ (tách số hạng đầu khỏi tổng); với $\lambda=1$, tổng
-lồng nhau của $\delta$ cho ước lượng Monte Carlo không lệch, với $\lambda=0$ cho sai số TD một bước có phương
-sai nhỏ. Mã nguồn dùng truy hồi này, tính ngược từ cuối episode. Vì PPO bỏ dữ liệu sau mỗi lượt, với cùng số
-episode nó khai thác ít thông tin hơn phương pháp off-policy; đây là lý do MAPPO hội tụ chậm hơn ở cả bài báo
-và mô phỏng của chúng tôi.
+\subsection{PPO and GAE}
+The MAPPO baseline~\cite{mappo} builds on PPO~\cite{ppo}, which maximises the clipped objective
+$\E[\min(r_t\hat A_t,\mathrm{clip}(r_t,1\pm\epsilon)\hat A_t)]$ with probability ratio $r_t$ and GAE
+advantage $\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}$~\cite{gae}. PPO is on-policy: each transition is
+used for only one update round, whereas MATD3 reuses data through its replay buffer. The GAE advantage
+satisfies the recursion $\hat A_t=\delta_t+\gamma\lambda\hat A_{t+1}$ (splitting the first term off the sum);
+$\lambda=1$ gives the unbiased Monte Carlo estimate and $\lambda=0$ the low-variance one-step TD error. The
+code uses this recursion, computed backwards from the end of the episode. Because PPO discards its data
+after every round, it extracts less information from the same number of episodes than an off-policy
+method; this is why MAPPO converges more slowly both in the article and in our simulations.
 
 % =====================================================================
-\section{Mô hình hệ thống và bài toán}
+\section{System Model and Problem}
 \label{sec:model}
-\subsection{Hệ thống}
+\subsection{System}
 \begin{table}[t]
 \centering
-\caption{Ký hiệu chính. Nguồn: theo~\cite{goc}.}
+\caption{Main notation. Source: following~\cite{goc}.}
 \label{tab:notation}
 \footnotesize
-\begin{tabular}{ll}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.66\linewidth}@{}}
 \toprule
-Ký hiệu & Ý nghĩa\\
+Symbol & Meaning\\
 \midrule
-$\mathcal K,\mathcal M$ & Tập $K$ thiết bị, tập $M$ UAV; $h$ là HAPS\\
-$D_k,c_k,\Tmax_k$ & Kích thước (bit), chu kỳ/bit, hạn chót (s)\\
-$\mathbf q_m,\mathbf w_k$ & Vị trí ngang của UAV, của thiết bị\\
-$\rho_k,\eta_k$ & Tỉ lệ offload, tỉ lệ phần offload gửi HAPS\\
-$\xloc_k,\xuav_k,\xhap_k$ & Phần xử lý tại chỗ, UAV, HAPS\\
-$R_{k,n},b_{k,n},f_{k,n}$ & Tốc độ, băng thông, CPU node $n$ cấp cho $k$\\
-$B_n,F_n$ & Băng thông, CPU của node $n$\\
-$T_k,E_k$ & Độ trễ đầu-cuối, năng lượng thiết bị\\
-$J;\ \alpha,\beta,\gamma$ & Chi phí slot; các trọng số\\
-$g_m^+;\ \zeta_m$ & Số mũ ưu tiên CPU; hệ số quá tải\\
-$\omega_0,\omega_1,\eta_{\max}$ & Hệ số chia HAPS và mức trần\\
-$z_k^n,\nu_k^n$ & Nhu cầu tính toán, nhu cầu truyền\\
+$\mathcal K,\mathcal M$ & Set of $K$ devices, set of $M$ UAVs; $h$ denotes the HAPS\\
+$D_k,c_k,\Tmax_k$ & Task size (bit), cycles per bit, deadline (s)\\
+$\mathbf q_m,\mathbf w_k$ & Horizontal positions of UAV $m$ and device $k$\\
+$\rho_k,\eta_k$ & Offloading ratio, share of the offloaded part sent to the HAPS\\
+$\xloc_k,\xuav_k,\xhap_k$ & Parts processed locally, at the UAV, at the HAPS\\
+$R_{k,n},b_{k,n},f_{k,n}$ & Rate, bandwidth, CPU that node $n$ gives to $k$\\
+$B_n,F_n$ & Bandwidth and CPU of node $n$\\
+$T_k,E_k$ & End-to-end latency, device energy\\
+$J;\ \alpha,\beta,\gamma$ & Per-slot cost; weights\\
+$g_m^+;\ \zeta_m$ & CPU priority exponent; overload factor\\
+$\omega_0,\omega_1,\eta_{\max}$ & HAPS split coefficients and cap\\
+$z_k^n,\nu_k^n$ & Computing demand, transmission demand\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Theo~\cite{goc}, vùng $L\times L$ có $K$ thiết bị IoT, $M$ UAV ở độ cao $H_u$~\cite{zeng16} và một HAPS~\cite{kurt} ở độ cao $H_h$ trên tâm vùng
-(Hình~\ref{fig:system}). Thời gian chia thành slot $\Delta t$; ở slot $t$ thiết bị $k$ sinh nhiệm vụ
-$\{D_k,c_k,\Tmax_k\}$ (bit, chu kỳ/bit, hạn chót). UAV di chuyển với $|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V^{\max}\Delta t$,
-tốn năng lượng bay $\varrho\|\mathbf q_m(t+1)-\mathbf q_m(t)\|$.
+Following~\cite{goc}, an $L\times L$ area contains $K$ IoT devices, $M$ UAVs at altitude $H_u$~\cite{zeng16}
+and one HAPS~\cite{kurt} at altitude $H_h$ above the centre of the area (Fig.~\ref{fig:system}). Time is
+divided into slots of length $\Delta t$; in slot $t$ device $k$ generates a task $\{D_k,c_k,\Tmax_k\}$ (bits,
+cycles per bit, deadline). The UAVs move with $|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V^{\max}\Delta t$
+and spend flight energy $\varrho\|\mathbf q_m(t+1)-\mathbf q_m(t)\|$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{so_do_mo_hinh_he_thong.png}
-\caption{Mô hình hệ thống: thiết bị IoT gửi một phần việc lên UAV gần nhất (nét liền) và một phần lên
-HAPS (nét đứt); thiết bị ngoài vùng phủ 420~m chỉ dùng HAPS. Nguồn: tác giả vẽ lại theo Hình~1 của~\cite{goc}.}
+\caption{System model: IoT devices send one part of their work to the nearest UAV (solid lines) and one
+part to the HAPS (dashed lines); devices outside the 420~m coverage use only the HAPS. Source: redrawn by
+the author after Fig.~1 of~\cite{goc}.}
 \label{fig:system}
 \end{figure}
 
-Với tỉ lệ offload $\rho_k$ và tỉ lệ gửi HAPS $\eta_k$, ba phần là $\xloc_k=1-\rho_k$,
-$\xuav_k=\rho_k(1-\eta_k)$, $\xhap_k=\rho_k\eta_k$. Các phần chạy song song (Hình~\ref{fig:split}):
+With offloading ratio $\rho_k$ and HAPS share $\eta_k$, the three parts are $\xloc_k=1-\rho_k$,
+$\xuav_k=\rho_k(1-\eta_k)$ and $\xhap_k=\rho_k\eta_k$. The parts run in parallel (Fig.~\ref{fig:split}):
 \begin{align}
 T_k^{\mathrm{loc}}&=\frac{\xloc_kD_kc_k}{f^{\mathrm{loc}}},\quad
 T_k^n=\frac{x_k^nD_k}{R_{k,n}}+\frac{x_k^nD_kc_k}{f_{k,n}},\\
 T_k&=\max\{T_k^{\mathrm{loc}},T_k^{\mathrm{uav}},T_k^{\mathrm{haps}}\},\\
 E_k&=E_k^{\mathrm{loc}}+E_k^{\mathrm{uav}}+E_k^{\mathrm{haps}},
 \end{align}
-với $E_k^{\mathrm{loc}}=\kappa\xloc_kD_kc_k(f^{\mathrm{loc}})^2$ và $E_k^n=p_kx_k^nD_k/R_{k,n}$.
+with $E_k^{\mathrm{loc}}=\kappa\xloc_kD_kc_k(f^{\mathrm{loc}})^2$ and $E_k^n=p_kx_k^nD_k/R_{k,n}$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{so_do_chia_nhiem_vu.png}
-\caption{Ba phần của một nhiệm vụ: độ trễ là phần chậm nhất (vạch đỏ), so với hạn chót (vạch chấm). Nguồn: tác giả minh họa (5)--(9) của~\cite{goc}.}
+\caption{The three parts of a task: the latency is that of the slowest part (red line), compared with
+the deadline (dotted line). Source: author's illustration of (5)--(9) of~\cite{goc}.}
 \label{fig:split}
 \end{figure}
 
-\subsection{Bài toán P1 và P2}
-Chi phí của slot~\cite{goc}:
-
+\subsection{Problems P1 and P2}
+The per-slot cost is~\cite{goc}
 \begin{equation}
 J(t)=\frac1K\sum_k\Big[\alpha\frac{T_k}{T_0}+\beta\frac{E_k}{E_0}+\gamma\ind\{T_k>\Tmax_k\}\Big].
 \label{eq:J}
 \end{equation}
-Mỗi giây trễ tốn $\alpha/T_0=0{,}5$, mỗi jun tốn $0{,}08$ và mỗi nhiệm vụ trễ hạn tốn thêm 2. Bài toán P1:
+It is dimensionless: each second of latency costs $\alpha/T_0=0.5$, each joule costs $0.08$ and each
+missed deadline adds 2. Problem P1 is
 \begin{align}
 \min\ &\E\Big[\textstyle\sum_{t=1}^T\gamma_d^{t-1}J(t)\Big]\nonumber\\
 \text{s.t. }&0\le\rho_k,\eta_k\le1,\ f_{k,n},b_{k,n}\ge0, \tag{C1}\\
-&\textstyle\sum_kf_{k,n}\le F_n,\ \sum_kb_{k,n}\le B_n,, \tag{C2}\\
+&\textstyle\sum_kf_{k,n}\le F_n,\ \sum_kb_{k,n}\le B_n, \tag{C2}\\
 &|q^{\mathrm{cmd}}_{m,i}(t+1)-q_{m,i}(t)|\le V^{\max}\Delta t, \tag{C3}\\
 &\mathbf q_m(t)\in[0,L]^2, \tag{C4}\\
 &\|\mathbf q_m(t)-\mathbf q_{m'}(t)\|\ge d_{\min},\ m<m', \tag{C5}\\
 &\textstyle\sum_tE^{\mathrm{fly}}_m(t)\le E^0. \tag{C6}
-\end{align} P1 có $O(K(M+1))$ biến mỗi slot, không lồi và ngẫu nhiên. P2 giới hạn chính sách thành
-``actor năm số + bản đồ quyết định''.
+\end{align}
+P1 has $O(K(M+1))$ variables per slot and is non-convex and stochastic. P2 restricts the policy to
+``five-number actor + decision map''.
 
-\subsection{Quan sát, hành động và bản đồ quyết định}
-Theo~\cite{goc}, quan sát của UAV $m$ gồm vị trí, pin, tải slot trước của nó và của HAPS, cùng vị trí tương đối, kích
-thước và hạn chót của $N_o=8$ thiết bị gần nhất $\mathcal N_m^o$:
+\subsection{Observation, action and decision map}
+Following~\cite{goc}, the observation of UAV $m$ contains its position, battery, its own and the HAPS's
+load in the previous slot, and the relative position, size and deadline of the $N_o=8$ nearest devices
+$\mathcal N_m^o$:
 \begin{equation}
 o_m=\Big[\tfrac{\mathbf q_m}{L},\tfrac{e_m}{E^0},\tfrac{\ell_m}{K},\tfrac{\ell_h}{K},
 \Big\{\tfrac{\mathbf w_k-\mathbf q_m}{L},\tfrac{D_k}{D_{\max}},\tfrac{\Tmax_k}{T_{\max}}\Big\}_{k\in\mathcal N_m^o}\Big],
 \end{equation}
-có $5+4N_o=37$ chiều, không phụ thuộc $K$. Các mục pin và tải cho actor biết tình trạng của chính nó và
-mức nghẽn ở HAPS mà không cần trao đổi thông tin với UAV khác. Hành động
-$[\delta^x,\delta^y,u,h,g]\in[-1,1]^5$ được ánh xạ (Hình~\ref{fig:map}):
+which has $5+4N_o=37$ entries, independent of $K$. The battery and load entries tell the actor about its
+own state and about congestion at the HAPS without any message exchange with the other UAVs. The action
+$[\delta^x,\delta^y,u,h,g]\in[-1,1]^5$ is mapped as follows (Fig.~\ref{fig:map}):
 $\mathbf q^{\mathrm{cmd}}=\Pi(\mathbf q+V^{\max}\Delta t[\delta^x,\delta^y])$, $\bar u=(u+1)/2$,
-$\bar h=(h+1)/2$, $g^+=g_{\min}+(g_{\max}-g_{\min})(g+1)/2$. Thiết bị được gán cho UAV gần nhất $m_k$;
-với hệ số quá tải $\zeta_m=\max\{0,(N_m-K/M)/(K/M)\}$:
+$\bar h=(h+1)/2$, $g^+=g_{\min}+(g_{\max}-g_{\min})(g+1)/2$. Each device is associated with its nearest UAV
+$m_k$; with the overload factor $\zeta_m=\max\{0,(N_m-K/M)/(K/M)\}$,
 \begin{equation}
 \rho_k=\bar u_{m_k},\quad\eta_k=\mathrm{clip}\big((\omega_0+\omega_1\zeta_{m_k})\bar h_{m_k},0,\eta_{\max}\big).
 \end{equation}
-Với nhu cầu $z_k^n=\max\{x_k^nD_kc_k/\Tmax_k,\varepsilon_z\}$ và $\nu_k^n=\max\{x_k^nD_k,\varepsilon_\nu\}$:
+With demands $z_k^n=\max\{x_k^nD_kc_k/\Tmax_k,\varepsilon_z\}$ and $\nu_k^n=\max\{x_k^nD_k,\varepsilon_\nu\}$,
 \begin{equation}
 f_{k,n}=F_n\frac{(z_k^n)^{g_n^+}}{\sum_{j\in\mathcal S_n}(z_j^n)^{g_n^+}},\qquad b_{k,n}=B_n\frac{\nu_k^n}{\sum_{j\in\mathcal S_n}\nu_j^n}.
 \label{eq:alloc}
 \end{equation}
-Phần thưởng chung $r=-[J+\lambda_FE^{\mathrm{fly}}+\lambda_CN_{\mathrm{rep}}/M+\lambda_IN_{\mathrm{idle}}/M]$
-phạt năng lượng bay, số lần chiếu vị trí và UAV rảnh vẫn offload.
+The shared reward $r=-[J+\lambda_FE^{\mathrm{fly}}+\lambda_CN_{\mathrm{rep}}/M+\lambda_IN_{\mathrm{idle}}/M]$
+penalises flight energy, the number of position projections and idle UAVs that still offload.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{so_do_ban_do_quyet_dinh.png}
-\caption{Bản đồ quyết định: hành động năm số được tách thành vị trí lệnh (chiếu vào tập khả thi), tỉ
-lệ chia $\rho,\eta$ (kết hợp hệ số quá tải) và số mũ ưu tiên $g^+$ (đi vào phép chia CPU), cho ra các
-biến của P1 thỏa mọi ràng buộc. Nguồn: tác giả vẽ theo (21)--(26) của~\cite{goc}.}
+\caption{Decision map: the five-number action is split into a commanded position (projected onto the
+feasible set), the split ratios $\rho,\eta$ (combined with the overload factor) and the priority exponent
+$g^+$ (used in the CPU allocation), yielding P1 variables that satisfy all constraints. Source: drawn by
+the author after (21)--(26) of~\cite{goc}.}
 \label{fig:map}
 \end{figure*}
 
-\subsection{Huấn luyện MATD3}
-Mỗi UAV có actor $37\to128\to128\to5$ và hai critic tập trung $126\to256\to256\to1$
-(Hình~\ref{fig:matd3}). Mục tiêu critic là $y=r+\gamma_d(1-d)\min_\ell Q'_\ell(\mathbf o',\hat{\mathbf a}')$
-với hành động đích làm mượt~\cite{td3}; actor cập nhật mỗi $n_d=2$ bước theo gradient của $Q_{m,1}$.
+\subsection{MATD3 training}
+Each UAV has an actor $37\to128\to128\to5$ and two centralised critics $126\to256\to256\to1$
+(Fig.~\ref{fig:matd3}). The critic target is $y=r+\gamma_d(1-d)\min_\ell Q'_\ell(\mathbf o',\hat{\mathbf a}')$
+with a smoothed target action~\cite{td3}; the actor is updated every $n_d=2$ steps along the gradient of $Q_{m,1}$.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{so_do_matd3.png}
-\caption{Kiến trúc MATD3: thực thi phi tập trung (khung xanh, mỗi UAV một actor nhận quan sát 37 chiều)
-và huấn luyện tập trung (khung cam, hai critic nhận quan sát và hành động của mọi UAV, mục tiêu lấy min
-qua mạng đích, lô 16 mẫu từ bộ nhớ phát lại). Nguồn: tác giả, theo Hình~2 của~\cite{goc} và~\cite{matd3}.}
+\caption{MATD3 architecture: decentralised execution (blue frame, one actor per UAV taking a
+37-dimensional observation) and centralised training (orange frame, two critics that see the observations
+and actions of all UAVs, a target taking the minimum over the target networks, batches of 16 samples from
+the replay buffer). Source: author, after Fig.~2 of~\cite{goc} and~\cite{matd3}.}
 \label{fig:matd3}
 \end{figure*}
 
 \begin{algorithm}[t]
-\caption{Huấn luyện MATD3 trong mã nguồn (theo~\cite{goc,td3})}
+\caption{MATD3 training as implemented (after~\cite{goc,td3})}
 \label{alg:matd3}
 \begin{algorithmic}[1]
-\Require $M$ actor $\mu_m$, $2M$ critic $Q_{m,\ell}$, mạng đích, bộ nhớ $\mathcal B$
+\Require $M$ actors $\mu_m$, $2M$ critics $Q_{m,\ell}$, target networks, buffer $\mathcal B$
 \For{episode $=1,\dots,N_{\mathrm{ep}}$}
-\State $\mathbf o\gets$ \texttt{env.reset}; giảm nhiễu khám phá $\sigma_e$ tuyến tính
+\State $\mathbf o\gets$ \texttt{env.reset}; decay exploration noise $\sigma_e$ linearly
 \For{$t=1,\dots,T$}
-\State $a_m\gets\mathrm{clip}(\mu_m(o_m)+\mathcal N(0,\sigma_e^2),-1,1)$ cho mọi $m$
-\State $(\mathbf o',r,d)\gets$ \texttt{env.step}($\mathbf a$); lưu vào $\mathcal B$
-\State Lấy lô 16 mẫu; $\hat a'_j\gets\mathrm{clip}(\mu'_j(o'_j)+\epsilon,-1,1)$
-\State $y\gets r+\gamma_d(1-d)\min_\ell Q'_{m,\ell}(\mathbf o',\hat{\mathbf a}')$; hồi quy $Q_{m,1},Q_{m,2}$
-\If{bước chia hết cho $n_d$}
-\State Cập nhật $\mu_m$ theo $\nabla_{a_m}Q_{m,1}$; cập nhật mềm mạng đích
+\State $a_m\gets\mathrm{clip}(\mu_m(o_m)+\mathcal N(0,\sigma_e^2),-1,1)$ for all $m$
+\State $(\mathbf o',r,d)\gets$ \texttt{env.step}($\mathbf a$); store in $\mathcal B$
+\State Sample a batch of 16; $\hat a'_j\gets\mathrm{clip}(\mu'_j(o'_j)+\epsilon,-1,1)$
+\State $y\gets r+\gamma_d(1-d)\min_\ell Q'_{m,\ell}(\mathbf o',\hat{\mathbf a}')$; regress $Q_{m,1},Q_{m,2}$
+\If{step is a multiple of $n_d$}
+\State Update $\mu_m$ along $\nabla_{a_m}Q_{m,1}$; soft-update target networks
 \EndIf
 \EndFor
-\State Mỗi 25 episode: kiểm định không nhiễu, giữ checkpoint tốt nhất
+\State Every 25 episodes: noise-free validation, keep the best checkpoint
 \EndFor
 \end{algorithmic}
 \end{algorithm}
 
 % =====================================================================
-\section{Phân tích lý thuyết}
+\section{Theoretical Analysis}
 \label{sec:theory}
-\begin{proposition}[Khả thi]
+\begin{proposition}[Feasibility]
 \label{p:feas}
-Với mọi hành động, (\ref{eq:alloc}) cho $\sum_kf_{k,n}=F_n$, $\sum_kb_{k,n}=B_n$; đầu ra của bản đồ
-thỏa C1--C4 và C6; C5 được khôi phục bằng phép sửa lặp và bị phạt qua $N_{\mathrm{rep}}$.
+For every action, (\ref{eq:alloc}) gives $\sum_kf_{k,n}=F_n$ and $\sum_kb_{k,n}=B_n$; the output of the map
+satisfies C1--C4 and C6; C5 is restored by an iterative repair and penalised through $N_{\mathrm{rep}}$.
 \end{proposition}
 \begin{proof}
-Vì $z\ge\varepsilon_z>0$ và $g^+\ge0{,}5$, mẫu số dương; tổng các tử số bằng mẫu số nên tổng bằng
-$F_n$ (tương tự $B_n$). $\bar u\in[0,1]$, $\eta\in[0,\eta_{\max}]$ cho C1. Độ dời mỗi tọa độ là
-$V^{\max}\Delta t|\delta|\le V^{\max}\Delta t$; phép cắt vào đoạn chứa vị trí cũ không làm tăng độ dời
-và co theo pin nhân với hệ số $\le1$, cho C3; phép cắt cho C4. Năng lượng bay mỗi slot bị chặn bởi pin
-còn lại nên bằng quy nạp pin không âm, cho C6. Mỗi lần đẩy hai UAV vi phạm làm khoảng cách của cặp
-đó vượt $d_{\min}$, nhưng có thể tạo vi phạm mới nên cần lặp.
+Since $z\ge\varepsilon_z>0$ and $g^+\ge0.5$, the denominator is positive; the numerators add up to the
+denominator, so the allocations add up to $F_n$ (likewise $B_n$). $\bar u\in[0,1]$ and $\eta\in[0,\eta_{\max}]$
+give C1. The displacement per coordinate is $V^{\max}\Delta t|\delta|\le V^{\max}\Delta t$; clipping onto an
+interval that contains the old position cannot increase the displacement, and the battery scaling multiplies
+it by a factor $\le1$, giving C3; clipping gives C4. The flight energy in a slot is bounded by the remaining
+battery, so by induction the battery never becomes negative, giving C6. Each push of two violating UAVs
+makes the distance of that pair exceed $d_{\min}$, but it may create new violations, hence the iteration.
 \end{proof}
 
 \begin{proposition}
-Giá trị tối ưu của P2 không nhỏ hơn của P1.
+The optimal value of P2 is not smaller than that of P1.
 \end{proposition}
 \begin{proof}
-Theo Mệnh đề~\ref{p:feas}, mọi chính sách của P2 khả thi cho P1, nên tập chính sách của P2 là tập con
-của P1 với cùng hàm mục tiêu; cực tiểu trên tập con không nhỏ hơn.
+By Proposition~\ref{p:feas}, every P2 policy is feasible for P1, so the policy set of P2 is a subset of
+that of P1 with the same objective; the minimum over a subset cannot be smaller.
 \end{proof}
 
 \begin{proposition}
-$R(b)=b\log_2(1+\Gamma/b)$ tăng ngặt, lõm ngặt và hội tụ về $\Gamma/\ln2$.
+$R(b)=b\log_2(1+\Gamma/b)$ is strictly increasing, strictly concave and converges to $\Gamma/\ln2$.
 \end{proposition}
 \begin{proof}
-Với $x=\Gamma/b$: $R'=[\ln(1+x)-x/(1+x)]/\ln2>0$ vì hàm trong ngoặc bằng 0 tại $x=0$ và có đạo hàm
-$x/(1+x)^2>0$; $R''=-x^2/(b(1+x)^2\ln2)<0$; $R=(\Gamma/\ln2)\ln(1+x)/x\to\Gamma/\ln2$ khi $x\to0$.
+With $x=\Gamma/b$: $R'=[\ln(1+x)-x/(1+x)]/\ln2>0$ because the bracket vanishes at $x=0$ and has derivative
+$x/(1+x)^2>0$; $R''=-x^2/(b(1+x)^2\ln2)<0$; $R=(\Gamma/\ln2)\ln(1+x)/x\to\Gamma/\ln2$ as $x\to0$.
 \end{proof}
 
-Hệ quả: thêm băng thông luôn có lợi nhưng lợi ích giảm dần và bị chặn. Bảng~\ref{tab:rate} cho các giá trị
-cụ thể: dù HAPS có giới hạn $\Gamma/\ln2\approx180$~Mb/s, khi 20 thiết bị chia 8~MHz mỗi thiết bị chỉ được
-3,3~Mb/s, chậm hơn 2,3--2,9 lần so với đường lên UAV.
+Consequently, extra bandwidth always helps, but with diminishing and bounded returns. Table~\ref{tab:rate}
+gives concrete values: although the HAPS link is bounded by $\Gamma/\ln2\approx180$~Mb/s, when 20 devices
+share 8~MHz each device gets only 3.3~Mb/s, 2.3--2.9 times slower than the UAV uplink.
 
 \begin{table}[t]
 \centering
-\caption{Tốc độ đường lên với tham số Bảng 2 (UAV chia 3 MHz cho 7 thiết bị, HAPS chia 8 MHz cho 20). Nguồn: tác giả tính theo~\cite{shannon,goc}.}
+\caption{Uplink rates with the parameters of Table~2 of~\cite{goc} (a UAV shares 3~MHz among 7 devices,
+the HAPS shares 8~MHz among 20). Source: computed by the author after~\cite{shannon,goc}.}
 \label{tab:rate}
 \footnotesize
-\resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Liên kết & Khoảng cách ngang & $R$ (Mb/s) & $\Gamma/\ln 2$ (Mb/s)\\
+Link & Horiz.\ distance & $R$ (Mb/s) & $\Gamma/\ln 2$ (Mb/s)\\
 \midrule
-UAV & 0 m & 9,49 & $2{,}9\cdot10^6$\\
-UAV & 200 m & 8,40 & $4{,}9\cdot10^5$\\
-UAV & 420 m (biên phủ) & 7,50 & $1{,}1\cdot10^5$\\
-HAPS & 0--700 m & 3,32 & 180\\
-HAPS (1 thiết bị, 8 MHz) & 0 m & 32,4 & 180\\
+UAV & 0 m & 9.49 & $2.9\cdot10^6$\\
+UAV & 200 m & 8.40 & $4.9\cdot10^5$\\
+UAV (coverage edge) & 420 m & 7.50 & $1.1\cdot10^5$\\
+HAPS & 0--700 m & 3.32 & 180\\
+HAPS, 1 device & 0 m & 32.4 & 180\\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
-\begin{proposition}[Chia tối ưu, mới; xem~\cite{boyd,wangpartial}]
+\begin{proposition}[Optimal split, new; see~\cite{boyd,wangpartial}]
 \label{p:split}
-Với tài nguyên cố định, gọi $a_i$ là thời gian xử lý toàn bộ nhiệm vụ ở nơi $i$. Nghiệm của
-$\min_{x\in\Delta}\max_ix_ia_i$ là $x_i^*=a_i^{-1}/\sum_ja_j^{-1}$, $T^*=1/\sum_ja_j^{-1}$.
+For fixed resources, let $a_i$ be the time to process the whole task at location $i$. The solution of
+$\min_{x\in\Delta}\max_ix_ia_i$ is $x_i^*=a_i^{-1}/\sum_ja_j^{-1}$, with $T^*=1/\sum_ja_j^{-1}$.
 \end{proposition}
 \begin{proof}
-$x_i\le T/a_i$ với mọi $i$; cộng lại $1\le T\sum_ja_j^{-1}$. $x^*$ đạt dấu bằng; mọi nghiệm đạt $T^*$
-phải có mọi bất đẳng thức là đẳng thức nên duy nhất.
+$x_i\le T/a_i$ for every $i$; summing gives $1\le T\sum_ja_j^{-1}$. $x^*$ attains equality; any solution
+attaining $T^*$ must turn every inequality into an equality, hence it is unique.
 \end{proof}
-Với nhiệm vụ trung bình ở tải danh định, $a\approx(1{,}21;0{,}72;0{,}63)$~s cho $\rho^*=0{,}78$,
-$\eta^*=0{,}53$; chính sách MATD3 học được có $\rho=0{,}84$, $\eta=0{,}47$.
+For an average task under nominal load, $a\approx(1.21,0.72,0.63)$~s gives $\rho^*=0.78$ and $\eta^*=0.53$;
+the learned MATD3 policy has $\rho=0.84$ and $\eta=0.47$.
 
-\begin{proposition}[Số mũ ưu tiên, mới]
+\begin{proposition}[Priority exponent, new]
 \label{p:exp}
-$f_i/f_j=(z_i/z_j)^{g^+}$. (a) Nếu mọi $z$ bằng nhau thì phân bổ không phụ thuộc $g^+$. (b) Với
-$g^+=1$, thời gian tính của mọi thiết bị là $\Tmax_k\sum_jz_j/F_m$, nên mọi phần tính tại UAV kịp hạn
-khi và chỉ khi $\sum_jz_j\le F_m$.
+$f_i/f_j=(z_i/z_j)^{g^+}$. (a) If all $z$ are equal, the allocation does not depend on $g^+$. (b) With
+$g^+=1$, the computing time of every device is $\Tmax_k\sum_jz_j/F_m$, so every UAV-side part meets its
+deadline if and only if $\sum_jz_j\le F_m$.
 \end{proposition}
 \begin{proof}
-(a) $f_k=F z^g/(|\mathcal S|z^g)=F/|\mathcal S|$. (b) Khối lượng $x_kD_kc_k=z_k\Tmax_k$ và
-$f_k=Fz_k/\sum z$, chia ra được kết quả.
+(a) $f_k=F z^g/(|\mathcal S|z^g)=F/|\mathcal S|$. (b) The workload is $x_kD_kc_k=z_k\Tmax_k$ and
+$f_k=Fz_k/\sum z$; dividing gives the result.
 \end{proof}
 \begin{remark}
-Ở tải khó, mọi nhiệm vụ giống nhau và mọi thiết bị của một UAV nhận cùng tỉ lệ chia, nên theo (a) số
-mũ vô tác dụng; biến thể ``cố định $g^+$'' do đó phải cho kết quả giống hệt bản đầy đủ.
+Under hard load all tasks are identical and all devices of a UAV receive the same split, so by (a) the
+exponent has no effect; the ``fixed $g^+$'' variant must therefore give exactly the same result as the full method.
 \end{remark}
 
-\begin{proposition}[Cận]
-Với tham số của bài báo, $\lambda_FE^{\mathrm{fly}}\le2\cdot10^{-5}\cdot3\cdot8\cdot25\sqrt2=0{,}017$
-mỗi slot; năng lượng bay mỗi episode $\le200\cdot282{,}8$~J $=56{,}6$~kJ $<250$~kJ nên C6 không bao
-giờ chặt; $\lambda_IN_{\mathrm{idle}}/M\le\lambda_I$.
+\begin{proposition}[Bounds]
+With the article's parameters, $\lambda_FE^{\mathrm{fly}}\le2\cdot10^{-5}\cdot3\cdot8\cdot25\sqrt2=0.017$
+per slot; the flight energy per episode is at most $200\cdot282.8$~J $=56.6$~kJ $<250$~kJ, so C6 is
+never active; and $\lambda_IN_{\mathrm{idle}}/M\le\lambda_I$.
 \end{proposition}
 
-\begin{proposition}[Độ lệch, \cite{td3}]
-Nếu $\hat Q=Q+\epsilon$, $\E\epsilon=0$ thì $\E\max_a\hat Q\ge\max_aQ$; với hai hành động bằng nhau
-và nhiễu Gauss độc lập, độ lệch là $+\sigma/\sqrt\pi$, còn $\E\min(\hat Q_1,\hat Q_2)=Q-\sigma/\sqrt\pi$.
+\begin{proposition}[Bias, \cite{td3}]
+If $\hat Q=Q+\epsilon$ with $\E\epsilon=0$, then $\E\max_a\hat Q\ge\max_aQ$; for two equal actions with
+independent Gaussian noise the bias is $+\sigma/\sqrt\pi$, while $\E\min(\hat Q_1,\hat Q_2)=Q-\sigma/\sqrt\pi$.
 \end{proposition}
 \begin{proof}
-$\max_a\hat Q\ge\hat Q(a_0)$ với mọi $a_0$, lấy kỳ vọng. Với hai biến:
-$\max/\min=(\epsilon_1+\epsilon_2)/2\pm|\epsilon_1-\epsilon_2|/2$ và $\E|\mathcal N(0,2\sigma^2)|=2\sigma/\sqrt\pi$.
+$\max_a\hat Q\ge\hat Q(a_0)$ for every $a_0$; take expectations. For two variables,
+$\max/\min=(\epsilon_1+\epsilon_2)/2\pm|\epsilon_1-\epsilon_2|/2$ and $\E|\mathcal N(0,2\sigma^2)|=2\sigma/\sqrt\pi$.
 \end{proof}
 
-\begin{proposition}[Kích thước]
-Quan sát $5+4N_o$; đầu vào critic $M(4N_o+10)$; giá trị gửi trainer $M(4N_o+11)$ (129 khi $M=3$,
-215 khi $M=5$); actor có $(37\cdot128+128)+(128\cdot128+128)+(128\cdot5+5)=22\,021$ tham số.
+\begin{proposition}[Sizes]
+The observation has $5+4N_o$ entries; the critic input has $M(4N_o+10)$; the values sent to the trainer
+number $M(4N_o+11)$ (129 for $M=3$, 215 for $M=5$); the actor has
+$(37\cdot128+128)+(128\cdot128+128)+(128\cdot5+5)=22\,021$ parameters.
 \end{proposition}
 
-\begin{proposition}[Cận dưới tải khó, mới]
+\begin{proposition}[Hard-load lower bound, new]
 \label{p:lb}
-Với $D=1{,}2$~Mb, $c=1400$, $K=20$, bỏ qua thời gian truyền, độ trễ trung bình
-$\bar T\ge Dc/(f^{\mathrm{loc}}+(MF_m+F_h)/K)=1{,}68/3{,}55\approx0{,}473$~s, nên $J\ge0{,}237$.
+With $D=1.2$~Mb, $c=1400$ and $K=20$, ignoring transmission time, the mean latency satisfies
+$\bar T\ge Dc/(f^{\mathrm{loc}}+(MF_m+F_h)/K)=1.68/3.55\approx0.473$~s, hence $J\ge0.237$.
 \end{proposition}
 \begin{proof}
-Thiết bị $k$ có tổng CPU $\phi_k$ nên $T_k\ge Dc/\phi_k$. Trung bình $\phi_k\le f^{\mathrm{loc}}+(MF_m+F_h)/K$
-theo Mệnh đề~\ref{p:feas}; áp dụng bất đẳng thức Jensen~\cite{jensen} cho hàm lồi $1/\phi$.
+Device $k$ receives total CPU $\phi_k$, so $T_k\ge Dc/\phi_k$. On average $\phi_k\le f^{\mathrm{loc}}+(MF_m+F_h)/K$
+by Proposition~\ref{p:feas}; apply Jensen's inequality~\cite{jensen} to the convex function $1/\phi$.
 \end{proof}
-Như vậy chỉ riêng tính toán đã chiếm 0,473~s trong hạn chót 0,6~s, chỉ còn 0,127~s cho truyền dẫn,
-giải thích vì sao mọi phương pháp có chi phí trên 1,6 ở tải khó. Muốn mọi nhiệm vụ kịp hạn, tại chỗ chỉ xử
-lý được $0{,}6\cdot0{,}6/1{,}68=21{,}4\%$ khối lượng trong 0,6~s, nên phải truyền ít nhất $78{,}6\%$ dữ liệu,
-tức khoảng 18,9~Mb mỗi slot cho toàn hệ thống, đồng thời tài nguyên phải cân bằng tuyệt đối giữa các UAV. Khi
-thiết bị phân bố không đều, điều này không thể đạt được.
+Computation alone thus takes 0.473~s of the 0.6~s deadline, leaving only 0.127~s for transmission, which
+explains why every method has a cost above 1.6 under hard load. For every task to meet its deadline, the
+device can process locally only $0.6\cdot0.6/1.68=21.4\%$ of the workload within 0.6~s, so at least
+$78.6\%$ of the data must be transmitted, about 18.9~Mb per slot for the whole system, and the resources
+would have to be perfectly balanced across the UAVs. With unevenly distributed devices this is impossible.
 
-\begin{remark}[Độ phức tạp]
-Actor có kích thước cố định nên một quyết định tốn $O(N_o)$, không phụ thuộc $M,K$. Bản đồ quyết định tốn
-$O(KM)$ cho gán thiết bị, $O(K)$ cho phân bổ và $O(M^2)$ mỗi vòng sửa khoảng cách, tổng $O(KM+M^2)$ mỗi slot.
-Không có thông điệp giữa các UAV khi triển khai; chỉ huấn luyện cần critic tập trung với đầu vào tăng tuyến
-tính theo $M$.
+\begin{remark}[Complexity]
+The actor has a fixed size, so one decision costs $O(N_o)$, independent of $M$ and $K$. The decision map
+costs $O(KM)$ for association, $O(K)$ for allocation and $O(M^2)$ per separation-repair round, i.e.
+$O(KM+M^2)$ per slot. No messages are exchanged between UAVs at deployment; only training needs the
+centralised critic, whose input grows linearly with $M$.
 \end{remark}
 
 % =====================================================================
-\section{Mô phỏng tái hiện}
+\section{Reproduction}
 \label{sec:sim}
-\subsection{Thiết lập}
-Mã nguồn PyTorch~\cite{pytorch} (bộ tối ưu Adam~\cite{adam}) cài đặt đầy đủ môi trường (Hình~\ref{fig:slot}), MATD3, MADDPG (MATD3 tắt ba cơ chế),
-MAPPO và ba luật cố định của bài báo~\cite{goc} (Fixed position, Greedy centroid, HAPS-heavy). Tham số lấy nguyên
-Bảng~2 của bài báo: $M=3$, $K=20$, $L=1000$~m, $H_u=100$~m, $H_h=20$~km, $f^{\mathrm{loc}}=0{,}6$,
-$F_m=8$, $F_h=35$~GHz, $B_m=3$, $B_h=8$~MHz, $D\in[0{,}25;1{,}2]$~Mb, $c\in[600;1400]$,
-$\Tmax\in[0{,}6;2]$~s, $\alpha,\beta,\gamma=1;0{,}08;2$, 200 slot/episode. Tải khó cố định
-$(1{,}2;1400;0{,}6)$. So sánh chính, quét tham số, 5 UAV, số thiết bị và biến thể kênh dùng đúng 1000 episode và 5 seed như bài báo; các biến thể cắt bỏ dùng 1000 episode, 3 seed; đánh giá trên 3 seed kiểm tra $\times$ 5
-episode, kiểm định Welch.
+\subsection{Setup}
+The PyTorch~\cite{pytorch} code (Adam optimiser~\cite{adam}) implements the full environment
+(Fig.~\ref{fig:slot}), MATD3, MADDPG (MATD3 with the three mechanisms switched off), MAPPO and the three
+rule-based baselines of the article~\cite{goc} (Fixed position, Greedy centroid, HAPS-heavy). The parameters
+are taken directly from Table~2 of the article: $M=3$, $K=20$, $L=1000$~m, $H_u=100$~m, $H_h=20$~km,
+$f^{\mathrm{loc}}=0.6$, $F_m=8$, $F_h=35$~GHz, $B_m=3$, $B_h=8$~MHz, $D\in[0.25,1.2]$~Mb, $c\in[600,1400]$,
+$\Tmax\in[0.6,2]$~s, $(\alpha,\beta,\gamma)=(1,0.08,2)$ and 200 slots per episode. The hard load is fixed at
+$(1.2~\text{Mb},1400,0.6~\text{s})$. The main comparison, parameter sweeps, 5-UAV case, device-count and channel
+experiments use exactly 1000 episodes and 5 training seeds as in the article; the ablation variants use 1000
+episodes and 3 seeds. Every trained model is evaluated on 3 test seeds $\times$ 5 episodes that are disjoint
+from the training and validation seeds, and differences are tested with Welch's $t$-test~\cite{welch}.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.8\linewidth]{so_do_thi_nghiem.png}
-\caption{Các nhóm thí nghiệm và hình/bảng tương ứng của bài báo. Nguồn: tác giả, theo~\cite{goc}.}
+\caption{Experiment groups and the corresponding figures and tables of the article. Source: author, after~\cite{goc}.}
 \label{fig:exps}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\linewidth]{so_do_mot_slot.png}
-\caption{Trình tự một slot trong mã nguồn, từ quan sát tới phần thưởng và nhiệm vụ mới. Nguồn: tác giả, theo mô hình của~\cite{goc}.}
+\caption{Sequence of one slot in the code, from observation to reward and new tasks. Source: author, after the model of~\cite{goc}.}
 \label{fig:slot}
 \end{figure}
 
 \begin{table*}[t]
 \centering
-\caption{Tham số mô phỏng (Bảng 2 của bài báo) và các giả định của nghiên cứu tái hiện. Nguồn:~\cite{goc}.}
+\caption{Simulation parameters (Table~2 of the article) and the assumptions of the reproduction. Source:~\cite{goc}.}
 \label{tab:param}
 \footnotesize
 \begin{tabular}{llll|p{6.2cm}}
 \toprule
-Tham số & Giá trị & Tham số & Giá trị & Điểm bài báo không nêu và lựa chọn của chúng tôi\\
+Parameter & Value & Parameter & Value & Not specified in the article: our choice\\
 \midrule
-$H_u,H_h$ & 100 m, 20 km & $\gamma_d,\tau$, lô & 0,99; 0,001; 16 & Vị trí đầu UAV: cách đều trên đường tròn bán kính $0{,}25L$\\
-$f^{\mathrm{loc}},F_m,F_h$ & 0,6; 8; 35 GHz & Bộ nhớ, nhiễu & $3\cdot10^5$; 0,3$\to$0,03 & Thiết bị: vận tốc $\le1{,}5$ m/s, đổi hướng xác suất 0,1/slot, phản xạ ở biên\\
-$B_m,B_h$ & 3; 8 MHz & $\sigma,c,n_d$ & 0,2; 0,4; 2 & Thứ tự: UAV di chuyển trước, phục vụ ở vị trí mới\\
-$D_k$ & $[0{,}25;1{,}2]$ Mb & Actor, critic & $2\times128$, $2\times256$ & Sửa $d_{\min}$: đẩy đối xứng, tối đa 20 vòng\\
-$c_k$; $\Tmax_k$ & $[600;1400]$; $[0{,}6;2]$ s & $N_o$; $g_{\min},g_{\max}$ & 8; 0,5; 2 & $N_{\mathrm{rep}}$ = số UAV bị cắt biên + số cặp vi phạm $d_{\min}$\\
-$V^{\max},d_{\min}$ & 25 m/s, 30 m & $\omega_0,\omega_1,\eta_{\max}$ & 0,25; 0,45; 0,85 & Khởi động: 1000 bước hành động ngẫu nhiên đều\\
-$p_k,\beta_0,N_0$ & 0,2 W; $10^{-3}$; $4\cdot10^{-21}$ & $\alpha,\beta,\gamma$; $T_0,E_0$ & 1; 0,08; 2; 2 s; 1 J & Một bước gradient cho mỗi bước môi trường\\
-$\alpha_m,\alpha_h,\kappa$ & 2,2; 2,0; $10^{-28}$ & $\lambda_F,\lambda_C,\lambda_I$ & $2\cdot10^{-5}$; 0,05; 0,005 & Nhiễu khám phá Gauss giảm tuyến tính theo episode\\
-$E^0,\varrho$ & 250 kJ; 8 J/m & Slot, episode & 200; 1000 & MAPPO: 4 minibatch, $\sigma_0\approx0{,}5$, entropy 0, giá trị 0,5\\
-$\rho_{\mathrm{out}},g_h^+,u_{\mathrm{idle}}$ & 0,85; 1; 0,35 & Vùng phủ & 420 m & Greedy centroid: bay thẳng về tâm thiết bị gần nhất\\
-Tốc độ học & \multicolumn{3}{l|}{MATD3 $10^{-4}$, MADDPG $5\cdot10^{-5}$, MAPPO $2\cdot10^{-5}$} & Quét: $D\in\{0{,}4;0{,}8;1{,}2\}$, $c\in\{600..1400\}$\\
+$H_u,H_h$ & 100 m, 20 km & $\gamma_d,\tau$, batch & 0.99; 0.001; 16 & Initial UAV positions: evenly spaced on a circle of radius $0.25L$\\
+$f^{\mathrm{loc}},F_m,F_h$ & 0.6; 8; 35 GHz & Buffer, noise & $3\cdot10^5$; 0.3$\to$0.03 & Devices: speed $\le1.5$ m/s, turn with prob.\ 0.1/slot, reflect at borders\\
+$B_m,B_h$ & 3; 8 MHz & $\sigma,c,n_d$ & 0.2; 0.4; 2 & Order: UAVs move first and serve at the new position\\
+$D_k$ & $[0.25,1.2]$ Mb & Actor, critic & $2\times128$, $2\times256$ & $d_{\min}$ repair: symmetric push, at most 20 rounds\\
+$c_k$; $\Tmax_k$ & $[600,1400]$; $[0.6,2]$ s & $N_o$; $g_{\min},g_{\max}$ & 8; 0.5; 2 & $N_{\mathrm{rep}}$ = clipped UAVs + pairs violating $d_{\min}$\\
+$V^{\max},d_{\min}$ & 25 m/s, 30 m & $\omega_0,\omega_1,\eta_{\max}$ & 0.25; 0.45; 0.85 & Warm-up: 1000 steps of uniform random actions\\
+$p_k,\beta_0,N_0$ & 0.2 W; $10^{-3}$; $4\cdot10^{-21}$ & $\alpha,\beta,\gamma$; $T_0,E_0$ & 1; 0.08; 2; 2 s; 1 J & One gradient step per environment step\\
+$\alpha_m,\alpha_h,\kappa$ & 2.2; 2.0; $10^{-28}$ & $\lambda_F,\lambda_C,\lambda_I$ & $2\cdot10^{-5}$; 0.05; 0.005 & Gaussian exploration noise decayed linearly over episodes\\
+$E^0,\varrho$ & 250 kJ; 8 J/m & Slots, episodes & 200; 1000 & MAPPO: 4 minibatches, $\sigma_0\approx0.5$, entropy 0, value coef.\ 0.5\\
+$\rho_{\mathrm{out}},g_h^+,u_{\mathrm{idle}}$ & 0.85; 1; 0.35 & Coverage & 420 m & Greedy centroid: fly straight to the centroid of the nearest devices\\
+Learning rate & \multicolumn{3}{l|}{MATD3 $10^{-4}$, MADDPG $5\cdot10^{-5}$, MAPPO $2\cdot10^{-5}$} & Sweeps: $D\in\{0.4,0.8,1.2\}$, $c\in\{600,\dots,1400\}$\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -494,230 +515,299 @@ Tốc độ học & \multicolumn{3}{l|}{MATD3 $10^{-4}$, MADDPG $5\cdot10^{-5}$,
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{so_do_quy_trinh.png}
-\caption{Quy trình thực nghiệm: huấn luyện theo kịch bản và seed, kiểm định mỗi 25 episode để giữ checkpoint tốt
-nhất, đánh giá trên seed kiểm tra riêng, tổng hợp bảng/hình và kiểm định Welch. Nguồn: tác giả; kiểm định Welch~\cite{welch}.}
+\caption{Experimental pipeline: training per scenario and seed, validation every 25 episodes to keep the
+best checkpoint, evaluation on separate test seeds, aggregation into tables and figures, and Welch's test.
+Source: author; Welch's test~\cite{welch}.}
 \label{fig:proc}
 \end{figure*}
 
-\subsection{Huấn luyện và so sánh chính}
-Hình~\ref{fig:train} cho thấy MATD3 và MADDPG hội tụ nhanh trong vài chục episode, MAPPO chậm và dao động mạnh, đúng như bài báo~\cite{goc}. Sau 1000 episode, chi phí kiểm tra của MATD3 là 0,190, sát khoảng
-0,183--0,188 của bài báo. Bảng~\ref{tab:main} xác nhận MATD3 thấp nhất ở cả hai mức tải; khác biệt
-với MADDPG chỉ 2,0\% và 2,6\%, không có ý nghĩa thống kê ($p=0{,}21$ và $0{,}53$, như bài báo); với MAPPO (9,8\% và 12,5\%) và các luật (24--39\%) có ý nghĩa ($p<0{,}01$).
+\subsection{Training and main comparison}
+Fig.~\ref{fig:train} shows that MATD3 and MADDPG converge within a few tens of episodes, whereas MAPPO is
+slow and fluctuates strongly, as in the article~\cite{goc}. After 1000 episodes the test cost of MATD3 is
+0.190, close to the 0.183--0.188 of the article. Table~\ref{tab:main} confirms that MATD3 is the best under
+both loads; its advantage over MADDPG is only 2.0\% and 2.6\% and not statistically significant
+($p=0.21$ and $0.53$, as stated in the article), while its advantage over MAPPO (9.8\% and 12.5\%) and over
+the rules (23.5--38.7\%) is significant ($p<0.01$). Our MAPPO (0.210) is better than the article's 0.262;
+since MAPPO converges most slowly, its final cost depends most on unreported implementation details
+(minibatches, initial policy standard deviation, entropy and value coefficients, Table~\ref{tab:param}),
+whereas the off-policy methods are insensitive to them.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{fig3_training.png}
-\caption{Huấn luyện ở tải danh định: (a) phần thưởng, (b) chi phí; dải màu là độ lệch chuẩn qua seed. Nguồn: mô phỏng của tác giả, tương ứng Hình~3 của~\cite{goc}.}
+\caption{Training under nominal load: (a) reward, (b) cost; shaded bands are the standard deviation over
+seeds. Source: author's simulation, corresponding to Fig.~3 of~\cite{goc}.}
 \label{fig:train}
 \end{figure*}
 
 \begin{table}[t]
 \centering
-\caption{Chi phí $J$ (trung bình $\pm$ độ lệch chuẩn qua seed). Nguồn: mô phỏng của tác giả; số liệu bài báo từ~\cite{goc}.}
+\caption{System cost $J$ (dimensionless per-slot cost of~(\ref{eq:J})), mean $\pm$ standard deviation over
+5 training seeds for the learned methods and over 3 test seeds for the rules. Source: author's simulation;
+article values from~\cite{goc}.}
 \label{tab:main}
 \footnotesize
 \begin{tabular}{lccc}
 \toprule
-Phương pháp & Danh định & Bài báo & Tải khó\\
+& \multicolumn{2}{c}{Nominal load} & Hard load\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}
+Method & Ours & Article~\cite{goc} & Ours\\
 \midrule
-\textbf{MATD3} & \textbf{0,190±0,005} & 0,183--0,188 & \textbf{1,767±0,081}\\
-MADDPG & 0,193±0,003 & 0,194 & 1,814±0,135\\
-MAPPO & 0,210±0,011 & 0,262 & 2,019±0,073\\
-Fixed position & 0,309±0,021 & -- & 2,375±0,074\\
-Greedy centroid & 0,288±0,009 & -- & 2,388±0,039\\
-HAPS-heavy & 0,298±0,006 & -- & 2,310±0,067\\
+\textbf{MATD3} & \textbf{0.190$\pm$0.005} & 0.183--0.188 & \textbf{1.767$\pm$0.081}\\
+MADDPG & 0.193$\pm$0.003 & 0.194 & 1.814$\pm$0.135\\
+MAPPO & 0.210$\pm$0.011 & 0.262 & 2.019$\pm$0.073\\
+Fixed position & 0.309$\pm$0.021 & -- & 2.375$\pm$0.074\\
+Greedy centroid & 0.288$\pm$0.009 & -- & 2.388$\pm$0.039\\
+HAPS-heavy & 0.298$\pm$0.006 & -- & 2.310$\pm$0.067\\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\scriptsize --: not reported in the article. Learned methods: 1000 episodes; every entry is evaluated on 3 test seeds $\times$ 5 episodes.}
 \end{table}
 
-\subsection{Theo tham số nhiệm vụ, số UAV, số thiết bị}
-Trong Hình~\ref{fig:sweep}, chi phí tăng mạnh theo $D$ và $c$ vì khối lượng $Dc$ tăng và nhiệm vụ trễ
-hạn tăng vọt. MATD3 thấp nhất ở 6/7 điểm quét, MADDPG ở điểm còn lại ($c=1200$, chênh 1\%), phù hợp nhận định của~\cite{goc} rằng hai phương pháp nằm trong thanh lỗi của nhau. Với 5 UAV, 40 thiết bị, MATD3 đạt
-0,269 (MADDPG 0,289, MAPPO 0,357, luật $\ge0{,}332$). Áp dụng cho $K=10..40$ sau khi huấn luyện với
-$K=20$, MATD3 thấp nhất trừ $K=10$ (MADDPG 0,122 so với 0,125); ở $K=40$ luật tăng tới 0,80--1,24 trong khi MATD3 chỉ 0,40.
+\subsection{Task parameters, number of UAVs and number of devices}
+In Fig.~\ref{fig:sweep} the cost rises sharply with $D$ and $c$ because the workload $Dc$ grows and missed
+deadlines surge. MATD3 is the best at 6 of the 7 sweep points and MADDPG at the remaining one ($c=1200$, a 1\%
+difference), consistent with the observation in~\cite{goc} that the two methods lie within each other's error
+bars (Table~\ref{tab:sweep}). With 5 UAVs and 40 devices MATD3 reaches 0.269 (MADDPG 0.289, MAPPO 0.357,
+rules $\ge0.332$). Applied to $K=10$--$40$ after training with $K=20$, MATD3 is the best except at $K=10$
+(MADDPG 0.122 vs.\ 0.125); at $K=40$ the rules rise to 0.80--1.24 while MATD3 stays at 0.40.
 
 \begin{table}[t]
 \centering
-\caption{Chi phí theo điểm quét (tải khó làm gốc), 5 UAV và số thiết bị. Nguồn: mô phỏng của tác giả, theo thiết lập của~\cite{goc}.}
+\caption{Cost at the sweep points (base: hard load, $D=1.2$~Mb, $c=1400$), with 5 UAVs and for different numbers of
+devices; 5 training seeds. Source: author's simulation, following the setup of~\cite{goc}.}
 \label{tab:sweep}
 \footnotesize
-\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Cấu hình & MATD3 & MADDPG & MAPPO & Luật tốt nhất\\
+Configuration & MATD3 & MADDPG & MAPPO & Best rule\\
 \midrule
-$D=0{,}4$ Mb & \textbf{0,125} & 0,126 & 0,134 & 0,166\\
-$D=0{,}8$ Mb & \textbf{0,412} & 0,634 & 0,707 & 1,653\\
-$c=600$ & \textbf{0,188} & 0,198 & 0,221 & 0,243\\
-$c=800$ & \textbf{0,301} & 0,414 & 0,524 & 1,343\\
-$c=1000$ & \textbf{0,826} & 0,829 & 1,363 & 1,947\\
-$c=1200$ & 1,478 & \textbf{1,462} & 1,820 & 2,066\\
-Tải khó ($1{,}2$; 1400) & \textbf{1,767} & 1,814 & 2,019 & 2,310\\
+$D=0.4$ Mb & \textbf{0.125} & 0.126 & 0.134 & 0.166\\
+$D=0.8$ Mb & \textbf{0.412} & 0.634 & 0.707 & 1.653\\
+$c=600$ & \textbf{0.188} & 0.198 & 0.221 & 0.243\\
+$c=800$ & \textbf{0.301} & 0.414 & 0.524 & 1.343\\
+$c=1000$ & \textbf{0.826} & 0.829 & 1.363 & 1.947\\
+$c=1200$ & 1.478 & \textbf{1.462} & 1.820 & 2.066\\
+Hard load (base) & \textbf{1.767} & 1.814 & 2.019 & 2.310\\
 \midrule
-$M=5$, $K=40$ & \textbf{0,269} & 0,289 & 0,357 & 0,332\\
-$K=10$ & 0,125 & \textbf{0,122} & 0,126 & 0,143\\
-$K=30$ & \textbf{0,274} & 0,281 & 0,306 & 0,446\\
-$K=40$ & \textbf{0,397} & 0,407 & 0,441 & 0,804\\
+$M=5$, $K=40$ & \textbf{0.269} & 0.289 & 0.357 & 0.332\\
+$K=10$ & 0.125 & \textbf{0.122} & 0.126 & 0.143\\
+$K=30$ & \textbf{0.274} & 0.281 & 0.306 & 0.446\\
+$K=40$ & \textbf{0.397} & 0.407 & 0.441 & 0.804\\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig4_cost.png}
-\caption{Chi phí theo (a) kích thước nhiệm vụ, (b) mật độ chu kỳ (từ tải khó), (c) số UAV, (d) số thiết bị
-(mô hình huấn luyện với $K=20$). Nguồn: mô phỏng của tác giả, tương ứng Hình~4 của~\cite{goc}.}
+\caption{Cost versus (a) task size, (b) cycle density (from the hard load), (c) number of UAVs, (d) number
+of devices (models trained with $K=20$). Source: author's simulation, corresponding to Fig.~4 of~\cite{goc}.}
 \label{fig:sweep}
 \end{figure*}
 
-\subsection{Quỹ đạo và biến thể kênh}
-Hình~\ref{fig:traj} cho thấy ba UAV tách xa để chia vùng; số lần chiếu mỗi slot (khoảng 1,5--1,9) vẫn cao hơn bài báo~\cite{goc} (0,47). Bảng~\ref{tab:channel}: kênh LoS/NLoS~\cite{hourani} và giao thoa chỉ tăng chi phí MATD3 1,6\% và 3,7\% vì SNR đường lên UAV rất cao; thu hẹp băng HAPS xuống
-3~MHz tăng 16\%. MATD3 thấp nhất ở mọi biến thể.
+\subsection{Trajectories and channel variants}
+Fig.~\ref{fig:traj} shows the three UAVs moving apart to divide the area; the number of projections per
+slot (about 1.5--1.9) is still higher than in the article~\cite{goc} (0.47). In Table~\ref{tab:channel},
+the LoS/NLoS channel~\cite{hourani} and interference raise the cost of MATD3 by only 1.8\% and 3.9\%
+because the UAV uplink SNR is very high, whereas narrowing the HAPS band to 3~MHz raises it by 16\%.
+MATD3 is the best in every variant.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig5_trajectory.png}
-\caption{Quỹ đạo ba UAV do MATD3 điều khiển trong một episode (chấm: đầu, $\times$: cuối; đường chấm: vùng phủ). Nguồn: mô phỏng của tác giả, tương ứng Hình~5 của~\cite{goc}.}
+\caption{Trajectories of the three UAVs controlled by MATD3 in one episode (dot: start, $\times$: end; dotted
+circle: coverage). Source: author's simulation, corresponding to Fig.~5 of~\cite{goc}.}
 \label{fig:traj}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Chi phí dưới các biến thể kênh. Nguồn: mô phỏng của tác giả; Bảng~3 của~\cite{goc}.}
+\caption{Cost under channel variants (models trained with the nominal channel; 5 training seeds).
+Source: author's simulation; Table~3 of~\cite{goc}.}
 \label{tab:channel}
 \footnotesize
 \begin{tabular}{lcccc}
 \toprule
-Kênh & MATD3 & MADDPG & MAPPO & Luật tốt nhất\\
+Channel & MATD3 & MADDPG & MAPPO & Best rule\\
 \midrule
-LoS/NLoS & \textbf{0,193} & 0,199 & 0,212 & 0,295\\
-Giao thoa & \textbf{0,197} & 0,200 & 0,213 & 0,306\\
-HAPS 3 MHz & \textbf{0,220} & 0,233 & 0,275 & 0,290\\
+LoS/NLoS & \textbf{0.193} & 0.199 & 0.212 & 0.295\\
+Interference & \textbf{0.197} & 0.200 & 0.213 & 0.306\\
+HAPS 3 MHz & \textbf{0.220} & 0.233 & 0.275 & 0.290\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Cắt bỏ thành phần}
-Bảng~\ref{tab:abl}: chia đều tài nguyên gây hại lớn nhất (+32\% và +18\%, $p<0{,}01$), xác nhận phép chia theo nhu cầu
-(\ref{eq:alloc}) là thành phần quan trọng nhất. Ở tải danh định, các biến thể còn lại chỉ tăng chi phí 1--6\%; chỉ cố định $g^+$ (+6\%, $p=0{,}04$) có ý nghĩa thống kê. Ở tải khó, cố định $g^+$ cho kết quả trùng khớp hoàn toàn với bản đầy đủ (1,804), đúng như Mệnh đề~\ref{p:exp}(a): khi mọi nhiệm vụ giống nhau, $g^+$ không ảnh hưởng tới phân bổ nên quá trình huấn luyện giống hệt; $\eta_{\max}=1$ cũng trùng vì ở tải khó tỉ lệ gửi HAPS không bao giờ chạm giới hạn mặc định 0,85. Khác bài báo, bỏ twin critics hoặc làm mượt đích làm chi phí tải khó giảm 7--9\%, nhưng với 3 seed chênh lệch này không có ý nghĩa thống kê ($p\approx0{,}07$--$0{,}09$).
+\subsection{Ablation}
+In Table~\ref{tab:abl}, equal resource splitting is the most harmful change (+32\% and +18\%, $p<0.01$),
+confirming that the demand-aware allocation (\ref{eq:alloc}) is the most important component. Under nominal
+load the other variants raise the cost by only 1--6\%; only fixing $g^+$ (+6\%, $p=0.04$) is statistically
+significant. Under hard load, fixing $g^+$ gives exactly the same result as the full method (1.804), as
+predicted by Proposition~\ref{p:exp}(a): when all tasks are identical, $g^+$ does not affect the allocation,
+so training is identical; $\eta_{\max}=1$ also coincides because under hard load the HAPS share never reaches
+the default cap of 0.85. Unlike the article, removing twin critics or target smoothing lowers the hard-load
+cost by 7--9\%, but with 3 seeds these differences are not statistically significant ($p\approx0.07$--$0.09$).
 
 \begin{table}[t]
 \centering
-\caption{Cắt bỏ: danh định / tải khó; bài báo trong ngoặc. 1000 episode, 3 seed. Nguồn: mô phỏng của tác giả; Bảng~4--5 của~\cite{goc}.}
+\caption{Ablation: cost under nominal / hard load, article values in parentheses. 1000 episodes, mean over 3
+seeds. Source: author's simulation; Tables~4--5 of~\cite{goc}.}
 \label{tab:abl}
 \footnotesize
 \begin{tabular}{lcc}
 \toprule
-Biến thể & Danh định & Tải khó\\
+Variant & Nominal & Hard\\
 \midrule
-MATD3 đầy đủ & 0,189 (0,183) & 1,804 (1,779)\\
-Bỏ twin critics & 0,193 (0,193) & 1,640 (2,042)\\
-Bỏ làm mượt đích & 0,192 (0,182) & 1,677 (1,824)\\
-Bỏ cập nhật trễ & 0,197 (0,182) & 1,799 (2,011)\\
-$\omega_1=0$ & 0,193 (0,179) & 1,818 (1,877)\\
-Cố định $g^+\equiv1$ & 0,201 (0,184) & 1,804 (2,038)\\
-Chia đều & 0,250 (0,217) & 2,122 (2,218)\\
-Chỉ thưởng $-J$ & 0,191 (0,189) & 1,788 (1,986)\\
-$\lambda_C=0$ & 0,192 (0,187) & 1,802 (2,092)\\
-$\eta_{\max}=0{,}6$ & 0,193 (0,180) & 1,869 (1,799)\\
-$\eta_{\max}=1$ & 0,189 (0,181) & 1,804 (1,802)\\
+Full MATD3 & 0.189 (0.183) & 1.804 (1.779)\\
+No twin critics & 0.193 (0.193) & 1.640 (2.042)\\
+No target smoothing & 0.192 (0.182) & 1.677 (1.824)\\
+No delayed updates & 0.197 (0.182) & 1.799 (2.011)\\
+$\omega_1=0$ & 0.193 (0.179) & 1.818 (1.877)\\
+Fixed $g^+\equiv1$ & 0.201 (0.184) & 1.804 (2.038)\\
+Equal split & 0.250 (0.217) & 2.122 (2.218)\\
+Reward $-J$ only & 0.191 (0.189) & 1.788 (1.986)\\
+$\lambda_C=0$ & 0.192 (0.187) & 1.802 (2.092)\\
+$\eta_{\max}=0.6$ & 0.193 (0.180) & 1.869 (1.799)\\
+$\eta_{\max}=1$ & 0.189 (0.181) & 1.804 (1.802)\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Độ phức tạp}
-Thời gian suy luận khoảng 0,09--0,11~ms mỗi quyết định với cả 3 và 5 UAV (độ phức tạp $O(N_o)$); số giá trị
-gửi trainer 129 và 215 khớp công thức $M(4N_o+11)$; thời gian huấn luyện tăng từ 9,6 lên 17,3~s mỗi
-episode khi chạy 7 tiến trình song song trên CPU laptop (bài báo~\cite{goc} 2,2 lên 5,0~s); tỉ lệ tăng (1,8 lần) gần với bài báo (2,3 lần).
+\subsection{Complexity}
+The inference time is about 0.08~ms per decision for both 3 and 5 UAVs (0.077 and 0.082~ms; complexity
+$O(N_o)$); the 129 and 215 values sent to the trainer match the formula $M(4N_o+11)$; the training time grows
+from 9.6 to 17.3~s per episode with 7 parallel processes on a laptop CPU (2.2 to 5.0~s in the article~\cite{goc}),
+and the growth factor (1.8) is close to that of the article (2.3).
 
 % =====================================================================
-\section{Phân tích mở rộng}
+\section{Extended Analysis}
 \label{sec:ext}
-Các kết quả trong mục này dùng mô hình MATD3, MADDPG huấn luyện 1000 episode ở tải danh định, không huấn luyện lại.
-\subsection{Độ nhạy tham số}
-Ngoài các thí nghiệm của~\cite{goc}, Hình~\ref{fig:sens} thay đổi lần lượt năm tham số với chính sách huấn luyện ở cấu hình danh định. CPU của
-UAV nhạy nhất: giảm $F_m$ từ 8 xuống 4~GHz làm chi phí MATD3 tăng 95\% (0,369) nhưng luật tăng 3,5 lần
-(trên 1,0) vì chúng gửi cố định một phần lên UAV quá tải; tăng lên 12~GHz chỉ giảm 13\%, đúng dạng lợi ích
-giảm dần $1/\sum a_i^{-1}$. Băng thông HAPS quan trọng với MATD3 (0,253 ở 2~MHz, 0,180 ở 16~MHz, bão hòa
-theo Mệnh đề Shannon) nhưng không với luật vì chúng ít dùng HAPS. CPU thiết bị 0,3~GHz làm luật Fixed
-position tăng 2,4 lần, MATD3 tăng 50\%. Độ cao HAPS 15--30~km (0,187--0,193) và tốc độ thiết bị 0--10~m/s
-(0,187--0,189) gần như không ảnh hưởng.
+The results in this section use the MATD3 and MADDPG models trained for 1000 episodes under nominal load,
+without retraining.
+\subsection{Parameter sensitivity}
+Beyond the experiments of~\cite{goc}, Fig.~\ref{fig:sens} and Table~\ref{tab:sens} vary five parameters one
+at a time with the policies trained in the nominal configuration. The UAV CPU matters most: reducing $F_m$
+from 8 to 4~GHz raises the MATD3 cost by 95\% (0.369), but the rules rise 3.5-fold (above 1.0) because they
+always send a fixed share to the overloaded UAVs; raising it to 12~GHz lowers the cost by only 13\%, the
+diminishing-returns shape $1/\sum a_i^{-1}$. The HAPS bandwidth matters for MATD3 (0.253 at 2~MHz, 0.180 at
+16~MHz, saturating as the Shannon proposition predicts) but not for the rules, which use the HAPS little. A
+device CPU of 0.3~GHz raises the cost of Fixed position 2.4-fold and that of MATD3 by 50\%. The HAPS altitude
+(15--30~km, 0.187--0.193) and the device speed (0--10~m/s, 0.187--0.189) have almost no effect.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figA1_sensitivity.png}
-\caption{Độ nhạy của chi phí theo CPU UAV, băng thông HAPS, CPU thiết bị, độ cao HAPS và tốc độ thiết bị. Nguồn: phân tích của tác giả trên mô hình~\cite{goc}.}
+\caption{Sensitivity of the cost to the UAV CPU, HAPS bandwidth, device CPU, HAPS altitude and device speed.
+Source: author's analysis on the model of~\cite{goc}.}
 \label{fig:sens}
 \end{figure*}
 
 \begin{table}[t]
 \centering
-\caption{Độ nhạy: chi phí MATD3 / luật tốt nhất (danh định in đậm). Nguồn: phân tích của tác giả trên mô hình~\cite{goc}.}
+\caption{Sensitivity of the nominal-load cost to one parameter at a time (policies trained at the nominal
+setting, shown in bold; 3 test seeds $\times$ 2 episodes). ``Change'' is relative to MATD3 at the nominal
+setting. Source: author's analysis on the model of~\cite{goc}.}
 \label{tab:sens}
 \footnotesize
-\resizebox{\linewidth}{!}{\begin{tabular}{lll}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccr@{}}
 \toprule
-Tham số & Giá trị & MATD3 / luật tốt nhất\\
+Parameter & Value & MATD3 & MADDPG & Best rule & Change\\
 \midrule
-$F_m$ (GHz) & 4 / 6 / \textbf{8} / 10 / 12 & 0,369 / 0,224 / 0,189 / 0,173 / 0,165\\
-& & 1,047 / 0,436 / 0,295 / 0,243 / 0,212\\
-$B_h$ (MHz) & 2 / 4 / \textbf{8} / 12 / 16 & 0,253 / 0,209 / 0,189 / 0,183 / 0,180\\
-& & 0,298 / 0,296 / 0,295 / 0,294 / 0,294\\
-$f^{\mathrm{loc}}$ (GHz) & 0,3 / \textbf{0,6} / 1,0 / 1,5 & 0,284 / 0,189 / 0,184 / 0,185\\
-& & 0,310 / 0,295 / 0,277 / 0,275\\
-$H_h$ (km) & 15 / \textbf{20} / 25 / 30 & 0,187 / 0,189 / 0,191 / 0,193\\
-Vận tốc (m/s) & 0 / \textbf{1,5} / 5 / 10 & 0,189 / 0,189 / 0,187 / 0,188\\
+\multirow{5}{*}{$F_m$ (GHz)}
+ & 4 & 0.369 & 0.341 & 1.047 (F) & +94.8\%\\
+ & 6 & 0.224 & 0.222 & 0.436 (C) & +18.5\%\\
+ & \textbf{8} & \textbf{0.189} & \textbf{0.192} & \textbf{0.295 (C)} & --\\
+ & 10 & 0.173 & 0.179 & 0.243 (C) & $-$8.3\%\\
+ & 12 & 0.165 & 0.172 & 0.212 (C) & $-$12.9\%\\
+\midrule
+\multirow{5}{*}{$B_h$ (MHz)}
+ & 2 & 0.253 & 0.275 & 0.298 (C) & +33.8\%\\
+ & 4 & 0.209 & 0.217 & 0.296 (C) & +10.3\%\\
+ & \textbf{8} & \textbf{0.189} & \textbf{0.192} & \textbf{0.295 (C)} & --\\
+ & 12 & 0.183 & 0.184 & 0.294 (C) & $-$3.2\%\\
+ & 16 & 0.180 & 0.180 & 0.294 (C) & $-$4.7\%\\
+\midrule
+\multirow{4}{*}{$f^{\mathrm{loc}}$ (GHz)}
+ & 0.3 & 0.284 & 0.270 & 0.310 (H) & +50.3\%\\
+ & \textbf{0.6} & \textbf{0.189} & \textbf{0.192} & \textbf{0.295 (C)} & --\\
+ & 1.0 & 0.184 & 0.187 & 0.277 (F) & $-$2.7\%\\
+ & 1.5 & 0.185 & 0.188 & 0.275 (F) & $-$2.3\%\\
+\midrule
+\multirow{4}{*}{$H_h$ (km)}
+ & 15 & 0.187 & 0.189 & 0.295 (C) & $-$1.1\%\\
+ & \textbf{20} & \textbf{0.189} & \textbf{0.192} & \textbf{0.295 (C)} & --\\
+ & 25 & 0.191 & 0.195 & 0.295 (C) & +1.0\%\\
+ & 30 & 0.193 & 0.197 & 0.295 (C) & +2.1\%\\
+\midrule
+\multirow{4}{*}{\shortstack[l]{Device\\speed (m/s)}}
+ & 0 & 0.189 & 0.194 & 0.296 (C) & $-$0.1\%\\
+ & \textbf{1.5} & \textbf{0.189} & \textbf{0.192} & \textbf{0.295 (C)} & --\\
+ & 5 & 0.187 & 0.195 & 0.293 (C) & $-$1.0\%\\
+ & 10 & 0.188 & 0.196 & 0.290 (C) & $-$0.4\%\\
 \bottomrule
-\end{tabular}}
+\end{tabular}
+
+\smallskip
+\parbox{\linewidth}{\scriptsize Best rule: F = Fixed position, C = Greedy centroid, H = HAPS-heavy.}
 \end{table}
 
-\subsection{Phân rã chi phí và phân bố độ trễ}
-Ở tải danh định, gần như toàn bộ chi phí (\ref{eq:J}) theo~\cite{goc} là độ trễ (MATD3: 0,186 độ trễ, 0,002 năng lượng, 0,001 trễ hạn),
-nên mục tiêu thực chất là giảm độ trễ trung bình và năng lượng thiết bị hầu như không ảnh hưởng quyết định
-(Hình~\ref{fig:dec}). Ở tải khó, phạt trễ hạn chiếm 75\% chi phí; MATD3 thắng vì 33\% nhiệm vụ kịp hạn so với
-9\% của luật tốt nhất. Phần độ trễ 0,432 của MATD3 gấp 1,8 lần cận dưới của Mệnh đề~\ref{p:lb}.
+\subsection{Cost decomposition and latency distribution}
+Under nominal load almost all of the cost (\ref{eq:J}) of~\cite{goc} is latency (MATD3: 0.186 latency,
+0.002 energy, 0.001 deadline penalty), so the objective is in effect to reduce the mean latency, and device
+energy hardly influences the decisions (Fig.~\ref{fig:dec}). Under hard load the deadline penalty accounts for
+75\% of the cost; MATD3 wins because 33\% of its tasks meet the deadline versus 9\% for the best rule. The
+latency part of MATD3 (0.432) is 1.8 times the lower bound of Proposition~\ref{p:lb}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figA2_cost_decomposition.png}
-\caption{Phân rã chi phí: độ trễ (xanh), năng lượng (vàng), phạt trễ hạn (đỏ). (a) Danh định, (b) tải khó. Nguồn: phân tích của tác giả trên mô hình~\cite{goc}.}
+\caption{Cost decomposition: latency (blue), energy (yellow), deadline penalty (red). (a) Nominal, (b) hard
+load. Source: author's analysis on the model of~\cite{goc}.}
 \label{fig:dec}
 \end{figure*}
 
-Hình~\ref{fig:cdf}: ở tải danh định, phân vị 95\% độ trễ của MATD3 là 0,68~s so với 1,11--1,20~s của luật.
-Ở tải khó, trung vị của MATD3 thấp hơn nhiều (0,71~s so với 1,0--1,1~s) nhưng phân vị 95\% (1,30~s) lại cao hơn HAPS-heavy (1,20~s): vì phạt trễ hạn là hằng số bất kể trễ bao nhiêu, chính sách
-hy sinh những nhiệm vụ đã chắc chắn trễ để cứu nhiệm vụ còn kịp. Phạt tăng theo mức trễ,
-$\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$, sẽ khắc phục điều này.
+In Fig.~\ref{fig:cdf}, under nominal load the 95th-percentile latency of MATD3 is 0.68~s versus 1.11--1.20~s
+for the rules. Under hard load the median of MATD3 is much lower (0.71~s vs.\ 1.0--1.1~s), but its 95th
+percentile (1.30~s) is higher than that of HAPS-heavy (1.20~s): because the deadline penalty is constant
+regardless of how late a task is, the policy sacrifices tasks that are already certain to miss the deadline
+in order to save those that can still make it. A penalty that grows with the lateness,
+$\gamma\max(0,T_k-\Tmax_k)/\Tmax_k$, would fix this.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{figA3_latency_cdf.png}
-\caption{Phân phối tích lũy độ trễ nhiệm vụ; vạch đứt là hạn chót 0,6~s ở tải khó. Nguồn: phân tích của tác giả trên mô hình~\cite{goc}.}
+\caption{Cumulative distribution of task latency; the dashed line is the 0.6~s deadline under hard load.
+Source: author's analysis on the model of~\cite{goc}.}
 \label{fig:cdf}
 \end{figure*}
 
-\subsection{Hành vi chính sách}
-Hình~\ref{fig:beh}: MATD3 gửi HAPS nhiều hơn mọi luật của~\cite{goc} ($\eta\approx0{,}47$, tăng dần trong episode khi UAV tách
-xa), gần điểm cân bằng của Mệnh đề~\ref{p:split}. Số mũ $g^+\approx0{,}80$ ở tải danh định (ưu tiên công
-bằng) và 1,10 ở tải khó, nhưng giá trị sau không có tác dụng theo Mệnh đề~\ref{p:exp}. MATD3 chỉ phủ 61--63\%
-thiết bị (luật 95--98\%), chấp nhận để HAPS phục vụ phần còn lại nhằm giảm số thiết bị mỗi UAV; UAV chỉ dùng
-khoảng 7--12~kJ mỗi episode.
+\subsection{Policy behaviour}
+In Fig.~\ref{fig:beh} and Table~\ref{tab:beh}, MATD3 sends more work to the HAPS than any rule of~\cite{goc}
+($\eta\approx0.47$, increasing over the episode as the UAVs move apart), close to the balance point of
+Proposition~\ref{p:split}. The exponent is $g^+\approx0.80$ under nominal load (favouring fairness) and 1.10
+under hard load, although the latter has no effect by Proposition~\ref{p:exp}. MATD3 covers only 61--63\% of
+the devices (rules 95--98\%), letting the HAPS serve the rest in order to reduce the number of devices per
+UAV; each UAV uses only about 7--12~kJ per episode.
 
 \begin{table}[t]
 \centering
-\caption{Thống kê hành vi trung bình. Nguồn: phân tích của tác giả trên mô hình~\cite{goc}.}
+\caption{Average behaviour statistics (3 test seeds $\times$ 2 episodes). Source: author's analysis on the model of~\cite{goc}.}
 \label{tab:beh}
 \footnotesize
 \begin{tabular}{llccccc}
 \toprule
-Tải & PP & $\rho$ & $\eta$ & $g^+$ & Phủ & p95 (s)\\
+Load & Method & $\rho$ & $\eta$ & $g^+$ & Covered & p95 (s)\\
 \midrule
-\multirow{4}{*}{Danh định} & MATD3 & 0,84 & 0,47 & 0,80 & 63\% & 0,68\\
-& Fixed & 0,68 & 0,15 & 1,25 & 95\% & 1,11\\
-& Centroid & 0,83 & 0,24 & 1,25 & 98\% & 1,14\\
-& HAPS-h. & 0,97 & 0,39 & 1,40 & 95\% & 1,20\\
+\multirow{4}{*}{Nominal} & MATD3 & 0.84 & 0.47 & 0.80 & 63\% & 0.68\\
+& Fixed & 0.68 & 0.15 & 1.25 & 95\% & 1.11\\
+& Centroid & 0.83 & 0.24 & 1.25 & 98\% & 1.14\\
+& HAPS-h. & 0.97 & 0.39 & 1.40 & 95\% & 1.20\\
 \midrule
-\multirow{2}{*}{Tải khó} & MATD3 & 0,80 & 0,43 & 1,10 & 61\% & 1,30\\
-& HAPS-h. & 0,97 & 0,40 & 1,40 & 95\% & 1,20\\
+\multirow{2}{*}{Hard} & MATD3 & 0.80 & 0.43 & 1.10 & 61\% & 1.30\\
+& HAPS-h. & 0.97 & 0.40 & 1.40 & 95\% & 1.20\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -725,93 +815,107 @@ Tải & PP & $\rho$ & $\eta$ & $g^+$ & Phủ & p95 (s)\\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{figA4_policy_behaviour.png}
-\caption{Tỉ lệ offload $\rho$, tỉ lệ gửi HAPS $\eta$ và số mũ $g^+$ của MATD3 theo slot (xanh: danh định, đỏ: tải khó). Nguồn: phân tích của tác giả trên mô hình~\cite{goc}.}
+\caption{Offloading ratio $\rho$, HAPS share $\eta$ and exponent $g^+$ of MATD3 per slot (blue: nominal,
+red: hard load). Source: author's analysis on the model of~\cite{goc}.}
 \label{fig:beh}
 \end{figure*}
 
 % =====================================================================
-\section{Thảo luận}
-\subsection{Mức độ khớp với bài báo}
-Các kết luận định tính của bài báo~\cite{goc} đều được tái hiện: thứ hạng MATD3 $<$ MADDPG $<$ MAPPO và các luật ở tải
-danh định và tải khó; khác biệt MATD3--MADDPG (2--3\%) nằm trong dao động giữa seed; tác động nhỏ của kênh LoS/NLoS
-và giao thoa, tác động lớn của băng HAPS hẹp; vai trò quyết định của phép chia theo nhu cầu; và các số liệu
-độ phức tạp (129, 215 giá trị). Chi phí MATD3 danh định (0,190) sát khoảng 0,183--0,188 của bài báo.
+\section{Discussion}
+\subsection{Agreement with the article}
+All qualitative conclusions of the article~\cite{goc} are reproduced: the ranking MATD3 $<$ MADDPG $<$ MAPPO
+and the rules under nominal and hard load; an MATD3--MADDPG gap (2--3\%) within the seed-to-seed variation; the
+small impact of the LoS/NLoS and interference channels and the large impact of a narrow HAPS band; the decisive
+role of the demand-aware allocation; and the complexity figures (129 and 215 values). The nominal MATD3 cost
+(0.190) is close to the article's 0.183--0.188.
 
-Các khác biệt định lượng có ba nguồn. Thứ nhất, MAPPO hội tụ chậm nhất nên kết quả của nó nhạy với chi tiết cài đặt; với 1000 episode, khoảng cách MATD3--MAPPO (9,8\%) nhỏ hơn bài báo. Thứ hai, các giả định về mô hình di chuyển và
-vị trí ban đầu làm UAV có xu hướng bay ra biên, tăng số lần chiếu. Thứ ba, kết quả cố định số mũ ở tải khó được giải thích bằng chứng minh: với cấu hình bài báo mô tả, nó phải trùng với bản đầy đủ, và mô phỏng của chúng tôi cho kết quả trùng khớp đúng như vậy, nên chênh lệch 14,6\% ở bài báo nhiều khả năng phản ánh dao động huấn luyện.
+The quantitative differences have three sources. First, MAPPO converges most slowly, so its result is sensitive
+to implementation details; with 1000 episodes the MATD3--MAPPO gap (9.8\%) is smaller than in the article.
+Second, the assumptions on device mobility and initial positions make the UAVs tend to fly towards the border,
+which increases the number of projections. Third, the fixed-exponent result under hard load is explained by a
+proof: with the configuration the article describes, it must coincide with the full method, and our simulation
+gives exactly that, so the 14.6\% gap in the article most likely reflects training variance.
 
-\subsection{Ý nghĩa thiết kế}
-Ba bài học rút ra cho người thiết kế hệ thống aerial MEC~\cite{pham,jia}: (i) đầu tư CPU cho UAV mang lại lợi ích lớn nhất nhưng giảm dần
-theo dạng $1/\sum a_i^{-1}$; (ii) băng thông HAPS là nút thắt khi chính sách dựa nhiều vào HAPS, nên khi băng HAPS
-hẹp, chính sách nên được huấn luyện lại; (iii) hàm chi phí quyết định hành vi: trọng số năng lượng $\beta=0{,}08$
-làm năng lượng thiết bị gần như bị bỏ qua, và phạt trễ hạn dạng chỉ báo làm chính sách bỏ mặc nhiệm vụ đã
-chắc chắn trễ. Ngoài ra, việc MATD3 giảm vùng phủ xuống 61--63\% mà vẫn đạt chi phí thấp nhất cho thấy ``phủ hết thiết
-bị'' không phải mục tiêu đúng khi HAPS có thể phục vụ trực tiếp.
+\subsection{Design implications}
+Three lessons follow for aerial MEC system designers~\cite{pham,jia}: (i) investing in UAV CPU brings the largest
+benefit, with diminishing returns of the form $1/\sum a_i^{-1}$; (ii) the HAPS bandwidth becomes the bottleneck
+when the policy relies heavily on the HAPS, so the policy should be retrained when the HAPS band is narrow;
+(iii) the cost function shapes the behaviour: the energy weight $\beta=0.08$ makes device energy almost
+irrelevant, and an indicator-type deadline penalty makes the policy abandon tasks that are certain to be late.
+In addition, MATD3 reduces coverage to 61--63\% and still achieves the lowest cost, which shows that ``covering
+every device'' is not the right objective when the HAPS can serve devices directly.
 
-\subsection{Hạn chế}
-Mọi thí nghiệm đã dùng đủ 1000 episode như~\cite{goc}; các biến thể cắt bỏ chỉ có 3 seed nên chênh lệch dưới 10\% chưa đủ cơ sở kết luận; một số
-chi tiết bài báo không nêu được tự chọn (Bảng~\ref{tab:param}); cận dưới Mệnh đề~\ref{p:lb} bỏ qua truyền dẫn
-nên còn lỏng. Mã nguồn cho phép chạy đúng quy mô bài báo bằng một lệnh.
+\subsection{Limitations}
+All experiments use the full 1000 episodes of~\cite{goc}; the ablation variants have only 3 seeds, so differences
+below 10\% are inconclusive; some details not given in the article had to be chosen (Table~\ref{tab:param});
+and the lower bound of Proposition~\ref{p:lb} ignores transmission and is therefore loose. The code reproduces
+the full scale of the article with a single command.
 
-\subsection{Tái lập kết quả}
-Toàn bộ mã nguồn được tổ chức theo chức năng (Hình~\ref{fig:code}) và có chú thích giải thích tới từng công thức của bài báo~\cite{goc}. Môi trường (\texttt{environment/}) tách thành các module nhiệm vụ, di chuyển, bản đồ quyết
-định, kênh, tính toán và quan sát; mỗi module tương ứng một nhóm công thức. Thuật toán (\texttt{algorithms/})
-gồm MATD3 với ba cờ bật/tắt cơ chế TD3 (tắt cả ba là MADDPG), MAPPO và ba luật. Gói \texttt{experiments/}
-dịch mỗi nhóm thí nghiệm thành danh sách việc huấn luyện, đánh giá và chạy song song nhiều tiến trình; gói
-\texttt{analysis/} sinh các kết quả của Mục~\ref{sec:ext}. Kiểm tra tự động xác nhận kích thước quan sát 37,
-số tham số actor 22\,021 và tính khả thi của bản đồ. Quy trình tái lập gồm các lệnh:
+\subsection{Reproducibility}
+The source code is organised by function (Fig.~\ref{fig:code}) and its comments refer to the individual
+equations of the article~\cite{goc}. The environment (\texttt{environment/}) is split into modules for tasks,
+mobility, decision map, channel, computation and observation; each module corresponds to a group of equations.
+The algorithms (\texttt{algorithms/}) comprise MATD3 with three flags that switch the TD3 mechanisms on or off
+(all three off gives MADDPG), MAPPO and the three rules. The \texttt{experiments/} package turns each experiment
+group into a list of training and evaluation jobs and runs them in parallel processes; the \texttt{analysis/}
+package produces the results of Section~\ref{sec:ext}. Automated tests check the observation size of 37, the
+22\,021 actor parameters and the feasibility of the map. The workflow, run from the \texttt{code/} folder, is:
 \begin{itemize}
-\item \texttt{python tests/test\_env.py} (kiểm tra mô hình);
-\item \texttt{python run\_experiments.py --exp main --preset quick} (thí nghiệm chính, quy mô nhỏ);
-\item \texttt{python plot\_results.py} và \texttt{python run\_analysis.py} (hình, bảng, phân tích mở rộng);
-\item \texttt{--preset full} để chạy đúng quy mô bài báo (1000 episode, 5 seed).
+\item \texttt{python tests/test\_env.py} (model checks);
+\item \texttt{python run\_experiments.py --exp main --preset quick} (main experiment, small scale);
+\item \texttt{python plot\_results.py} and \texttt{python run\_analysis.py} (figures, tables, extended analysis;
+add \texttt{--lang en} for English labels);
+\item \texttt{--preset full} to run at the article's scale (1000 episodes, 5 seeds).
 \end{itemize}
-Mọi seed huấn luyện, kiểm định và kiểm tra là tất định, nên chạy lại cùng lệnh cho cùng kết quả.
+All training, validation and test seeds are deterministic, so rerunning the same command gives the same results.
 
 \begin{figure}[t]
 \centering
 \includegraphics[height=0.42\textheight]{so_do_ma_nguon.png}
-\caption{Cấu trúc mã nguồn theo chức năng: cấu hình, môi trường, thuật toán, huấn luyện, thí nghiệm, trực quan
-hóa và phân tích; các tệp chạy được ở thư mục gốc. Nguồn: tác giả; PyTorch~\cite{pytorch}.}
+\caption{Structure of the source code by function: configuration, environment, algorithms, training, experiments,
+visualisation and analysis; the executable scripts sit at the top of \texttt{code/}. Source: author; PyTorch~\cite{pytorch}.}
 \label{fig:code}
 \end{figure}
 
 % =====================================================================
-\section{Kết luận}
-Bài viết đã tóm tắt nghiên cứu tái hiện thuật toán MATD3~\cite{goc,matd3} cho điện toán biên trên không có HAPS hỗ trợ.
-Các chứng minh xác nhận bản đồ quyết định luôn khả thi, P2 là cận trên của P1 và các cận của phần thưởng; các
-kết quả mới cho thấy phân chia tối ưu cân bằng độ trễ, số mũ ưu tiên vô tác dụng khi nhu cầu bằng nhau và tải
-khó có cận dưới 0,473~s. Mô phỏng xác nhận MATD3 có chi phí thấp nhất, chỉ thấp hơn MADDPG 2--3\% (chưa có ý nghĩa thống kê) và thấp hơn luật cố định
-24--39\%, với phép chia theo nhu cầu là thành phần quan trọng nhất. Phân tích mở rộng chỉ ra hệ thống nhạy nhất với
-CPU của UAV, CPU thiết bị và băng thông HAPS, và hàm phạt chỉ báo tạo đuôi độ trễ dài. Hạn chế chính là các biến thể cắt bỏ chỉ có 3 seed. Hướng tiếp theo gồm phạt trễ theo mức độ, khuyến khích vùng phủ, điều khiển độ cao và cận dưới
-có tính thời gian truyền.
+\section{Conclusion}
+This paper has summarised a reproduction study of the MATD3 algorithm~\cite{goc,matd3} for HAPS-assisted aerial
+edge computing. The proofs confirm that the decision map is always feasible, that P2 upper-bounds P1, and the
+bounds on the reward; the new results establish the latency-balancing optimal split, the irrelevance of the
+priority exponent when demands are equal, and a lower bound of 0.473~s under hard load. The simulations confirm
+that MATD3 has the lowest cost, only 2--3\% below MADDPG (not statistically significant) and 23.5--38.7\% below the
+rule-based baselines, with the demand-aware allocation as the most important component. The extended analysis
+shows that the system is most sensitive to the UAV CPU, the device CPU and the HAPS bandwidth, and that the
+indicator penalty creates a long latency tail. The main limitation is that the ablation variants have only 3
+seeds. Future work includes a lateness-proportional penalty, coverage incentives, altitude control and a lower
+bound that accounts for transmission time.
 
 \appendices
-\section{Chứng minh chi tiết Mệnh đề~\ref{p:feas}}
-Mệnh đề này hoàn thiện lập luận ngắn trong~\cite{goc}.
+\section{Detailed Proof of Proposition~\ref{p:feas}}
+This proposition completes the short argument in~\cite{goc}.
 
-\textit{Bước 1 (phân bổ xác định).} Do $z_k^n\ge\varepsilon_z>0$ và $g_n^+\ge g_{\min}=0{,}5$, mỗi số hạng
-$(z_k^n)^{g_n^+}>0$ nên mẫu số $\Sigma_n>0$; tương tự $\sum_j\nu_j^n\ge\varepsilon_\nu>0$.
+\textit{Step 1 (well-defined allocation).} Since $z_k^n\ge\varepsilon_z>0$ and $g_n^+\ge g_{\min}=0.5$, every term
+$(z_k^n)^{g_n^+}>0$, so the denominator $\Sigma_n>0$; likewise $\sum_j\nu_j^n\ge\varepsilon_\nu>0$.
 
-\textit{Bước 2 (dung lượng).} $\sum_{k\in\mathcal S_n}f_{k,n}=(F_n/\Sigma_n)\sum_{k\in\mathcal S_n}(z_k^n)^{g_n^+}=F_n$;
-thiết bị ngoài $\mathcal S_n$ nhận 0. Lập luận giống hệt cho $b_{k,n}$. Vậy C2 thỏa với dấu bằng.
+\textit{Step 2 (capacity).} $\sum_{k\in\mathcal S_n}f_{k,n}=(F_n/\Sigma_n)\sum_{k\in\mathcal S_n}(z_k^n)^{g_n^+}=F_n$;
+devices outside $\mathcal S_n$ receive 0. The same argument holds for $b_{k,n}$. Hence C2 holds with equality.
 
-\textit{Bước 3 (C1).} $u\in[-1,1]\Rightarrow\bar u\in[0,1]$, nên $\rho_k\in[0,1]$; thiết bị ngoài vùng phủ có
-$\rho_{\mathrm{out}}=0{,}85$. Hàm clip đưa $\eta_k$ về $[0,\eta_{\max}]\subset[0,1]$; ngoài vùng phủ $\eta_k=1$.
+\textit{Step 3 (C1).} $u\in[-1,1]\Rightarrow\bar u\in[0,1]$, so $\rho_k\in[0,1]$; devices outside coverage have
+$\rho_{\mathrm{out}}=0.85$. The clip function maps $\eta_k$ into $[0,\eta_{\max}]\subset[0,1]$; outside coverage $\eta_k=1$.
 
-\textit{Bước 4 (C3).} Trước khi chiếu, $|q^{\mathrm{cmd}}_{m,i}-q_{m,i}|=V^{\max}\Delta t|\delta^i_m|\le V^{\max}\Delta t$.
-Vì $q_{m,i}\in[0,L]$ và với mọi $y$, $|\mathrm{clip}_{[0,L]}(y)-q_{m,i}|\le|y-q_{m,i}|$, phép cắt không làm tăng
-độ dời; phép co theo pin nhân độ dời với $s\in[0,1]$.
+\textit{Step 4 (C3).} Before the projection, $|q^{\mathrm{cmd}}_{m,i}-q_{m,i}|=V^{\max}\Delta t|\delta^i_m|\le V^{\max}\Delta t$.
+Since $q_{m,i}\in[0,L]$ and, for every $y$, $|\mathrm{clip}_{[0,L]}(y)-q_{m,i}|\le|y-q_{m,i}|$, clipping does not
+increase the displacement; the battery scaling multiplies the displacement by $s\in[0,1]$.
 
-\textit{Bước 5 (C4).} Sau phép cắt và sau mỗi vòng sửa (mã nguồn cắt lại), mọi vị trí thuộc $[0,L]^2$.
+\textit{Step 5 (C4).} After clipping and after every repair round (the code clips again), all positions lie in $[0,L]^2$.
 
-\textit{Bước 6 (C6).} $E^{\mathrm{fly}}_m(t)\le e_m(t)$ ở mọi slot; quy nạp cho
-$e_m(t)=E^0-\sum_{\tau<t}E^{\mathrm{fly}}_m(\tau)\ge0$, tức $\sum_tE^{\mathrm{fly}}_m\le E^0$.
+\textit{Step 6 (C6).} $E^{\mathrm{fly}}_m(t)\le e_m(t)$ in every slot; induction gives
+$e_m(t)=E^0-\sum_{\tau<t}E^{\mathrm{fly}}_m(\tau)\ge0$, i.e.\ $\sum_tE^{\mathrm{fly}}_m\le E^0$.
 
-\textit{Bước 7 (C5).} Khi $\|\mathbf q_i-\mathbf q_j\|=d<d_{\min}$, mỗi UAV được đẩy $(d_{\min}-d)/2+10^{-3}$~m
-ngược chiều nhau, nên khoảng cách mới là $d_{\min}+2\cdot10^{-3}$. Một lần đẩy có thể tạo vi phạm với UAV thứ
-ba hoặc bị cắt biên, nên thủ tục lặp tối đa 20 vòng; mọi vi phạm được đếm vào $N_{\mathrm{rep}}$ và phạt bởi
-$\lambda_C$. \hfill$\blacksquare$
+\textit{Step 7 (C5).} When $\|\mathbf q_i-\mathbf q_j\|=d<d_{\min}$, each UAV is pushed $(d_{\min}-d)/2+10^{-3}$~m
+in opposite directions, so the new distance is $d_{\min}+2\cdot10^{-3}$. A push may create a violation with a
+third UAV or be clipped at the border, so the procedure iterates for at most 20 rounds; every violation is counted
+in $N_{\mathrm{rep}}$ and penalised by $\lambda_C$. \hfill$\blacksquare$
 
 \bibliographystyle{IEEEtran}
 \bibliography{tai_lieu}

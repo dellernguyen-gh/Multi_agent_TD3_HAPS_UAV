@@ -102,12 +102,13 @@ code/                     TOÀN BỘ MÃ NGUỒN
 results/            KẾT QUẢ ĐẦY ĐỦ: CSV kết quả kiểm tra của mọi nhóm thí nghiệm (1000 episode)
 figures/            Hình 3–5 và tables.md (Bảng so sánh, Bảng 3–6) từ kết quả đầy đủ
 runs/               Mô hình đã huấn luyện (config, metrics, val, best.pt, final.pt) của từng run
-_luu_tru_ngoai_github/  Lưu trữ: chạy thử nhanh, chạy rút gọn Bảng 4–5 (250 episode, 1 seed), sao lưu
+sao_luu_tien_trinh/ Sao lưu tiến trình: nhật ký chạy đầy đủ (run_log.txt), chạy thử nhanh, chạy rút gọn Bảng 4–5
+                    (250 episode, 1 seed), bản báo cáo/bài IEEE trước khi cập nhật (gồm bản IEEE tiếng Việt)
 docs/ket_qua_mau/   Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
-docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ảnh PNG)
+docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ảnh PNG); bản chữ tiếng Anh trong docs/so_do/en/
 docs/tai_lieu/      Tong_hop_toan_bo.docx: giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ
 bao_cao/            Báo cáo (bao_cao.docx, bao_cao.pdf) với số liệu đầy đủ; nguồn LaTeX từng chương trong chuong/
-ieee/               Bài tóm tắt theo chuẩn IEEE (ieee_paper.tex, ieee_paper.pdf) với số liệu đầy đủ
+ieee/               Bài tóm tắt theo chuẩn IEEE bằng tiếng Anh (ieee_paper.tex, ieee_paper.pdf), hình chữ tiếng Anh trong ieee/hinh/
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
 
@@ -208,9 +209,17 @@ python run_analysis.py --workers 4
 Dùng lại các mô hình trong `runs/nominal/` (không huấn luyện lại), ghi
 `results/analysis_{sensitivity,decomposition,behaviour}.csv` và hình A1–A4 vào `figures/analysis/`.
 
+Hình có chữ tiếng Anh (dùng cho bài IEEE), chỉ vẽ lại từ kết quả có sẵn:
+
+```bash
+python plot_results.py --lang en --out figures/en
+python run_analysis.py --plots-only --lang en --out figures/analysis/en
+python ve_so_do/ve_so_do.py --lang en      # sơ đồ -> docs/so_do/en/
+```
+
 ### 4.5. Biên dịch báo cáo LaTeX
 
-Bài IEEE dùng XeLaTeX (hỗ trợ tiếng Việt) và BibTeX cho tài liệu tham khảo (`tai_lieu.bib`, kiểu `IEEEtran`). Trên Overleaf: Menu → Compiler → XeLaTeX; Overleaf tự chạy BibTeX.
+Bài IEEE (tiếng Anh) dùng XeLaTeX và BibTeX cho tài liệu tham khảo (`tai_lieu.bib`, kiểu `IEEEtran`). Trên Overleaf: Menu → Compiler → XeLaTeX; Overleaf tự chạy BibTeX.
 
 ```bash
 cd ../ieee && xelatex ieee_paper.tex && bibtex ieee_paper && xelatex ieee_paper.tex && xelatex ieee_paper.tex
