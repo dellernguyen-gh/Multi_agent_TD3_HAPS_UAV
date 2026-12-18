@@ -1,9 +1,9 @@
 """Vẽ hình minh họa cho các mệnh đề toán học (Chương 4 của báo cáo) và vài sơ đồ tổng hợp.
 
-    python ve_so_do/ve_hinh_chung_minh.py      # (chạy trong code/) ghi các file PNG vào docs/so_do/
+    python ve_so_do/ve_hinh_chung_minh.py      # (chạy trong code/) ghi các file PNG vào bao_cao/so_do/
 
 Mọi con số được tính trực tiếp từ tham số Bảng 2 của bài báo; số liệu MATD3 và các luật
-lấy từ docs/ket_qua_mau/ (lần chạy mẫu).
+lấy từ code/ket_qua_mau/ (lần chạy mẫu).
 """
 import os
 
@@ -198,7 +198,7 @@ def deliverables():
   f1 [label="bao_cao/bao_cao.tex\\nbao_cao/bao_cao.pdf (51 trang)"];
   f2 [label="ieee/ieee_paper.tex\\nieee/ieee_paper.pdf (IEEEtran)"];
   f3 [label="haps_uav/ · train.py · run_experiments.py\\nplot_results.py · run_analysis.py"];
-  f4 [label="docs/ket_qua_mau/ (hình, CSV)\\ndocs/so_do/ (sơ đồ)"];
+  f4 [label="code/ket_qua_mau/ (hình, CSV)\\nbao_cao/so_do/ (sơ đồ)"];
   root -> y1 -> f1; root -> y2 -> f2; root -> y3 -> f3; y1 -> f4; y3 -> f4;
 }''')
 

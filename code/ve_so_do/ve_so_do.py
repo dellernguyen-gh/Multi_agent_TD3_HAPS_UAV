@@ -1,7 +1,7 @@
 """Vẽ các sơ đồ minh họa dùng trong báo cáo (cần graphviz và matplotlib).
 
-    python ve_so_do/ve_so_do.py            # (chạy trong code/) ghi các file PNG vào docs/so_do/
-    python ve_so_do/ve_so_do.py --lang en  # chữ tiếng Anh, ghi vào docs/so_do/en/ (cho bài IEEE)
+    python ve_so_do/ve_so_do.py            # (chạy trong code/) ghi các file PNG vào bao_cao/so_do/
+    python ve_so_do/ve_so_do.py --lang en  # chữ tiếng Anh, ghi vào bao_cao/so_do/en/ (cho bài IEEE)
 """
 import argparse
 import os
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, Rectangle  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                   "docs", "so_do")
+                   "bao_cao", "so_do")
 os.makedirs(OUT, exist_ok=True)
 FONT = "DejaVu Sans"
 LANG = "vi"

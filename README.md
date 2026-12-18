@@ -94,20 +94,20 @@ code/                     TOÀN BỘ MÃ NGUỒN
 ├── plot_results.py       Lệnh: vẽ hình và lập bảng
 ├── run_analysis.py       Lệnh: phân tích mở rộng (độ nhạy, phân rã chi phí, phân bố độ trễ, hành vi)
 ├── tests/test_env.py     Kiểm tra ràng buộc và kích thước mạng
-├── ve_so_do/             Vẽ sơ đồ, mindmap, hình minh hoạ chứng minh (ghi PNG vào docs/so_do/)
+├── ve_so_do/             Vẽ sơ đồ, mindmap, hình minh hoạ chứng minh (ghi PNG vào bao_cao/so_do/)
 │   ├── ve_so_do.py
 │   └── ve_hinh_chung_minh.py
-└── requirements.txt      Thư viện cần cài
+├── requirements.txt      Thư viện cần cài
+├── results/              KẾT QUẢ ĐẦY ĐỦ: CSV kết quả kiểm tra của mọi nhóm thí nghiệm (1000 episode)
+├── figures/              Hình 3–5 và tables.md (Bảng so sánh, Bảng 3–6) từ kết quả đầy đủ
+├── runs/                 Mô hình đã huấn luyện (config, metrics, val, best.pt, final.pt) của từng run
+└── ket_qua_mau/          Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
 
-results/            KẾT QUẢ ĐẦY ĐỦ: CSV kết quả kiểm tra của mọi nhóm thí nghiệm (1000 episode)
-figures/            Hình 3–5 và tables.md (Bảng so sánh, Bảng 3–6) từ kết quả đầy đủ
-runs/               Mô hình đã huấn luyện (config, metrics, val, best.pt, final.pt) của từng run
 sao_luu_tien_trinh/ Sao lưu tiến trình: nhật ký chạy đầy đủ (run_log.txt), chạy thử nhanh, chạy rút gọn Bảng 4–5
                     (250 episode, 1 seed), bản báo cáo/bài IEEE trước khi cập nhật (gồm bản IEEE tiếng Việt)
-docs/ket_qua_mau/   Hình, bảng và CSV mẫu từ một lần chạy ngắn (cả phân tích mở rộng, cắt bỏ)
-docs/so_do/         Sơ đồ, mindmap, hình minh hoạ chứng minh (ảnh PNG); bản chữ tiếng Anh trong docs/so_do/en/
-docs/tai_lieu/      Tong_hop_toan_bo.docx: giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ
-bao_cao/            Báo cáo (bao_cao.docx, bao_cao.pdf) với số liệu đầy đủ; nguồn LaTeX từng chương trong chuong/
+bao_cao/            BÁO CÁO: bao_cao.docx, bao_cao.pdf (số liệu đầy đủ); nguồn LaTeX từng chương trong chuong/;
+                    hinh/ (hình trong báo cáo), so_do/ (sơ đồ, mindmap; bản tiếng Anh trong so_do/en/),
+                    tai_lieu/Tong_hop_toan_bo.docx (giải thích toàn bộ dự án, mỗi phần có hình/sơ đồ)
 ieee/               Bài tóm tắt theo chuẩn IEEE bằng tiếng Anh (ieee_paper.tex, ieee_paper.pdf), hình chữ tiếng Anh trong ieee/hinh/
 PARAMETERS.md       Toàn bộ tham số và các giả định
 ```
@@ -214,7 +214,7 @@ Hình có chữ tiếng Anh (dùng cho bài IEEE), chỉ vẽ lại từ kết q
 ```bash
 python plot_results.py --lang en --out figures/en
 python run_analysis.py --plots-only --lang en --out figures/analysis/en
-python ve_so_do/ve_so_do.py --lang en      # sơ đồ -> docs/so_do/en/
+python ve_so_do/ve_so_do.py --lang en      # sơ đồ -> bao_cao/so_do/en/
 ```
 
 ### 4.5. Biên dịch báo cáo LaTeX
@@ -251,7 +251,7 @@ nhiệm vụ trễ hạn; `projections` = số lần phải sửa vị trí UAV 
 
 ## 6. Kết quả
 
-Kết quả đầy đủ nằm trong [results/](results) và [figures/](figures) (xem [tables.md](figures/tables.md)).
+Kết quả đầy đủ nằm trong [code/results/](code/results) và [code/figures/](code/figures) (xem [tables.md](code/figures/tables.md)).
 Nhóm so sánh chính, quét tham số, 5 UAV, số thiết bị và biến thể kênh chạy **đúng quy mô bài báo**
 (1000 episode, 5 seed huấn luyện, đánh giá trên 3 seed kiểm tra × 5 episode).
 
@@ -269,12 +269,12 @@ Nhóm so sánh chính, quét tham số, 5 UAV, số thiết bị và biến th�
 - Với 5 UAV, 40 thiết bị, MATD3 vẫn thấp nhất (0.269). Kênh LoS/NLoS và giao thoa chỉ tăng chi phí MATD3 1.6% và 3.7%; thu hẹp băng HAPS còn 3 MHz tăng 16%.
 - Bảng 4–5 (cắt bỏ, η_max; 1000 episode, 3 seed): chia đều tài nguyên làm chi phí tăng 32% và 18% (p < 0.01), là thành phần quan trọng nhất; cố định số mũ ở tải khó cho kết quả trùng khớp bản đầy đủ, đúng như chứng minh trong báo cáo.
 
-![Hình 3](figures/fig3_training.png)
-![Hình 4](figures/fig4_cost.png)
+![Hình 3](code/figures/fig3_training.png)
+![Hình 4](code/figures/fig4_cost.png)
 
 Kết quả của bài báo để đối chiếu (chi phí J, tải danh định, M = 3): MATD3 ≈ 0.183–0.188,
 MADDPG ≈ 0.194, MAPPO ≈ 0.262; MATD3 thấp hơn MAPPO 15.4–16.9% và thấp hơn MADDPG
 2.3–7.5% (khác biệt với MADDPG nằm trong dao động giữa các lần chạy).
 
-Thư mục [docs/ket_qua_mau](docs/ket_qua_mau) giữ kết quả của một lần chạy **ngắn** trước đó
+Thư mục [code/ket_qua_mau](code/ket_qua_mau) giữ kết quả của một lần chạy **ngắn** trước đó
 (150 episode, 2 seed), chỉ để minh hoạ đầu ra.
